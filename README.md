@@ -28,7 +28,7 @@ These results confirm and strengthen the conclusion of the thesis: strategies th
 | [§7–8](#7-seven-instruments--the-conclusions-do-not-depend-on-gold) | Seven instruments, one [report per instrument](results/instruments/) |
 | [§9](#9-is-it-worth-it-for-the-retail-trader-the-full-economics) | The trader's full economics: prop firm vs personal account |
 | [§10](#10-what-drives-the-price-of-a-challenge) | What drives the price of a challenge: regression on 89 contracts |
-| [Limitations](#limitations) · [Run it](#run-it) · [Roadmap](ROADMAP.md) | |
+| [Limitations](#limitations) · [Run it](#run-it) | |
 
 > Code, comments, charts and tables are in English. An Italian summary is in [README.it.md](README.it.md).
 
@@ -370,7 +370,6 @@ Chapter 1 of the thesis regressed the price of **89 challenge contracts from 7 p
 - Extend the pricing dataset to more prop firms and to current prices.
 - Publish the thesis, the original Pine Script code and a full write-up of this analysis in this repository.
 
-See [ROADMAP.md](ROADMAP.md).
 
 ---
 

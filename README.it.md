@@ -31,7 +31,6 @@ Questi risultati confermano e rafforzano la conclusione della tesi: strategie ch
 | §9 | Conto economico del trader: prop firm o conto personale | Ipotesi favorevoli della simulazione (par. 3.1) |
 | §10 | Regressione sul prezzo delle challenge (89 contratti, 7 prop firm) | Osservazioni non indipendenti, multicollinearità (cap. 1) |
 
-La corrispondenza completa tra limiti della tesi e fasi del lavoro è nella [roadmap](ROADMAP.md).
 
 ## Come eseguirlo
 
