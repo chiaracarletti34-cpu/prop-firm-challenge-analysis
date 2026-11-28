@@ -83,13 +83,33 @@ The heatmap shows the probability of passing phase 1 for each combination of win
 - With the **assumed** win rate the challenge looks almost certain. With the **real** trades of the long/short strategy, a trader needs on average 8.6 attempts and about $9,300 in fees to get a funded account. Repeated attempts erode the gain, as argued in thesis §3.1.
 - **Position sizing changes the picture.** With 1 ounce per trade (the thesis setup), the risk per trade is about $15–100, roughly 0.1–0.5% of the $20,000 capital, so the +10% target is out of reach for every active strategy. With $2,000 per trade, as assumed in Strategy X, Buy the Dip passes in 86% of simulations. The 1-ounce backtest therefore answers *"is the strategy profitable?"*, while the Monte Carlo answers *"would it pass the challenge with the sizing of Strategy X?"*.
 
+### 3. With the real FTMO rules — only Buy the Dip passes, after two years
+
+The thesis backtest used 1 ounce on $20,000, so each trade risked only $15–100. Here every strategy runs on the actual $200,000 FTMO account, risking **$2,000 per trade** (the Strategy X sizing), with the real limits ($10,000 daily loss, $20,000 maximum loss, $20,000 target). Strategy Y (stop loss 1%, take profit 1%), which the thesis only simulated in Excel, is tested on real data for the first time. Every case is run with and without estimated transaction costs (0.02% per round trip).
+
+| | Rule | Win rate | Break-even | Net P&L (with costs) | Outcome |
+|---|---|---|---|---|---|
+| Long/Short | X (1:3) | 20.5% | 24.3% | −$11,873 (−5.9%) | Not concluded, max drawdown 9.9% |
+| Long/Short | Y (1:1) | 45.0% | 48.2% | −$5,082 (−2.5%) | Not concluded |
+| Long Only | X (1:3) | 25.0% | 24.4% | +$924 (+0.5%) | Not concluded |
+| Long Only | Y (1:1) | 45.0% | 47.8% | −$2,245 (−1.1%) | Not concluded |
+| Buy the Dip | X (1:3) | 34.3% | 26.0% | target reached | **Passed** on 28 May 2024 |
+| Buy the Dip | Y (1:1) | 57.0% | 51.1% | target reached | **Passed** on 21 Nov 2024 |
+
+![Equity with FTMO rules](results/fase7_equity_ftmo.png)
+
+- **Strategy Y does not hold on real data either**: the SMA crossover wins 45% of trades, not the 55% assumed in the thesis, which is below the 48% needed to break even after costs.
+- The **long/short** crossover loses almost $12,000 and gets within 0.1% of the $20,000 maximum loss: one more bad trade and the account would have been closed.
+- **Buy the Dip** passes in all four cases, but it needs **two years** (May 2022 → May 2024) and, in March 2023, it drops to about −7.5%, close to the −10% limit. It also benefits directly from gold's bull market: whether it survives a falling market is tested in the next phase (gold 2011–2015).
+- Transaction costs reduce results by roughly $800–1,600 over four years: they matter less than the choice of strategy.
+
 ---
 
 ## Limitations
 
 - **Data**: `GC=F` is a gold future, not the OANDA spot XAU/USD used in the thesis, so prices differ slightly. The long/short backtest still reproduces the same 39 trades as the thesis (19 long / 20 short, 8 winners). A full comparison with the Pine Script results is planned.
 - **Daily candles**: when a candle touches both stop loss and take profit, the order of the two is unknown. The engine uses TradingView's convention: if the high is closer to the open than the low, price is assumed to go up first.
-- **No transaction costs**: spreads, commissions and overnight swaps are not modelled.
+- **Transaction costs** are a rough estimate (0.02% per round trip, section 3) and overnight swaps are not modelled.
 - **One bull market**: gold rose about 140% over the period. Buy the Dip and Buy & Hold benefit directly from this trend, so their results should not be extended to sideways or falling markets.
 - **The bootstrap assumes independent trades** drawn from this single period. It shows what *would* happen if the future looked like this sample, which is exactly the assumption the thesis warns against.
 - The Monte Carlo has no time limit (FTMO has none) and does not simulate the daily loss limit, which cannot be hit with one trade a day at 1% risk.
@@ -120,10 +140,12 @@ On Windows, `setup.bat` creates the environment and installs the dependencies.
 src/
   data.py        download and clean daily gold prices
   strategy.py    entry signals: SMA 14/28 crossover, Buy the Dip
-  backtest.py    backtest engine: SL/TP, one position at a time, prop firm rules
+  backtest.py    backtest engine: SL/TP, one position at a time, prop firm rules,
+                 fixed or risk-based sizing, transaction costs
   metrics.py     performance metrics and equity curve
   montecarlo.py  Monte Carlo simulation of the FTMO challenge
   plots.py       trade charts
+  fase7_sizing.py  FTMO rules with $2,000 risk per trade, strategies X and Y, costs
   run_all.py     reproduces every result with one command
 results/         tables (.csv) and charts (.png)
 ```
