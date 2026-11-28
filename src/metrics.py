@@ -115,8 +115,9 @@ def plot_equity(curve: dict, path=None, cfg: Config = Config()):
     # Nota: il target (+2.000 $) e la perdita massima (-2.000 $) sono lontanissimi
     # dall'equity con 1 oncia, quindi li scriviamo invece di disegnarli
     ax.text(0.99, 0.02,
-            f"Target challenge: {cap + cfg.profit_target:,.0f} $  |  "
-            f"Perdita massima: {cap - cfg.perdita_massima:,.0f} $",
+            # "\$" invece di "$": due "$" nello stesso testo matplotlib li legge come formula
+            f"Target challenge: {cap + cfg.profit_target:,.0f} \\$  |  "
+            f"Perdita massima: {cap - cfg.perdita_massima:,.0f} \\$",
             transform=ax.transAxes, ha="right", fontsize=9, color="gray")
     fig.tight_layout()
     if path:
