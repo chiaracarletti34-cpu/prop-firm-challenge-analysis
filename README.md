@@ -111,7 +111,8 @@ The thesis backtest used 1 ounce on $20,000, so each trade risked only $15–100
 - **Daily candles**: when a candle touches both stop loss and take profit, the order of the two is unknown. The engine uses TradingView's convention: if the high is closer to the open than the low, price is assumed to go up first.
 - **Transaction costs** are a rough estimate (0.02% per round trip, section 3) and overnight swaps are not modelled.
 - **One bull market** (sections 1–3): gold rose about 140% from 2022 to 2026. Section 4 extends the test to 2005–2026, but gold rose overall in that period too, and there are only two bear years.
-- **Continuous futures**: `GC=F` rolls from one contract to the next, which can create small artificial price jumps on roll dates.
+- **Continuous futures**: `GC=F` and `BZ=F` roll from one contract to the next, which can create small artificial price jumps on roll dates. Yahoo forex series (`EURUSD=X`, `GBPUSD=X`) contain some inconsistent candles, corrected or removed in section 7.
+- **Transaction costs per instrument** (section 7) are rough estimates of typical CFD spreads.
 - **The bootstrap assumes independent trades** drawn from this single period. It shows what *would* happen if the future looked like this sample, which is exactly the assumption the thesis warns against.
 - The Monte Carlo has no time limit (FTMO has none) and does not simulate the daily loss limit, which cannot be hit with one trade a day at 1% risk.
 - Parameters (SMA 14/28, 3% dip, 20-day high) are taken from the thesis and are not optimised; section 6 shows how results change with other parameters.
@@ -200,6 +201,32 @@ The thesis noted that results depend on the chosen parameters and that no out-of
 - For **Buy the Dip, optimising makes things worse**: the fixed, simple thesis parameters beat yearly re-optimisation (85.0R vs 62.4R). The optimiser chases the noise of past years. This is the overfitting the thesis warned about.
 - For the long/short crossover, re-optimisation does better than the fixed parameters, but it switches between six different moving-average pairs, and the strategy has no significant edge in any configuration (see above). The gain is not something a trader could rely on.
 
+### 7. Seven instruments — the conclusions do not depend on gold
+
+The thesis tested a single instrument. Here the same three strategies run on the seven markets most traded in prop firm challenges: **gold, EUR/USD, GBP/USD, S&P 500, DAX, Brent crude and Bitcoin**, from 2005 (Brent from 2008, Bitcoin from 2015). Each strategy is tested in two versions: the thesis rule (stop loss 1%, take profit 3%) and a volatility-adjusted rule (stop loss = 1 × ATR(14), take profit = 3 × ATR), since 1% is a large move for EUR/USD and a small one for Bitcoin. Costs are estimated per instrument (0.01% for EUR/USD up to 0.1% for Bitcoin). For each combination: statistics on all trades, and a full FTMO challenge started every month (as in section 5).
+
+![Seven instruments](results/fase11_strumenti.png)
+
+| Across 42 combinations (7 instruments × 3 strategies × 2 stop rules) | |
+|---|---|
+| Highest win rate observed | 38.5% (never 43.75%) |
+| Combinations where the 43.75% assumption cannot be statistically rejected | 4, all with fewer than 90 trades |
+| Combinations never funded in about 200 monthly challenges | **24 of 42** |
+| Median share of challenges funded within 24 months | **0%** |
+
+| By strategy | Significant edge (p < 0.05) | Funded in ≥ 20% of challenges |
+|---|---|---|
+| Long/Short SMA | 1 of 14 | 0 of 14 |
+| Long Only SMA | 3 of 14 | 0 of 14 |
+| Buy the Dip | 9 of 14 | 4 of 14 (gold and Bitcoin) |
+
+- **No instrument reaches the win rate assumed in the thesis.** The conclusion of the thesis holds on forex, equity indices, oil and crypto, with either stop rule.
+- The **long/short crossover** has no edge on any market: one significant result out of 14 is what chance alone would produce.
+- The **long-only crossover** is often profitable but **is never funded**: with about five trades a year it cannot reach +10% in two years. A positive expected value is not enough; frequency matters, as the thesis suggested.
+- **Buy the Dip** passes the challenge regularly only on **gold and Bitcoin**, the two assets with the strongest long-term rise in the sample. On EUR/USD, GBP/USD, the S&P 500, the DAX and Brent it is funded in at most one challenge in five. Its success depends on the asset's trend more than on the strategy itself.
+- The stop rule changes the details, not the picture: with fixed or volatility-adjusted stops, the same strategies fail and the same ones pass.
+- Gold results differ slightly from sections 4–5 because this section removes days with no price range from all series for consistency (Yahoo forex data contain several).
+
 ---
 
 ## Next steps
@@ -234,6 +261,7 @@ src/
   fase8_storico.py gold 2005-2026, market regimes, statistical tests
   fase9_finestre.py a full FTMO challenge started every month since 2005
   fase10_parametri.py parameter sensitivity and walk-forward validation
+  fase11_strumenti.py the same tests on seven instruments, fixed and ATR stops
   run_all.py     reproduces every result with one command
 results/         tables (.csv) and charts (.png)
 ```
