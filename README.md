@@ -249,6 +249,40 @@ Share of monthly challenges funded within 24 months (stop rule: fixed 1%/3% / AT
 - **A single four-year backtest can tell the wrong story.** In 2022–2026 the long-only crossover passes the challenge on the S&P 500 and the DAX, yet across monthly starts it is never funded within 24 months: in that window it needed more than two years. A buy-and-hold on gold, which rose 143% in the period, fails the 2022 challenge because gold first fell 10%. This is why the thesis result needed to be tested on many start dates.
 - Overall, **passing a challenge depends mostly on the market trend in the months after the start**, which the trader cannot control, rather than on the strategy.
 
+### 9. Is it worth it for the retail trader? The full economics
+
+The thesis Excel simulation (§3.1) assumed that the trader passes at the first attempt, gets the fee refunded and is certainly paid, with a 43.75% win rate. Here those assumptions are removed one by one, and every path uses the **real price sequence**. A trader starts in a given month (every month from 2005 to 2022) and:
+
+1. pays the $1,080 fee and attempts the challenge (phase 1 +10%, phase 2 +5%);
+2. if they fail, or nothing happens within 24 months, pays again and retries, up to 5 attempts within 36 months;
+3. once funded, trades the $200,000 account for 12 months, withdrawing profits monthly with a **90% profit split**; the fee is refunded with the first payout, and the account is lost at −10%.
+
+The alternative is a **personal account**: the same trader deposits $5,400 (the maximum spent on five fees) and runs the same strategy for the same 48 months, risking 1% per trade, as in the thesis.
+
+| 21 combinations (7 instruments × 3 strategies) | |
+|---|---|
+| Positive average net result with the prop firm | **3 of 21** (Buy the Dip on gold, Bitcoin, DAX) |
+| Positive *median* net result | **2 of 21** (Buy the Dip on gold and Bitcoin) |
+| Combinations where at least 80% of traders lose money | **18 of 21** |
+| Typical outcome elsewhere | two fees paid (−$2,160) and nothing received |
+
+| Selected results | Funded | Net (mean / median) | Traders losing money | If the firm fails to pay in 10% of cases | Personal account, mean |
+|---|---|---|---|---|---|
+| Gold — Long/Short SMA (thesis) | 8.6% | −$1,064 / −$2,160 | 91% | −$1,172 | +$322 |
+| Gold — Buy the Dip | 86.6% | +$12,259 / +$9,971 | 24% | +$10,868 | +$969 |
+| Bitcoin — Buy the Dip | 100% | +$24,405 / +$16,707 | 12% | +$21,809 | +$2,099 |
+| DAX — Buy the Dip | 36.4% | +$591 / −$2,160 | 80% | +$320 | +$587 |
+| Brent — Buy the Dip | 47.3% | −$1,523 / −$2,160 | 90% | −$1,631 | −$761 |
+| S&P 500 — Buy the Dip | 4.8% | −$1,756 / −$2,160 | 95% | −$1,794 | +$490 |
+
+![Prop firm vs personal account](results/fase12_convenienza.png)
+
+- **For most traders the prop firm is a cost, not an opportunity.** In 18 of 21 combinations at least four traders in five lose money, and the typical result is simply the fees paid. With the thesis strategy on gold, 91% of traders lose money, while the same strategy on a personal account is slightly positive.
+- **Getting funded does not mean getting paid.** Buy the Dip on Brent reaches a funded account in 47% of paths, yet 90% of traders end up losing money: the funded account is lost before it produces enough profit to cover the fees.
+- **When the prop firm works, it works because of leverage on a favourable trend.** Where the strategy has an edge on a strongly rising asset (gold, Bitcoin), the $2,000 risk per trade multiplies gains far beyond what a $5,400 personal account can produce. This is exactly the amplification effect described in the thesis (§3.1): the same mechanism that multiplies profits in favourable phases makes the fees a sure loss in unfavourable ones.
+- **Payout risk** (§2.2, My Forex Funds and True Forex Funds) reduces the expected result by about 10% where profits exist; it does not change which cases are profitable.
+- The comparison with the personal account is deliberately simple: the prop firm offers about 37 times more risk per trade ($2,000 vs $54) without risking more than the fees, which is its whole commercial appeal.
+
 ---
 
 ## Next steps
@@ -285,6 +319,7 @@ src/
   fase10_parametri.py parameter sensitivity and walk-forward validation
   fase11_strumenti.py the same tests on seven instruments, fixed and ATR stops
   fase11b_completa.py the full analysis for each instrument, with a report each
+  fase12_convenienza.py the trader's full economics: fees, retries, payouts, personal account
 results/strumenti/   one folder and REPORT.md per instrument
   run_all.py     reproduces every result with one command
 results/         tables (.csv) and charts (.png)

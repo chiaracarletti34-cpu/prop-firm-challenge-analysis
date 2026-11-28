@@ -17,7 +17,7 @@ domanda: **a un trader retail conviene una prop firm?**
 | Nessuna validazione out-of-sample o walk-forward: rischio di overfitting | 10 ✅ |
 | Strategia Y mai testata su dati reali | 7 ✅ |
 | Buy the Dip indicata come estensione non sviluppata | 4b ✅ |
-| Monte Carlo su ipotesi favorevoli: challenge superata al primo tentativo, fee rimborsata, payout certo (par. 3.1) | 12 |
+| Monte Carlo su ipotesi favorevoli: challenge superata al primo tentativo, fee rimborsata, payout certo (par. 3.1) | 12 ✅ |
 | Regressione sul pricing: 89 contratti di sole 7 prop firm, osservazioni correlate (cap. 1) | 16 (facoltativa) |
 | Backtest con 1 oncia fissa: non usa il sizing della Strategia X; drawdown massimo non implementato nel Pine Script | 7 ✅ |
 
@@ -46,7 +46,7 @@ domanda: **a un trader retail conviene una prop firm?**
 | 10 ✅ | **Sensibilità ai parametri, out-of-sample e walk-forward.** Risultati su una griglia di parametri (per mostrarne la dipendenza, non per scegliere il migliore); parametri scelti su un periodo e verificati su quello successivo. | Le conclusioni dipendono dalla scelta 14/28, 1%/3%? Una strategia "ottimizzata" regge nel periodo dopo? |
 | 11 ✅ | **Altri strumenti.** EUR/USD, GBP/USD, S&P 500, DAX, Brent, Bitcoin, oltre all'oro. SL/TP in percentuale fissa (regola della tesi) e in versione adattata alla volatilità di ogni strumento (ATR). | Le conclusioni dipendono dall'oro o valgono per gli strumenti più tradati nelle prop firm? |
 | 11b ✅ | **Analisi completa per ogni strumento.** Tutte le analisi fatte sull'oro (periodo della tesi, storico e regimi, Monte Carlo, challenge mensili, sensibilità e walk-forward) ripetute per i 7 strumenti, più il Buy & Hold con le regole FTMO. Un report per strumento in `results/strumenti/`. | Le conclusioni sull'oro valgono strumento per strumento? Una strategia batte il semplice Buy & Hold? |
-| 12 | **Conviene al trader?** Monte Carlo con block bootstrap, tentativi ripetuti e fee, profit split, rischio di mancato payout; confronto con un conto personale. Le ipotesi favorevoli del par. 3.1 vengono tolte una alla volta. | Quanto guadagna o perde in media un trader retail che paga la challenge? |
+| 12 ✅ | **Conviene al trader?** Monte Carlo con block bootstrap, tentativi ripetuti e fee, profit split, rischio di mancato payout; confronto con un conto personale. Le ipotesi favorevoli del par. 3.1 vengono tolte una alla volta. | Quanto guadagna o perde in media un trader retail che paga la challenge? |
 | 13 | **Sintesi e README finale.** Tabella strumento × strategia, risposta finale alla domanda di ricerca. | Qual è la risposta finale? |
 
 Regola: per le conclusioni si usano i parametri della tesi. La griglia della fase 10 serve a mostrare
