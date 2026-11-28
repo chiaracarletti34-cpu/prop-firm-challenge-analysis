@@ -10,7 +10,8 @@ run_all.py — Rigenera TUTTI i risultati del progetto con un solo comando:
 5. esegue le simulazioni Monte Carlo (montecarlo.py)
 6. fase 7: challenge FTMO con sizing a rischio fisso, costi, Strategia Y (fase7_sizing.py)
 7. fase 8: oro dal 2005, regimi di mercato e test statistici (fase8_storico.py)
-8. salva tabelle e grafici nella cartella results/
+8. fase 9: una challenge FTMO iniziata ogni mese dal 2005 (fase9_finestre.py)
+9. salva tabelle e grafici nella cartella results/
 """
 
 from pathlib import Path
@@ -29,6 +30,7 @@ from src.montecarlo import (Challenge, challenge_completa, esiti_bernoulli, esit
                             griglia_probabilita, plot_heatmap)
 from src.fase7_sizing import main as fase7
 from src.fase8_storico import main as fase8
+from src.fase9_finestre import main as fase9
 from src.plots import plot_trades
 from src.strategy import add_dip_signals, add_signals, plot_signals
 
@@ -108,6 +110,10 @@ def main():
     # ── Fase 8 ───────────────────────────────────────────────
     print()
     fase8()
+
+    # ── Fase 9 ───────────────────────────────────────────────
+    print()
+    fase9()
 
     print(f"\nTutti i risultati sono in: {RESULTS}")
 
