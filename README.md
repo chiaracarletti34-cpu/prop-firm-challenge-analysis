@@ -227,6 +227,28 @@ The thesis tested a single instrument. Here the same three strategies run on the
 - The stop rule changes the details, not the picture: with fixed or volatility-adjusted stops, the same strategies fail and the same ones pass.
 - Gold results differ slightly from sections 4–5 because this section removes days with no price range from all series for consistency (Yahoo forex data contain several).
 
+### 8. The full analysis on every instrument — buy-and-hold beats every strategy on most markets
+
+Every analysis done on gold (thesis-period backtest with FTMO rules, history by year and market regime, Monte Carlo, monthly challenges, parameter sensitivity and walk-forward) is repeated for each of the seven instruments. Each one has its own folder in `results/strumenti/` with tables, charts and a **report** (links below). A **Buy & Hold** benchmark is added under the same FTMO rules: buy $200,000 of the instrument and hold it, passing if the account gains 10% (then 5%) before losing 10%.
+
+Share of monthly challenges funded within 24 months (stop rule: fixed 1%/3% / ATR):
+
+| Instrument | Long/Short SMA | Long Only SMA | Buy the Dip | Buy & Hold |
+|---|---|---|---|---|
+| [Gold](results/strumenti/oro/REPORT.md) | 4.7% / 3.9% | 0.0% / 0.0% | 54.9% / 26.2% | **53.2%** |
+| [EUR/USD](results/strumenti/eurusd/REPORT.md) | 0.0% / 0.0% | 0.0% / 0.0% | 9.4% / 8.2% | **15.5%** |
+| [GBP/USD](results/strumenti/gbpusd/REPORT.md) | 0.0% / 5.2% | 0.0% / 0.0% | 0.0% / 0.0% | **7.7%** |
+| [S&P 500](results/strumenti/sp_500/REPORT.md) | 0.0% / 0.0% | 0.0% / 0.0% | 2.1% / 10.7% | **53.6%** |
+| [DAX](results/strumenti/dax/REPORT.md) | 0.0% / 0.4% | 0.0% / 0.0% | 17.2% / 9.0% | **51.9%** |
+| [Brent](results/strumenti/brent/REPORT.md) | 0.0% / 8.4% | 0.0% / 0.0% | 19.4% / 10.5% | **29.3%** |
+| [Bitcoin](results/strumenti/bitcoin/REPORT.md) | 0.0% / 3.8% | 0.0% / 0.0% | 74.3% / 75.2% | **49.5%** |
+
+- **On the S&P 500, the DAX and gold, simply buying and holding gets funded in about half of the months**, more than any active strategy on the same market (the only exception being Buy the Dip on gold, at a similar level). On the S&P 500 and the DAX, the best strategy reaches 17%.
+- Only on **Bitcoin** does Buy the Dip clearly beat buy-and-hold (75% vs 50%): it is the most volatile market in the sample and the one with the strongest rise.
+- On the **currencies**, which have no long-term trend, nothing works: the best result is 16% (buy-and-hold on EUR/USD).
+- **A single four-year backtest can tell the wrong story.** In 2022–2026 the long-only crossover passes the challenge on the S&P 500 and the DAX, yet across monthly starts it is never funded within 24 months: in that window it needed more than two years. A buy-and-hold on gold, which rose 143% in the period, fails the 2022 challenge because gold first fell 10%. This is why the thesis result needed to be tested on many start dates.
+- Overall, **passing a challenge depends mostly on the market trend in the months after the start**, which the trader cannot control, rather than on the strategy.
+
 ---
 
 ## Next steps
@@ -262,6 +284,8 @@ src/
   fase9_finestre.py a full FTMO challenge started every month since 2005
   fase10_parametri.py parameter sensitivity and walk-forward validation
   fase11_strumenti.py the same tests on seven instruments, fixed and ATR stops
+  fase11b_completa.py the full analysis for each instrument, with a report each
+results/strumenti/   one folder and REPORT.md per instrument
   run_all.py     reproduces every result with one command
 results/         tables (.csv) and charts (.png)
 ```

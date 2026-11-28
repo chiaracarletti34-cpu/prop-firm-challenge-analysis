@@ -1,0 +1,10 @@
+,Bidirezionale,Bidirezionale,Bidirezionale,Bidirezionale,Bidirezionale,Bidirezionale,Long Only,Long Only,Long Only,Long Only,Long Only,Long Only,Buy the Dip,Buy the Dip,Buy the Dip,Buy the Dip,Buy the Dip,Buy the Dip
+,% fissa,% fissa,% fissa,ATR,ATR,ATR,% fissa,% fissa,% fissa,ATR,ATR,ATR,% fissa,% fissa,% fissa,ATR,ATR,ATR
+,laterale,rialzista,ribassista,laterale,rialzista,ribassista,laterale,rialzista,ribassista,laterale,rialzista,ribassista,laterale,rialzista,ribassista,laterale,rialzista,ribassista
+Operazioni,25,133,37,25,131,36,13,69,17,13,68,17,58,315,35,34,182,22
+Win rate %,20.0,21.1,40.5,24.0,19.8,33.3,23.1,29.0,41.2,38.5,30.9,29.4,29.3,33.3,25.7,29.4,36.8,22.7
+IC 95%,9-39%,15-29%,26-57%,11-43%,14-27%,20-50%,8-50%,20-41%,22-64%,18-64%,21-43%,13-53%,19-42%,28-39%,14-42%,17-46%,30-44%,10-43%
+R medio,-0.233,-0.158,0.379,-0.06,-0.219,0.215,0.053,0.031,0.173,0.567,0.156,-0.031,0.024,0.226,-0.035,0.093,0.355,-0.074
+R totale,-5.8,-21.1,14.0,-1.5,-28.6,7.7,0.7,2.2,2.9,7.4,10.6,-0.5,1.4,71.2,-1.2,3.2,64.6,-1.6
+"p: WR sotto 43,75%",0.0119,0.0,0.4127,0.0341,0.0,0.137,0.1089,0.0084,0.5163,0.4633,0.0206,0.1723,0.0172,0.0001,0.0218,0.0633,0.0343,0.0352
+p: WR sopra pareggio,0.7863,0.8765,0.0272,0.6217,0.9313,0.1671,0.6674,0.2613,0.1071,0.206,0.1631,0.4261,0.2669,0.0006,0.5257,0.336,0.0003,0.6765

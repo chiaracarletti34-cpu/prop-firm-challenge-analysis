@@ -1,0 +1,9 @@
+,Bidirezionale,Bidirezionale,Long Only,Long Only,Buy the Dip,Buy the Dip
+,% fissa,ATR,% fissa,ATR,% fissa,ATR
+Operazioni,198,189,103,100,501,233
+Win rate %,27.3,29.1,29.1,32.0,32.3,35.2
+IC 95%,22-34%,23-36%,21-39%,24-42%,28-37%,29-42%
+R medio,0.105,0.165,0.174,0.308,0.23,0.355
+R totale,20.7,31.2,17.9,30.8,115.4,82.7
+"p: WR sotto 43,75%",0.0,0.0,0.0016,0.0109,0.0,0.0048
+p: WR sopra pareggio,0.2533,0.1128,0.1953,0.0693,0.0001,0.0003
