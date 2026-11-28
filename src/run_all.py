@@ -8,7 +8,8 @@ run_all.py — Rigenera TUTTI i risultati del progetto con un solo comando:
 3. esegue i backtest, compreso il Buy & Hold (backtest.py)
 4. calcola le metriche e la curva dell'equity (metrics.py)
 5. esegue le simulazioni Monte Carlo (montecarlo.py)
-6. salva tabelle e grafici nella cartella results/
+6. fase 7: challenge FTMO con sizing a rischio fisso, costi, Strategia Y (fase7_sizing.py)
+7. salva tabelle e grafici nella cartella results/
 """
 
 from pathlib import Path
@@ -25,6 +26,7 @@ from src.data import load_yahoo
 from src.metrics import compute_metrics, plot_equity
 from src.montecarlo import (Challenge, challenge_completa, esiti_bernoulli, esiti_bootstrap,
                             griglia_probabilita, plot_heatmap)
+from src.fase7_sizing import main as fase7
 from src.plots import plot_trades
 from src.strategy import add_dip_signals, add_signals, plot_signals
 
@@ -96,6 +98,10 @@ def main():
         punti[nome] = (d["win_rate"] * 100, 3)
     griglia = griglia_probabilita(np.arange(0.15, 0.61, 0.025), [1, 1.5, 2, 2.5, 3, 3.5, 4], ch)
     plot_heatmap(griglia, punti, path=RESULTS / "montecarlo_heatmap.png")
+
+    # ── Fase 7 ───────────────────────────────────────────────
+    print()
+    fase7()
 
     print(f"\nTutti i risultati sono in: {RESULTS}")
 

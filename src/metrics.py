@@ -59,6 +59,16 @@ def compute_metrics(trades: pd.DataFrame, equity: pd.Series, prezzi: pd.DataFram
     eq = equity.loc[cfg.inizio:]
     dd_usd, dd_pct = max_drawdown(eq)
 
+    # Esito della challenge: cosa succede per primo, target o perdita massima?
+    sopra = eq[eq >= cap + cfg.profit_target]
+    sotto = eq[eq <= cap - cfg.perdita_massima]
+    if len(sopra) and (not len(sotto) or sopra.index[0] < sotto.index[0]):
+        esito, data_esito = "Superata", str(sopra.index[0].date())
+    elif len(sotto):
+        esito, data_esito = "Fallita", str(sotto.index[0].date())
+    else:
+        esito, data_esito = "Non conclusa", "-"
+
     # Buy and Hold "libero": 1 oncia comprata all'inizio e tenuta fino alla fine,
     # senza le regole della prop firm (che la farebbero uscire al target)
     periodo = prezzi.loc[cfg.inizio:cfg.fine]
@@ -89,14 +99,20 @@ def compute_metrics(trades: pd.DataFrame, equity: pd.Series, prezzi: pd.DataFram
         "Max drawdown %": r(dd_pct),
         "P&L long $": r(pnl[trades["side"] == "long"].sum()),
         "P&L short $": r(pnl[trades["side"] == "short"].sum()),
-        "Target +10% raggiunto": "Sì" if eq.max() >= cap + cfg.profit_target else "No",
+        "Esito challenge": esito,
+        "Data esito": data_esito,
         "Buy & Hold senza regole prop $": r(bh_usd),
         "Buy & Hold senza regole prop %": r(bh_pct),
     }
 
 
-def plot_equity(curve: dict, path=None, cfg: Config = Config()):
-    """Curva dell'equity di una o più strategie, con le soglie della prop firm."""
+def plot_equity(curve: dict, path=None, cfg: Config = Config(), titolo: str = None,
+                linee_soglia: bool = False):
+    """Curva dell'equity di una o più strategie, con le soglie della prop firm.
+
+    linee_soglia=True disegna target e perdita massima come linee orizzontali
+    (utile quando l'equity ci arriva vicino, cioè con il sizing a rischio fisso).
+    """
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots(figsize=(13, 6))
@@ -107,18 +123,24 @@ def plot_equity(curve: dict, path=None, cfg: Config = Config()):
 
     cap = cfg.capitale_iniziale
     ax.axhline(cap, color="gray", linewidth=1, linestyle=":", label="Capitale iniziale")
-    ax.set_title("Curva dell'equity — capitale nel tempo (1 oncia per operazione)")
+    if linee_soglia:
+        ax.axhline(cap + cfg.profit_target, color="green", linewidth=1.2, linestyle="--",
+                   label="Target challenge (+10%)")
+        ax.axhline(cap - cfg.perdita_massima, color="black", linewidth=1.2, linestyle="--",
+                   label="Perdita massima (-10%)")
+    ax.set_title(titolo or "Curva dell'equity — capitale nel tempo (1 oncia per operazione)")
     ax.set_ylabel("Equity ($)")
     ax.legend(loc="upper left")
     ax.grid(alpha=0.3)
 
     # Nota: il target (+2.000 $) e la perdita massima (-2.000 $) sono lontanissimi
     # dall'equity con 1 oncia, quindi li scriviamo invece di disegnarli
-    ax.text(0.99, 0.02,
-            # "\$" invece di "$": due "$" nello stesso testo matplotlib li legge come formula
-            f"Target challenge: {cap + cfg.profit_target:,.0f} \\$  |  "
-            f"Perdita massima: {cap - cfg.perdita_massima:,.0f} \\$",
-            transform=ax.transAxes, ha="right", fontsize=9, color="gray")
+    if not linee_soglia:
+        # "\$" invece di "$": due "$" nello stesso testo matplotlib li legge come formula
+        ax.text(0.99, 0.02,
+                f"Target challenge: {cap + cfg.profit_target:,.0f} \\$  |  "
+                f"Perdita massima: {cap - cfg.perdita_massima:,.0f} \\$",
+                transform=ax.transAxes, ha="right", fontsize=9, color="gray")
     fig.tight_layout()
     if path:
         fig.savefig(path, dpi=150)

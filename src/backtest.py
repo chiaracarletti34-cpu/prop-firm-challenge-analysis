@@ -39,6 +39,25 @@ class Config:
     qty: float = 1.0                   # once d'oro per operazione (tesi: 1)
     inizio: str = DATA_INIZIO
     fine: str = DATA_FINE
+    # Fase 7 — se impostato, la quantità non è fissa: si calcola per rischiare
+    # questa cifra se scatta lo stop loss (es. 2.000 $ = 1% di 200.000 $, Strategia X)
+    rischio_per_trade: float | None = None
+    # Fase 7 — costi di transazione (spread + commissioni) andata e ritorno,
+    # in % del valore della posizione (es. 0.0003 = 0,03%)
+    costo_pct: float = 0.0
+
+
+def config_ftmo(**modifiche) -> Config:
+    """Le regole vere della challenge FTMO da 200.000 $ (tesi, Tabella 7), con il
+    sizing della Strategia X: rischio di 2.000 $ (1% del conto) a operazione.
+
+    Con 1 oncia e 20.000 $ (impostazione della tesi) il rischio per trade era di
+    circa 15-100 $, quindi il target del +10% non era raggiungibile.
+    """
+    base = dict(capitale_iniziale=200_000.0, perdita_giornaliera=10_000.0,
+                perdita_massima=20_000.0, profit_target=20_000.0, rischio_per_trade=2_000.0)
+    base.update(modifiche)
+    return Config(**base)
 
 
 def _prezzo_uscita(side, apertura, massimo, minimo, sl, tp):
@@ -103,6 +122,7 @@ def run_backtest(df: pd.DataFrame, cfg: Config = Config()):
         nonlocal capitale, posizione
         segno = 1 if posizione["side"] == "long" else -1
         pnl = segno * (prezzo - posizione["prezzo_entrata"]) * posizione["qty"]
+        pnl -= cfg.costo_pct * posizione["prezzo_entrata"] * posizione["qty"]  # costi
         capitale += pnl
         trades.append({**posizione, "data_uscita": data, "prezzo_uscita": prezzo,
                        "motivo": motivo, "pnl": pnl})
@@ -119,7 +139,7 @@ def run_backtest(df: pd.DataFrame, cfg: Config = Config()):
 
         if ordine_entrata and posizione is None:
             posizione = {"side": ordine_entrata["side"], "data_entrata": data,
-                         "prezzo_entrata": o, "qty": cfg.qty,
+                         "prezzo_entrata": o, "qty": ordine_entrata["qty"],
                          "sl": ordine_entrata["sl"], "tp": ordine_entrata["tp"]}
         ordine_entrata = None
 
@@ -154,11 +174,18 @@ def run_backtest(df: pd.DataFrame, cfg: Config = Config()):
         # Nuovo segnale: solo nel periodo, senza posizioni aperte e senza blocchi
         puo_operare = (inizio <= data <= fine and posizione is None
                        and not bloccato_oggi and not target_raggiunto and not conto_perso)
+        # Quantità: fissa (tesi) oppure calcolata per rischiare cfg.rischio_per_trade.
+        # Si usa la chiusura di oggi: il prezzo vero di entrata (apertura di domani)
+        # non si conosce ancora, come nella realtà.
+        if cfg.rischio_per_trade:
+            qty = cfg.rischio_per_trade / (c * cfg.stop_loss_pct)
+        else:
+            qty = cfg.qty
         if puo_operare and r["long_signal"]:
-            ordine_entrata = {"side": "long", "sl": c * (1 - cfg.stop_loss_pct),
+            ordine_entrata = {"side": "long", "qty": qty, "sl": c * (1 - cfg.stop_loss_pct),
                               "tp": c * (1 + cfg.take_profit_pct)}
         elif puo_operare and r["short_signal"]:
-            ordine_entrata = {"side": "short", "sl": c * (1 + cfg.stop_loss_pct),
+            ordine_entrata = {"side": "short", "qty": qty, "sl": c * (1 + cfg.stop_loss_pct),
                               "tp": c * (1 - cfg.take_profit_pct)}
 
     # Se i dati finiscono con una posizione ancora aperta, la chiudo all'ultimo prezzo
