@@ -15,6 +15,7 @@ run_all.py — Regenerates ALL the project's results with one command:
 10. phase 11: the same analyses on 7 instruments
 11. phase 11b: full analysis for each instrument, with a report
 12. phase 12: is it worth it for the trader? fees, retries, payouts, personal account
+13. phase 15: what drives the price of a challenge? (regression on 89 contracts)
 All tables and charts are saved to the results/ folder. The full run takes 20-30 minutes.
 """
 
@@ -39,6 +40,7 @@ from src.phase10_parameters import main as phase10
 from src.phase11_instruments import main as phase11
 from src.phase11b_full_analysis import main as phase11b
 from src.phase12_economics import main as phase12
+from src.phase15_pricing import main as phase15
 from src.plots import plot_trades
 from src.strategy import add_dip_signals, add_signals, plot_signals
 
@@ -104,8 +106,8 @@ def main():
     grid = probability_grid(np.arange(0.15, 0.61, 0.025), [1, 1.5, 2, 2.5, 3, 3.5, 4], ch)
     plot_heatmap(grid, points, path=RESULTS / "montecarlo_heatmap.png")
 
-    # ── Phases 7-12 ──────────────────────────────────────────
-    for phase in (phase7, phase8, phase9, phase10, phase11, phase11b, phase12):
+    # ── Phases 7-15 ──────────────────────────────────────────
+    for phase in (phase7, phase8, phase9, phase10, phase11, phase11b, phase12, phase15):
         print()
         phase()
 

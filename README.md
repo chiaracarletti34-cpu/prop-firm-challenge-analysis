@@ -13,6 +13,7 @@ This repository extends the empirical part of my bachelor's thesis in Business E
 3. **Passing a challenge depends mostly on the market trend after the start date, not on the strategy.** With a challenge started every month since 2005, simply buying and holding the S&P 500, the DAX or gold gets funded in about half of the months, more than any active strategy on those markets. [§5, §8]
 4. **For most traders the prop firm is a cost.** Including retries, fees, a 90% profit split and the fee refund, in 18 of 21 instrument–strategy combinations at least 80% of traders lose money; with the thesis strategy on gold, 91% do. The prop firm pays off only with an edge on a strongly rising asset (gold, Bitcoin), through leverage. [§9]
 5. **Simulations and optimised backtests overstate the chances.** A Monte Carlo that draws trades at random gave one strategy an 86% chance of passing; the real price sequence gives 52%. An optimised backtest overstates what a trader gets on unseen data by 17–45%. [§5, §6]
+6. **The price of a challenge depends on the account size and on the firm.** The thesis pricing regression is replicated exactly (R² 0.78); in logs the model explains 93% of prices, with a 1% larger account costing about 0.75% more. For identical contract terms, FTMO charges more than twice the average firm and FundingPips about 40% less; with only 7 firms, the profit-split effect becomes borderline. [§10]
 
 These results confirm and strengthen the conclusion of the thesis: strategies that look sound in a favourable simulation do not reliably pass a challenge in real markets, and retail traders should weigh the fees and the market risk, not the nominal capital, when assessing a prop firm.
 
@@ -26,6 +27,7 @@ These results confirm and strengthen the conclusion of the thesis: strategies th
 | [§6](#6-parameters-and-walk-forward--the-sma-strategies-have-no-robust-edge-and-optimising-does-not-create-one) | Parameter sensitivity and walk-forward validation |
 | [§7–8](#7-seven-instruments--the-conclusions-do-not-depend-on-gold) | Seven instruments, one [report per instrument](results/instruments/) |
 | [§9](#9-is-it-worth-it-for-the-retail-trader-the-full-economics) | The trader's full economics: prop firm vs personal account |
+| [§10](#10-what-drives-the-price-of-a-challenge) | What drives the price of a challenge: regression on 89 contracts |
 | [Limitations](#limitations) · [Run it](#run-it) · [Roadmap](ROADMAP.md) | |
 
 > Code, comments, charts and tables are in English. An Italian summary is in [README.it.md](README.it.md).
@@ -291,6 +293,45 @@ The alternative is a **personal account**: the same trader deposits $5,400 (the 
 
 ---
 
+### 10. What drives the price of a challenge?
+
+Chapter 1 of the thesis regressed the price of **89 challenge contracts from 7 prop firms** (Alpha Capital, FTMO, BrightFunded, FundingPips, FoxxFunded, OneFunded, The5ers; cTrader Store and official websites, 2024–2025) on their characteristics, in Excel. The dataset is in [`data/pricing/`](data/pricing/prop_firm_challenges.csv). The thesis itself pointed out two problems: strong multicollinearity, and observations that are not independent, because every firm sells many contracts. Here the regression is replicated and then extended.
+
+**Replication.** The Python estimate matches the thesis exactly: R² = 0.784, adjusted R² = 0.760, F = 31.93, account size +$36 per $10,000 (p < 0.001), profit split −$10.3 per point (p < 0.001), all other variables not significant. Profit target (VIF 10.5), rating (8.5), steps (8.2), leverage (7.2), daily loss (7.0) and maximum loss (6.4) are all above the usual threshold of 5.
+
+**Three extensions.**
+
+1. **Inference with 7 firms.** The 89 contracts are 7 clusters, not 89 independent observations. With standard errors clustered by firm and p-values from a wild cluster bootstrap (designed for few clusters), account size stays significant (p = 0.005) but **the profit split is only borderline (p = 0.06)**. Rating and firm age take only seven distinct values, so their effect cannot be estimated reliably.
+2. **Log-log model.** Prices grow less than proportionally with the account: a 1% larger account costs about **0.75%** more, so doubling the account raises the price by about 68%. The R² rises from 0.78 to **0.93**: the linear model of the thesis is mis-specified.
+3. **Firm fixed effects.** Comparing contracts with the same terms across firms isolates what each firm charges beyond its contract terms. R² = 0.965.
+
+| Log-log model with firm fixed effects (R² 0.965) | Effect on price | Wild bootstrap p |
+|---|---|---|
+| Account size +1% | +0.75% | < 0.001 |
+| Profit target +1 point | −9.6% | 0.06 |
+| Profit split +1 point | −5.0% | 0.06 |
+| Steps, daily loss, maximum loss, leverage | not significant | 0.12–0.96 |
+
+| Firm | Median price per $1,000 of account | Price vs the average firm, **same contract terms** | Trustpilot rating | Age |
+|---|---|---|---|---|
+| FTMO | $7.85 | **+124%** | 4.8 | 11 years |
+| FoxxFunded | $14.21 | **+75%** | 3.4 | 1 year |
+| OneFunded | $4.68 | −9% | 4.4 | 2 years |
+| The5ers | $7.80 | −18% | 4.8 | 10 years |
+| Alpha Capital | $5.70 | −19% | 4.7 | 4 years |
+| BrightFunded | $5.83 | −26% | 4.5 | 2 years |
+| FundingPips | $4.62 | −43% | 4.5 | 3 years |
+
+![Challenge pricing](results/phase15_pricing.png)
+
+- **Account size explains most of the price, with a volume discount**: larger accounts cost less per dollar of nominal capital.
+- **The firm matters as much as the contract.** For identical terms, FTMO charges more than twice as much as the average firm, and FundingPips about 40% less. This is the brand component the thesis suggested (§1.4) but could not measure.
+- **The premium is not simply reputation.** FTMO (oldest, rating 4.8) has the highest premium, but FoxxFunded, one year old with the lowest rating (3.4), is second; The5ers, as old and as well rated as FTMO, is below average. With only 7 firms, the premium cannot be attributed to rating, age or marketing.
+- A higher profit target and a higher profit split are both associated with lower prices, in line with the thesis: firms that are less generous on the split also charge more for the challenge. Both effects are borderline once the 7-firm structure is taken into account, and the profit split varies within only two firms (FundingPips and The5ers).
+- Results do not depend on a single firm: dropping each firm in turn, the account-size elasticity stays between 0.74 and 0.77 (`results/phase15_leave_one_firm_out.csv`).
+
+---
+
 ## Limitations
 
 - **Data**: `GC=F` is a gold future, not the OANDA spot XAU/USD used in the thesis, so prices differ slightly. The long/short backtest still reproduces the same 39 trades as the thesis (19 long / 20 short, 8 winners). A full comparison with the Pine Script results is planned.
@@ -308,7 +349,7 @@ The alternative is a **personal account**: the same trader deposits $5,400 (the 
 ## Next steps
 
 - Verify the Python results against the thesis numbers using OANDA spot data exported from TradingView.
-- Rebuild in Python the regression on challenge pricing from chapter 1 of the thesis.
+- Extend the pricing dataset to more prop firms and to current prices.
 - Publish the thesis, the original Pine Script code and a full write-up of this analysis in this repository.
 
 See [ROADMAP.md](ROADMAP.md).
@@ -344,9 +385,11 @@ src/
   phase11_instruments.py     the same tests on seven instruments, fixed and ATR stops
   phase11b_full_analysis.py  the full analysis for each instrument, with a report each
   phase12_economics.py       the trader's full economics: fees, retries, payouts, personal account
+  phase15_pricing.py         regression on the price of 89 challenge contracts (thesis ch. 1)
   run_all.py                 reproduces every result with one command
 results/                     tables (.csv) and charts (.png)
 results/instruments/         one folder and REPORT.md per instrument
+data/pricing/                the 89 challenge contracts collected for the thesis
 ```
 
 ---

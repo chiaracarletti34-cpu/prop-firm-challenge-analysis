@@ -18,7 +18,7 @@ domanda: **a un trader retail conviene una prop firm?**
 | Strategia Y mai testata su dati reali | 7 ✅ |
 | Buy the Dip indicata come estensione non sviluppata | 4b ✅ |
 | Monte Carlo su ipotesi favorevoli: challenge superata al primo tentativo, fee rimborsata, payout certo (par. 3.1) | 12 ✅ |
-| Regressione sul pricing: 89 contratti di sole 7 prop firm, osservazioni correlate (cap. 1) | 15 |
+| Regressione sul pricing: 89 contratti di sole 7 prop firm, osservazioni correlate (cap. 1) | 15 ✅ |
 | Un solo broker (OANDA): dati Yahoo da confrontare con quelli della tesi | 14 |
 | Backtest con 1 oncia fissa: non usa il sizing della Strategia X; drawdown massimo non implementato nel Pine Script | 7 ✅ |
 
@@ -58,6 +58,6 @@ quanto i risultati dipendono dai parametri, non a cercare la combinazione miglio
 | Fase | Cosa |
 |---|---|
 | 14 | Verifica con i dati OANDA esportati da TradingView: i numeri Python devono coincidere con quelli della tesi |
-| 15 | Regressione sul pricing delle challenge (cap. 1 della tesi) in Python, con errori standard per cluster e, se possibile, più prop firm |
+| 15 ✅ | Regressione sul pricing delle challenge (cap. 1 della tesi) in Python, con errori standard per cluster e, se possibile, più prop firm |
 | 16 | Pubblicazione nel repo della tesi, del codice Pine Script, del paper con l'analisi completa e dell'addendum alla tesi (dopo aver avvisato il relatore) |
 | 17 | Versione inglese della tesi e del paper |
