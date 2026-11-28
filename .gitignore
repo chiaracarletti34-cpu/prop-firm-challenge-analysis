@@ -1,0 +1,14 @@
+# Ambiente virtuale (la "scatola" delle librerie: non va su GitHub)
+.venv/
+
+# File temporanei di Python e Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Dati scaricati (si rigenerano con il codice)
+data/*.csv
+
+# File di sistema
+.DS_Store
+Thumbs.db
