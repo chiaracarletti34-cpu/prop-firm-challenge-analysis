@@ -55,13 +55,13 @@ def esito(equity: pd.Series, cap: float, target: float, perdita_max: float):
     return "non conclusa", None
 
 
-def una_challenge(segnali: pd.DataFrame, inizio: pd.Timestamp) -> dict:
-    """Fase 1 e, se superata, fase 2 a partire da `inizio`."""
+def una_challenge(segnali: pd.DataFrame, inizio: pd.Timestamp, costo: float = COSTO) -> dict:
+    """Fase 1 e, se superata, fase 2 a partire da `inizio` (costo = costi di transazione)."""
     scadenza = inizio + pd.DateOffset(months=MESI_MAX)
     giorno_prima = segnali.index[segnali.index < inizio][-1]
 
     # Fase 1: target +10%. Si passa al motore solo la finestra che serve (più veloce).
-    cfg1 = config_ftmo(costo_pct=COSTO, inizio=str(inizio.date()), fine=str(scadenza.date()))
+    cfg1 = config_ftmo(costo_pct=costo, inizio=str(inizio.date()), fine=str(scadenza.date()))
     finestra = segnali.loc[giorno_prima: scadenza + pd.Timedelta(days=10)]
     _, eq1 = run_backtest(finestra, cfg1)
     eq1 = eq1.loc[inizio:scadenza]
@@ -77,7 +77,7 @@ def una_challenge(segnali: pd.DataFrame, inizio: pd.Timestamp) -> dict:
             riga.update({"fase 2": "non conclusa", "esito": "non conclusa"})
             return riga
         inizio2 = dopo[0]
-        cfg2 = config_ftmo(costo_pct=COSTO, profit_target=10_000.0,
+        cfg2 = config_ftmo(costo_pct=costo, profit_target=10_000.0,
                            inizio=str(inizio2.date()), fine=str(scadenza.date()))
         finestra2 = segnali.loc[d1: scadenza + pd.Timedelta(days=10)]
         _, eq2 = run_backtest(finestra2, cfg2)

@@ -22,6 +22,7 @@ COME FUNZIONA, GIORNO PER GIORNO (come il "broker emulator" di TradingView):
 
 from dataclasses import dataclass
 
+import numpy as np
 import pandas as pd
 
 from src.strategy import DATA_FINE, DATA_INIZIO
@@ -174,19 +175,27 @@ def run_backtest(df: pd.DataFrame, cfg: Config = Config()):
         # Nuovo segnale: solo nel periodo, senza posizioni aperte e senza blocchi
         puo_operare = (inizio <= data <= fine and posizione is None
                        and not bloccato_oggi and not target_raggiunto and not conto_perso)
+        # Stop loss e take profit in %: fissi (tesi) oppure, se i segnali hanno la colonna
+        # "sl_pct" (fase 11, versione adattata alla volatilità), diversi per ogni giorno.
+        # Il rapporto rischio/rendimento resta sempre quello di cfg (es. 1:3).
+        sl_pct = r.get("sl_pct", np.nan)
+        if not sl_pct or np.isnan(sl_pct):
+            sl_pct = cfg.stop_loss_pct
+        tp_pct = sl_pct * cfg.take_profit_pct / cfg.stop_loss_pct
+
         # Quantità: fissa (tesi) oppure calcolata per rischiare cfg.rischio_per_trade.
         # Si usa la chiusura di oggi: il prezzo vero di entrata (apertura di domani)
         # non si conosce ancora, come nella realtà.
         if cfg.rischio_per_trade:
-            qty = cfg.rischio_per_trade / (c * cfg.stop_loss_pct)
+            qty = cfg.rischio_per_trade / (c * sl_pct)
         else:
             qty = cfg.qty
         if puo_operare and r["long_signal"]:
-            ordine_entrata = {"side": "long", "qty": qty, "sl": c * (1 - cfg.stop_loss_pct),
-                              "tp": c * (1 + cfg.take_profit_pct)}
+            ordine_entrata = {"side": "long", "qty": qty, "sl": c * (1 - sl_pct),
+                              "tp": c * (1 + tp_pct)}
         elif puo_operare and r["short_signal"]:
-            ordine_entrata = {"side": "short", "qty": qty, "sl": c * (1 + cfg.stop_loss_pct),
-                              "tp": c * (1 - cfg.take_profit_pct)}
+            ordine_entrata = {"side": "short", "qty": qty, "sl": c * (1 + sl_pct),
+                              "tp": c * (1 - tp_pct)}
 
     # Se i dati finiscono con una posizione ancora aperta, la chiudo all'ultimo prezzo
     if posizione:

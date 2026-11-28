@@ -89,6 +89,26 @@ def add_dip_signals(prezzi: pd.DataFrame, dip_pct: float = 3.0, lookback: int = 
     return df
 
 
+def add_atr_stops(segnali: pd.DataFrame, n: int = 14, multiplo: float = 1.0) -> pd.DataFrame:
+    """Stop loss adattato alla volatilità di ogni strumento (fase 11).
+
+    ATR (Average True Range) = escursione media giornaliera degli ultimi `n` giorni,
+    tenendo conto anche dei salti di apertura. Lo stop loss diventa `multiplo` x ATR,
+    espresso in % del prezzo (colonna "sl_pct"); il take profit resta 3 volte lo stop.
+
+    Perché: SL 1% / TP 3% vanno bene per l'oro, che si muove circa dell'1% al giorno,
+    ma su EUR/USD (circa 0,5% al giorno) un take profit del 3% richiede settimane,
+    mentre su Bitcoin (circa 3-4% al giorno) uno stop dell'1% scatta quasi subito.
+    """
+    df = segnali.copy()
+    chiusura_ieri = df["close"].shift(1)
+    true_range = pd.concat([df["high"] - df["low"],
+                            (df["high"] - chiusura_ieri).abs(),
+                            (df["low"] - chiusura_ieri).abs()], axis=1).max(axis=1)
+    df["sl_pct"] = multiplo * true_range.rolling(n).mean() / df["close"]
+    return df
+
+
 def plot_signals(df: pd.DataFrame, path=None, inizio: str = DATA_INIZIO,
                  fine: str = DATA_FINE):
     """Grafico del prezzo con le due medie e i segnali (frecce)."""
