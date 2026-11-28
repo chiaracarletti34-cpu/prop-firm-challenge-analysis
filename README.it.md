@@ -26,7 +26,7 @@ Questi risultati confermano e rafforzano la conclusione della tesi: strategie ch
 | §4 | Oro 2005-2026: regimi di mercato e test statistici | Pochi trade, un solo periodo rialzista |
 | §5 | Una challenge iniziata ogni mese dal 2005 | Un solo periodo |
 | §6 | Sensibilità ai parametri e walk-forward | Parametri, overfitting, nessun test out-of-sample |
-| §7-8 | Sette strumenti, con un [report per strumento](results/strumenti/) | Un solo sottostante |
+| §7-8 | Sette strumenti, con un [report per strumento](results/instruments/) | Un solo sottostante |
 | §9 | Conto economico del trader: prop firm o conto personale | Ipotesi favorevoli della simulazione (par. 3.1) |
 
 La corrispondenza completa tra limiti della tesi e fasi del lavoro è nella [roadmap](ROADMAP.md).

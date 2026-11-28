@@ -1,16 +1,15 @@
 """
-data.py — Scarica e prepara i prezzi giornalieri dell'oro.
+data.py — Download and clean daily price data.
 
-Due modi per ottenere i dati:
-1. load_yahoo(): scarica da Yahoo Finance il future sull'oro (GC=F).
-   ATTENZIONE: è un future, non lo spot XAU/USD di OANDA usato nella tesi,
-   quindi i numeri del backtest NON saranno identici a quelli di TradingView.
-2. load_csv(): carica un CSV esportato da TradingView (o da altre fonti)
-   con colonne time/open/high/low/close. Serve per replicare esattamente
-   i dati OANDA della tesi.
+Two ways to get the data:
+1. load_yahoo(): downloads daily prices from Yahoo Finance. The default is the gold
+   future (GC=F). NOTE: this is a future, not the OANDA XAU/USD spot used in the thesis,
+   so backtest numbers will NOT match TradingView exactly.
+2. load_csv(): loads a CSV exported from TradingView (or another source) with
+   time/open/high/low/close columns. Use it to replicate the thesis OANDA data exactly.
 
-Il risultato è sempre una tabella pandas (DataFrame) con:
-indice = data, colonne = open, high, low, close.
+The result is always a pandas DataFrame with:
+index = date, columns = open, high, low, close.
 """
 
 from pathlib import Path
@@ -21,7 +20,7 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 
 def _clean(df: pd.DataFrame) -> pd.DataFrame:
-    """Uniforma i nomi delle colonne e toglie righe vuote o duplicate."""
+    """Standardise column names and drop empty or duplicated rows."""
     df = df.copy()
     df.columns = [str(c).lower() for c in df.columns]
     df = df[["open", "high", "low", "close"]].astype(float)
@@ -34,24 +33,24 @@ def _clean(df: pd.DataFrame) -> pd.DataFrame:
 
 def load_yahoo(ticker: str = "GC=F", start: str = "2021-01-01",
                end: str = "2026-06-01", use_cache: bool = True) -> pd.DataFrame:
-    """Scarica i prezzi giornalieri da Yahoo Finance e li salva in data/.
+    """Download daily prices from Yahoo Finance and cache them in data/.
 
-    Si parte da gennaio 2021, molto prima del periodo della tesi (maggio 2022),
-    perché le medie mobili hanno bisogno di storico prima di essere calcolabili:
-    la SMA 200 della Buy the Dip richiede 200 giorni di borsa (circa 10 mesi).
+    The default start (January 2021) is well before the thesis period (May 2022)
+    because moving averages need history before they can be computed:
+    the SMA 200 used by Buy the Dip needs 200 trading days (about 10 months).
     """
     cache = DATA_DIR / f"{ticker.replace('=', '_')}_{start}_{end}.csv"
     if use_cache and cache.exists():
         return load_csv(cache)
 
-    import yfinance as yf  # importato qui: serve solo per il download
+    import yfinance as yf  # imported here: only needed for the download
 
     raw = yf.download(ticker, start=start, end=end, interval="1d",
                       auto_adjust=False, progress=False)
     if raw.empty:
-        raise RuntimeError(f"Nessun dato scaricato per {ticker}. Controlla la connessione.")
+        raise RuntimeError(f"No data downloaded for {ticker}. Check your connection.")
 
-    # yfinance a volte restituisce colonne su due livelli (es. ('Close', 'GC=F'))
+    # yfinance sometimes returns two-level columns, e.g. ('Close', 'GC=F')
     if isinstance(raw.columns, pd.MultiIndex):
         raw.columns = raw.columns.get_level_values(0)
 
@@ -62,10 +61,9 @@ def load_yahoo(ticker: str = "GC=F", start: str = "2021-01-01",
 
 
 def load_csv(path) -> pd.DataFrame:
-    """Carica un CSV con colonna data (time/date) e colonne open/high/low/close.
+    """Load a CSV with a date column (time/date) and open/high/low/close columns.
 
-    Funziona anche con l'export di TradingView, dove la colonna 'time'
-    è un timestamp Unix in secondi.
+    Also works with TradingView exports, where 'time' is a Unix timestamp in seconds.
     """
     df = pd.read_csv(path)
     df.columns = [c.lower() for c in df.columns]
@@ -82,14 +80,13 @@ def load_csv(path) -> pd.DataFrame:
     return _clean(df)
 
 
-# ─── PROVA RAPIDA ─────────────────────────────────────────────
-# Lanciando "python -m src.data" dalla cartella del progetto,
-# scarica i dati e mostra un riepilogo per controllare che sia tutto a posto.
+# ─── QUICK CHECK ──────────────────────────────────────────────
+# "python -m src.data" from the project folder downloads the data and prints a summary.
 if __name__ == "__main__":
-    prezzi = load_yahoo()
-    print(f"Righe scaricate: {len(prezzi)}")
-    print(f"Dal {prezzi.index[0].date()} al {prezzi.index[-1].date()}")
-    print("\nPrime 5 righe:")
-    print(prezzi.head())
-    print("\nUltime 5 righe:")
-    print(prezzi.tail())
+    prices = load_yahoo()
+    print(f"Rows downloaded: {len(prices)}")
+    print(f"From {prices.index[0].date()} to {prices.index[-1].date()}")
+    print("\nFirst 5 rows:")
+    print(prices.head())
+    print("\nLast 5 rows:")
+    print(prices.tail())

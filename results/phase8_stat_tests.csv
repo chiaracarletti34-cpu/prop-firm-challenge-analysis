@@ -1,0 +1,10 @@
+,Long/Short,Long Only,Buy the Dip
+Trades,204,108,487
+Won,57,34,160
+Win rate %,27.94,31.48,32.85
+Win rate 95% CI,22.2% - 34.5%,23.5% - 40.7%,28.8% - 37.1%
+Average R per trade,0.138,0.281,0.218
+Total R,28.2,30.3,106.4
+p: WR below thesis 43.75%,0.0,0.0061,0.0
+p: WR below break-even (25%),0.8531,0.9494,1.0
+p: WR above break-even (25%),0.1861,0.0768,0.0001

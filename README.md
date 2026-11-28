@@ -24,11 +24,11 @@ These results confirm and strengthen the conclusion of the thesis: strategies th
 | [§4](#4-gold-20052026--the-thesis-win-rate-is-rejected-and-results-depend-on-the-market-regime) | Gold 2005–2026: market regimes and statistical tests |
 | [§5](#5-a-challenge-started-every-month-since-2005--timing-decides-more-than-skill) | A challenge started every month since 2005 |
 | [§6](#6-parameters-and-walk-forward--the-sma-strategies-have-no-robust-edge-and-optimising-does-not-create-one) | Parameter sensitivity and walk-forward validation |
-| [§7–8](#7-seven-instruments--the-conclusions-do-not-depend-on-gold) | Seven instruments, one [report per instrument](results/strumenti/) |
+| [§7–8](#7-seven-instruments--the-conclusions-do-not-depend-on-gold) | Seven instruments, one [report per instrument](results/instruments/) |
 | [§9](#9-is-it-worth-it-for-the-retail-trader-the-full-economics) | The trader's full economics: prop firm vs personal account |
 | [Limitations](#limitations) · [Run it](#run-it) · [Roadmap](ROADMAP.md) | |
 
-> Code comments and chart labels are in Italian, the language of the thesis.
+> Code, comments, charts and tables are in English. An Italian summary is in [README.it.md](README.it.md).
 
 ---
 
@@ -76,9 +76,9 @@ These results confirm and strengthen the conclusion of the thesis: strategies th
 <details>
 <summary>Trades of each strategy</summary>
 
-![Long/Short trades](results/operazioni_bidirezionale.png)
-![Long Only trades](results/operazioni_long_only.png)
-![Buy the Dip trades](results/operazioni_buy_the_dip.png)
+![Long/Short trades](results/trades_long_short.png)
+![Long Only trades](results/trades_long_only.png)
+![Buy the Dip trades](results/trades_buy_the_dip.png)
 
 </details>
 
@@ -114,7 +114,7 @@ The thesis backtest used 1 ounce on $20,000, so each trade risked only $15–100
 | Buy the Dip | X (1:3) | 34.3% | 26.0% | target reached | **Passed** on 28 May 2024 |
 | Buy the Dip | Y (1:1) | 57.0% | 51.1% | target reached | **Passed** on 21 Nov 2024 |
 
-![Equity with FTMO rules](results/fase7_equity_ftmo.png)
+![Equity with FTMO rules](results/phase7_ftmo_equity.png)
 
 - **Strategy Y does not hold on real data either**: the SMA crossover wins 45% of trades, not the 55% assumed in the thesis, which is below the 48% needed to break even after costs.
 - The **long/short** crossover loses almost $12,000. Its lowest point is about $186,000, roughly $6,000 (three losing trades) above the $180,000 limit at which FTMO closes the account.
@@ -141,7 +141,7 @@ The thesis tested 4 years and 39 trades, too few for statistical tests, all in a
 | Sideways years | 29.6% (71), +12.7R | 25.0% (36), −1.6R | 29.6% (142), +20.9R |
 | Bear years (gold ≤ −10%) | 42.9% (21), +18.2R | 25.0% (12), +2.0R | — (2 trades) |
 
-![Gold 2005-2026](results/fase8_storico_oro.png)
+![Gold 2005-2026](results/phase8_gold_history.png)
 
 - **The 43.75% win rate assumed in the thesis is statistically rejected** for every strategy over 21 years (p < 0.01). This removes the main caveat of the thesis, the small number of trades.
 - Over the long run the two SMA strategies are slightly positive, but their win rate **cannot be distinguished from break-even** (p = 0.19 and 0.08): statistically, they have no proven edge. Their losses in 2022–2026 (sections 1 and 3) are part of this noise rather than an exception.
@@ -168,7 +168,7 @@ A new FTMO challenge is started on the first trading day of every month from Jan
 | Long Only | 18.1% | 0.0% | 0.0% |
 | Buy the Dip | 73.6% | 30.6% | 51.7% |
 
-![Rolling challenges](results/fase9_finestre.png)
+![Rolling challenges](results/phase9_rolling.png)
 
 - With the SMA strategies, **nine challenges out of ten go nowhere** in two years: the account neither reaches the target nor hits the maximum loss. A trader would need on average 10–18 attempts, and $11,000–19,000 in fees, for one funded account.
 - Even the best strategy, Buy the Dip, gets funded in **about half** of the starting months, and in fewer than one in five within a year.
@@ -187,7 +187,7 @@ The thesis noted that results depend on the chosen parameters and that no out-of
 | With a statistically significant edge (p < 0.05) | **5%** | 32% | **0%** | **100%** |
 | Median average R per trade | +0.03 | +0.24 | +0.02 | +0.21 |
 
-![Parameter sensitivity](results/fase10_sensibilita.png)
+![Parameter sensitivity](results/phase10_sensitivity.png)
 
 - **The thesis parameters were not unlucky.** SMA 14/28 sits close to the middle of the range. Out of 22 moving-average pairs for the long/short crossover, only one shows a significant edge, about what chance alone would produce. Changing stop loss and risk/reward does not help either: no combination is significant.
 - **Buy the Dip is robust to its parameters**: all 16 combinations are profitable and significant. Its edge does not come from a lucky choice of numbers. It is, however, a long-only strategy on an asset that rose about tenfold over the period, which is why other instruments are tested next. The long-only crossover shows the same effect on a smaller scale.
@@ -201,7 +201,7 @@ The thesis noted that results depend on the chosen parameters and that no out-of
 | Walk-forward (re-optimised every year) | 37.3 | **62.4** |
 | Different combinations chosen over the years | 6 | 8 |
 
-![Walk-forward](results/fase10_walkforward.png)
+![Walk-forward](results/phase10_walkforward.png)
 
 - **An optimised backtest overstates what a trader actually gets**: the hindsight results are 17% (long/short) and 45% (Buy the Dip) higher than what yearly re-optimisation delivers on unseen data.
 - For **Buy the Dip, optimising makes things worse**: the fixed, simple thesis parameters beat yearly re-optimisation (85.0R vs 62.4R). The optimiser chases the noise of past years. This is the overfitting the thesis warned about.
@@ -211,7 +211,7 @@ The thesis noted that results depend on the chosen parameters and that no out-of
 
 The thesis tested a single instrument. Here the same three strategies run on the seven markets most traded in prop firm challenges: **gold, EUR/USD, GBP/USD, S&P 500, DAX, Brent crude and Bitcoin**, from 2005 (Brent from 2008, Bitcoin from 2015). Each strategy is tested in two versions: the thesis rule (stop loss 1%, take profit 3%) and a volatility-adjusted rule (stop loss = 1 × ATR(14), take profit = 3 × ATR), since 1% is a large move for EUR/USD and a small one for Bitcoin. Costs are estimated per instrument (0.01% for EUR/USD up to 0.1% for Bitcoin). For each combination: statistics on all trades, and a full FTMO challenge started every month (as in section 5).
 
-![Seven instruments](results/fase11_strumenti.png)
+![Seven instruments](results/phase11_instruments.png)
 
 | Across 42 combinations (7 instruments × 3 strategies × 2 stop rules) | |
 |---|---|
@@ -235,19 +235,19 @@ The thesis tested a single instrument. Here the same three strategies run on the
 
 ### 8. The full analysis on every instrument — buy-and-hold beats every strategy on most markets
 
-Every analysis done on gold (thesis-period backtest with FTMO rules, history by year and market regime, Monte Carlo, monthly challenges, parameter sensitivity and walk-forward) is repeated for each of the seven instruments. Each one has its own folder in `results/strumenti/` with tables, charts and a **report** (links below). A **Buy & Hold** benchmark is added under the same FTMO rules: buy $200,000 of the instrument and hold it, passing if the account gains 10% (then 5%) before losing 10%.
+Every analysis done on gold (thesis-period backtest with FTMO rules, history by year and market regime, Monte Carlo, monthly challenges, parameter sensitivity and walk-forward) is repeated for each of the seven instruments. Each one has its own folder in `results/instruments/` with tables, charts and a **report** (links below). A **Buy & Hold** benchmark is added under the same FTMO rules: buy $200,000 of the instrument and hold it, passing if the account gains 10% (then 5%) before losing 10%.
 
 Share of monthly challenges funded within 24 months (stop rule: fixed 1%/3% / ATR):
 
 | Instrument | Long/Short SMA | Long Only SMA | Buy the Dip | Buy & Hold |
 |---|---|---|---|---|
-| [Gold](results/strumenti/oro/REPORT.md) | 4.7% / 3.9% | 0.0% / 0.0% | 54.9% / 26.2% | **53.2%** |
-| [EUR/USD](results/strumenti/eurusd/REPORT.md) | 0.0% / 0.0% | 0.0% / 0.0% | 9.4% / 8.2% | **15.5%** |
-| [GBP/USD](results/strumenti/gbpusd/REPORT.md) | 0.0% / 5.2% | 0.0% / 0.0% | 0.0% / 0.0% | **7.7%** |
-| [S&P 500](results/strumenti/sp_500/REPORT.md) | 0.0% / 0.0% | 0.0% / 0.0% | 2.1% / 10.7% | **53.6%** |
-| [DAX](results/strumenti/dax/REPORT.md) | 0.0% / 0.4% | 0.0% / 0.0% | 17.2% / 9.0% | **51.9%** |
-| [Brent](results/strumenti/brent/REPORT.md) | 0.0% / 8.4% | 0.0% / 0.0% | 19.4% / 10.5% | **29.3%** |
-| [Bitcoin](results/strumenti/bitcoin/REPORT.md) | 0.0% / 3.8% | 0.0% / 0.0% | 74.3% / 75.2% | **49.5%** |
+| [Gold](results/instruments/gold/REPORT.md) | 4.7% / 3.9% | 0.0% / 0.0% | 54.9% / 26.2% | **53.2%** |
+| [EUR/USD](results/instruments/eurusd/REPORT.md) | 0.0% / 0.0% | 0.0% / 0.0% | 9.4% / 8.2% | **15.5%** |
+| [GBP/USD](results/instruments/gbpusd/REPORT.md) | 0.0% / 5.2% | 0.0% / 0.0% | 0.0% / 0.0% | **7.7%** |
+| [S&P 500](results/instruments/sp500/REPORT.md) | 0.0% / 0.0% | 0.0% / 0.0% | 2.1% / 10.7% | **53.6%** |
+| [DAX](results/instruments/dax/REPORT.md) | 0.0% / 0.4% | 0.0% / 0.0% | 17.2% / 9.0% | **51.9%** |
+| [Brent](results/instruments/brent/REPORT.md) | 0.0% / 8.4% | 0.0% / 0.0% | 19.4% / 10.5% | **29.3%** |
+| [Bitcoin](results/instruments/bitcoin/REPORT.md) | 0.0% / 3.8% | 0.0% / 0.0% | 74.3% / 75.2% | **49.5%** |
 
 - **On the S&P 500, the DAX and gold, simply buying and holding gets funded in about half of the months**, more than any active strategy on the same market (the only exception being Buy the Dip on gold, at a similar level). On the S&P 500 and the DAX, the best strategy reaches 17%.
 - Only on **Bitcoin** does Buy the Dip clearly beat buy-and-hold (75% vs 50%): it is the most volatile market in the sample and the one with the strongest rise.
@@ -281,7 +281,7 @@ The alternative is a **personal account**: the same trader deposits $5,400 (the 
 | Brent — Buy the Dip | 47.3% | −$1,523 / −$2,160 | 90% | −$1,631 | −$761 |
 | S&P 500 — Buy the Dip | 4.8% | −$1,756 / −$2,160 | 95% | −$1,794 | +$490 |
 
-![Prop firm vs personal account](results/fase12_convenienza.png)
+![Prop firm vs personal account](results/phase12_economics.png)
 
 - **For most traders the prop firm is a cost, not an opportunity.** In 18 of 21 combinations at least four traders in five lose money, and the typical result is simply the fees paid. With the thesis strategy on gold, 91% of traders lose money, while the same strategy on a personal account is slightly positive.
 - **Getting funded does not mean getting paid.** Buy the Dip on Brent reaches a funded account in 47% of paths, yet 90% of traders end up losing money: the funded account is lost before it produces enough profit to cover the fees.
@@ -330,23 +330,23 @@ On Windows, `setup.bat` creates the environment and installs the dependencies.
 
 ```
 src/
-  data.py        download and clean daily gold prices
-  strategy.py    entry signals: SMA 14/28 crossover, Buy the Dip
-  backtest.py    backtest engine: SL/TP, one position at a time, prop firm rules,
-                 fixed or risk-based sizing, transaction costs
-  metrics.py     performance metrics and equity curve
-  montecarlo.py  Monte Carlo simulation of the FTMO challenge
-  plots.py       trade charts
-  fase7_sizing.py  FTMO rules with $2,000 risk per trade, strategies X and Y, costs
-  fase8_storico.py gold 2005-2026, market regimes, statistical tests
-  fase9_finestre.py a full FTMO challenge started every month since 2005
-  fase10_parametri.py parameter sensitivity and walk-forward validation
-  fase11_strumenti.py the same tests on seven instruments, fixed and ATR stops
-  fase11b_completa.py the full analysis for each instrument, with a report each
-  fase12_convenienza.py the trader's full economics: fees, retries, payouts, personal account
-results/strumenti/   one folder and REPORT.md per instrument
-  run_all.py     reproduces every result with one command
-results/         tables (.csv) and charts (.png)
+  data.py                    download and clean daily prices (Yahoo Finance or CSV)
+  strategy.py                entry signals: SMA 14/28 crossover, Buy the Dip, ATR stops
+  backtest.py                backtest engine: SL/TP, one position at a time, prop firm rules,
+                             fixed or risk-based sizing, transaction costs
+  metrics.py                 performance metrics and equity curve
+  montecarlo.py              Monte Carlo simulation of the FTMO challenge
+  plots.py                   trade charts
+  phase7_sizing.py           FTMO rules with $2,000 risk per trade, strategies X and Y, costs
+  phase8_history.py          gold 2005-2026, market regimes, statistical tests
+  phase9_rolling.py          a full FTMO challenge started every month since 2005
+  phase10_parameters.py      parameter sensitivity and walk-forward validation
+  phase11_instruments.py     the same tests on seven instruments, fixed and ATR stops
+  phase11b_full_analysis.py  the full analysis for each instrument, with a report each
+  phase12_economics.py       the trader's full economics: fees, retries, payouts, personal account
+  run_all.py                 reproduces every result with one command
+results/                     tables (.csv) and charts (.png)
+results/instruments/         one folder and REPORT.md per instrument
 ```
 
 ---

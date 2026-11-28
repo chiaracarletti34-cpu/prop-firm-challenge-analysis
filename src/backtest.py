@@ -1,23 +1,22 @@
 """
-backtest.py — Motore di backtest della Strategia X (tesi, cap. 3.2).
+backtest.py — Backtest engine for Strategy X (thesis, ch. 3.2).
 
-Replica la logica del Pine Script usato in tesi su TradingView:
-- capitale iniziale 20.000 $ (= drawdown massimo del conto FTMO da 200.000 $)
-- entrata sul segnale SMA 14/28 (calcolato in strategy.py)
-- stop loss -1% e take profit +3% calcolati sul prezzo di chiusura del giorno del segnale
-- una sola posizione aperta alla volta
-- quantità fissa di 1 oncia (come in tesi)
-- blocco dopo la perdita giornaliera massima, chiusura forzata al profit target
+Replicates the logic of the Pine Script used in the thesis on TradingView:
+- initial capital $20,000 (= maximum loss of a $200,000 FTMO account)
+- entry on the SMA 14/28 signal (computed in strategy.py)
+- stop loss -1% and take profit +3%, computed on the close of the signal day
+- one open position at a time
+- fixed quantity of 1 ounce (as in the thesis)
+- trading blocked after the daily loss limit, positions closed at the profit target
 
-COME FUNZIONA, GIORNO PER GIORNO (come il "broker emulator" di TradingView):
-1. All'apertura del giorno si eseguono gli ordini decisi il giorno prima
-   (nuova entrata oppure chiusura forzata).
-2. Durante il giorno si controlla se il prezzo ha toccato stop loss o take profit.
-   Con candele giornaliere non sappiamo cosa è successo prima, quindi si usa la stessa
-   regola di TradingView: se il massimo è più vicino all'apertura del minimo, il prezzo
-   è andato prima su (apertura → massimo → minimo → chiusura), altrimenti prima giù.
-3. Alla chiusura si aggiornano equity e regole della prop firm e, se c'è un segnale
-   e nessuna posizione aperta, si prepara l'entrata per l'apertura del giorno dopo.
+HOW IT WORKS, DAY BY DAY (like TradingView's "broker emulator"):
+1. At the open, orders decided the day before are filled (new entry or forced exit).
+2. During the day the engine checks whether the price hit the stop loss or the take
+   profit. With daily candles the order of events is unknown, so it uses TradingView's
+   rule: if the high is closer to the open than the low, price is assumed to go up
+   first (open -> high -> low -> close), otherwise down first.
+3. At the close, equity and prop firm rules are updated; if there is a signal and no
+   open position, an entry is prepared for the next day's open.
 """
 
 from dataclasses import dataclass
@@ -25,230 +24,230 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from src.strategy import DATA_FINE, DATA_INIZIO
+from src.strategy import THESIS_END, THESIS_START
 
 
 @dataclass
 class Config:
-    """Tutti i parametri del backtest in un posto solo (valori della tesi)."""
-    capitale_iniziale: float = 20_000.0
+    """All backtest parameters in one place (thesis values)."""
+    initial_capital: float = 20_000.0
     stop_loss_pct: float = 0.01        # -1%
     take_profit_pct: float = 0.03      # +3%
-    perdita_giornaliera: float = 1_000.0   # 5% di 20.000 $ (Tabella 10 della tesi)
-    perdita_massima: float = 2_000.0       # 10% di 20.000 $ (Tabella 10 della tesi)
-    profit_target: float = 2_000.0         # +10% di 20.000 $
-    qty: float = 1.0                   # once d'oro per operazione (tesi: 1)
-    inizio: str = DATA_INIZIO
-    fine: str = DATA_FINE
-    # Fase 7 — se impostato, la quantità non è fissa: si calcola per rischiare
-    # questa cifra se scatta lo stop loss (es. 2.000 $ = 1% di 200.000 $, Strategia X)
-    rischio_per_trade: float | None = None
-    # Fase 7 — costi di transazione (spread + commissioni) andata e ritorno,
-    # in % del valore della posizione (es. 0.0003 = 0,03%)
-    costo_pct: float = 0.0
+    daily_loss_limit: float = 1_000.0  # 5% of $20,000 (thesis, Table 10)
+    max_loss: float = 2_000.0          # 10% of $20,000 (thesis, Table 10)
+    profit_target: float = 2_000.0     # +10% of $20,000
+    qty: float = 1.0                   # ounces per trade (thesis: 1)
+    start: str = THESIS_START
+    end: str = THESIS_END
+    # Phase 7 — if set, quantity is not fixed: it is sized to lose this amount if the
+    # stop loss is hit (e.g. $2,000 = 1% of $200,000, Strategy X)
+    risk_per_trade: float | None = None
+    # Phase 7 — round-trip transaction costs (spread + commissions)
+    # as a % of position value (e.g. 0.0003 = 0.03%)
+    cost_pct: float = 0.0
 
 
-def config_ftmo(**modifiche) -> Config:
-    """Le regole vere della challenge FTMO da 200.000 $ (tesi, Tabella 7), con il
-    sizing della Strategia X: rischio di 2.000 $ (1% del conto) a operazione.
+def ftmo_config(**overrides) -> Config:
+    """The real rules of the $200,000 FTMO challenge (thesis, Table 7), with Strategy X
+    sizing: $2,000 risk (1% of the account) per trade.
 
-    Con 1 oncia e 20.000 $ (impostazione della tesi) il rischio per trade era di
-    circa 15-100 $, quindi il target del +10% non era raggiungibile.
+    With 1 ounce and $20,000 (the thesis setup) the risk per trade was about $15-100,
+    so the +10% target could not be reached.
     """
-    base = dict(capitale_iniziale=200_000.0, perdita_giornaliera=10_000.0,
-                perdita_massima=20_000.0, profit_target=20_000.0, rischio_per_trade=2_000.0)
-    base.update(modifiche)
+    base = dict(initial_capital=200_000.0, daily_loss_limit=10_000.0,
+                max_loss=20_000.0, profit_target=20_000.0, risk_per_trade=2_000.0)
+    base.update(overrides)
     return Config(**base)
 
 
-def _prezzo_uscita(side, apertura, massimo, minimo, sl, tp):
-    """Controlla se nella candela vengono toccati SL o TP.
+def _exit_price(side, open_, high, low, sl, tp):
+    """Check whether the candle hits SL or TP.
 
-    Restituisce (prezzo, motivo) oppure (None, None) se la posizione resta aperta.
+    Returns (price, reason), or (None, None) if the position stays open.
     """
-    # Gap: il prezzo apre già oltre lo stop o il target → esecuzione all'apertura
+    # Gap: the price opens beyond the stop or target -> filled at the open
     if side == "long":
-        if apertura <= sl:
-            return apertura, "SL"
-        if apertura >= tp:
-            return apertura, "TP"
+        if open_ <= sl:
+            return open_, "SL"
+        if open_ >= tp:
+            return open_, "TP"
     else:
-        if apertura >= sl:
-            return apertura, "SL"
-        if apertura <= tp:
-            return apertura, "TP"
+        if open_ >= sl:
+            return open_, "SL"
+        if open_ <= tp:
+            return open_, "TP"
 
-    # Percorso dentro la candela (regola di TradingView)
-    prima_su = (massimo - apertura) <= (apertura - minimo)
-    livelli_su = tp if side == "long" else sl     # livello che si tocca salendo
-    livelli_giu = sl if side == "long" else tp    # livello che si tocca scendendo
-    tocca_su = massimo >= livelli_su
-    tocca_giu = minimo <= livelli_giu
+    # Path inside the candle (TradingView's rule)
+    up_first = (high - open_) <= (open_ - low)
+    level_up = tp if side == "long" else sl      # level reached going up
+    level_down = sl if side == "long" else tp    # level reached going down
+    hits_up = high >= level_up
+    hits_down = low <= level_down
 
-    if prima_su:
-        if tocca_su:
-            return livelli_su, ("TP" if side == "long" else "SL")
-        if tocca_giu:
-            return livelli_giu, ("SL" if side == "long" else "TP")
+    if up_first:
+        if hits_up:
+            return level_up, ("TP" if side == "long" else "SL")
+        if hits_down:
+            return level_down, ("SL" if side == "long" else "TP")
     else:
-        if tocca_giu:
-            return livelli_giu, ("SL" if side == "long" else "TP")
-        if tocca_su:
-            return livelli_su, ("TP" if side == "long" else "SL")
+        if hits_down:
+            return level_down, ("SL" if side == "long" else "TP")
+        if hits_up:
+            return level_up, ("TP" if side == "long" else "SL")
     return None, None
 
 
 def run_backtest(df: pd.DataFrame, cfg: Config = Config()):
-    """Esegue il backtest su una tabella con prezzi e segnali (output di add_signals).
+    """Run the backtest on a table of prices and signals (output of add_signals).
 
-    Restituisce:
-    - trades: tabella con un'operazione per riga
-    - equity: serie con l'equity giornaliera (capitale + P&L aperto)
+    Returns:
+    - trades: one trade per row
+    - equity: daily equity (balance + open P&L)
     """
-    inizio = pd.Timestamp(cfg.inizio)
-    fine = pd.Timestamp(cfg.fine)
+    start = pd.Timestamp(cfg.start)
+    end = pd.Timestamp(cfg.end)
 
-    capitale = cfg.capitale_iniziale     # saldo: si aggiorna solo quando si chiude un trade
-    posizione = None                     # dict con i dati del trade aperto, oppure None
-    ordine_entrata = None                # entrata decisa ieri, da eseguire all'apertura di oggi
-    chiusura_forzata = None              # motivo della chiusura da eseguire all'apertura
-    bloccato_oggi = False
-    target_raggiunto = False
-    conto_perso = False
-    equity_ieri = cfg.capitale_iniziale
+    balance = cfg.initial_capital   # updated only when a trade closes
+    position = None                 # dict describing the open trade, or None
+    entry_order = None              # entry decided yesterday, filled at today's open
+    forced_exit = None              # reason for an exit to fill at the open
+    blocked_today = False
+    target_hit = False
+    account_lost = False
+    equity_yesterday = cfg.initial_capital
 
     trades, equity = [], {}
 
-    def chiudi(data, prezzo, motivo):
-        nonlocal capitale, posizione
-        segno = 1 if posizione["side"] == "long" else -1
-        pnl = segno * (prezzo - posizione["prezzo_entrata"]) * posizione["qty"]
-        pnl -= cfg.costo_pct * posizione["prezzo_entrata"] * posizione["qty"]  # costi
-        capitale += pnl
-        trades.append({**posizione, "data_uscita": data, "prezzo_uscita": prezzo,
-                       "motivo": motivo, "pnl": pnl})
-        posizione = None
+    def close(day, price, reason):
+        nonlocal balance, position
+        sign = 1 if position["side"] == "long" else -1
+        pnl = sign * (price - position["entry_price"]) * position["qty"]
+        pnl -= cfg.cost_pct * position["entry_price"] * position["qty"]  # costs
+        balance += pnl
+        trades.append({**position, "exit_date": day, "exit_price": price,
+                       "reason": reason, "pnl": pnl})
+        position = None
 
-    for data, r in df.iterrows():
+    for day, r in df.iterrows():
         o, h, l, c = r["open"], r["high"], r["low"], r["close"]
-        bloccato_oggi = False  # ogni giorno il limite giornaliero riparte
+        blocked_today = False  # the daily limit resets every day
 
-        # ── 1. ORDINI ALL'APERTURA ──────────────────────────────
-        if chiusura_forzata and posizione:
-            chiudi(data, o, chiusura_forzata)
-        chiusura_forzata = None
+        # ── 1. ORDERS AT THE OPEN ───────────────────────────────
+        if forced_exit and position:
+            close(day, o, forced_exit)
+        forced_exit = None
 
-        if ordine_entrata and posizione is None:
-            posizione = {"side": ordine_entrata["side"], "data_entrata": data,
-                         "prezzo_entrata": o, "qty": ordine_entrata["qty"],
-                         "sl": ordine_entrata["sl"], "tp": ordine_entrata["tp"]}
-        ordine_entrata = None
+        if entry_order and position is None:
+            position = {"side": entry_order["side"], "entry_date": day,
+                        "entry_price": o, "qty": entry_order["qty"],
+                        "sl": entry_order["sl"], "tp": entry_order["tp"]}
+        entry_order = None
 
-        # ── 2. STOP LOSS / TAKE PROFIT DURANTE IL GIORNO ────────
-        if posizione:
-            prezzo, motivo = _prezzo_uscita(posizione["side"], o, h, l,
-                                            posizione["sl"], posizione["tp"])
-            if prezzo is not None:
-                chiudi(data, prezzo, motivo)
+        # ── 2. STOP LOSS / TAKE PROFIT DURING THE DAY ───────────
+        if position:
+            price, reason = _exit_price(position["side"], o, h, l,
+                                        position["sl"], position["tp"])
+            if price is not None:
+                close(day, price, reason)
 
-        # ── 3. CHIUSURA: EQUITY E REGOLE PROP FIRM ──────────────
-        pnl_aperto = 0.0
-        if posizione:
-            segno = 1 if posizione["side"] == "long" else -1
-            pnl_aperto = segno * (c - posizione["prezzo_entrata"]) * posizione["qty"]
-        eq = capitale + pnl_aperto
-        equity[data] = eq
+        # ── 3. AT THE CLOSE: EQUITY AND PROP FIRM RULES ─────────
+        open_pnl = 0.0
+        if position:
+            sign = 1 if position["side"] == "long" else -1
+            open_pnl = sign * (c - position["entry_price"]) * position["qty"]
+        eq = balance + open_pnl
+        equity[day] = eq
 
-        if eq - equity_ieri <= -cfg.perdita_giornaliera:
-            bloccato_oggi = True
-        if eq <= cfg.capitale_iniziale - cfg.perdita_massima:
-            conto_perso = True
-        if eq >= cfg.capitale_iniziale + cfg.profit_target:
-            target_raggiunto = True
-        equity_ieri = eq
+        if eq - equity_yesterday <= -cfg.daily_loss_limit:
+            blocked_today = True
+        if eq <= cfg.initial_capital - cfg.max_loss:
+            account_lost = True
+        if eq >= cfg.initial_capital + cfg.profit_target:
+            target_hit = True
+        equity_yesterday = eq
 
-        if posizione and (target_raggiunto or conto_perso):
-            chiusura_forzata = "TARGET" if target_raggiunto else "MAX LOSS"
-        if posizione and data > fine:
-            chiusura_forzata = "FINE PERIODO"
+        if position and (target_hit or account_lost):
+            forced_exit = "TARGET" if target_hit else "MAX LOSS"
+        if position and day > end:
+            forced_exit = "END OF PERIOD"
 
-        # Nuovo segnale: solo nel periodo, senza posizioni aperte e senza blocchi
-        puo_operare = (inizio <= data <= fine and posizione is None
-                       and not bloccato_oggi and not target_raggiunto and not conto_perso)
-        # Stop loss e take profit in %: fissi (tesi) oppure, se i segnali hanno la colonna
-        # "sl_pct" (fase 11, versione adattata alla volatilità), diversi per ogni giorno.
-        # Il rapporto rischio/rendimento resta sempre quello di cfg (es. 1:3).
+        # New signal: only inside the period, with no open position and no blocks
+        can_trade = (start <= day <= end and position is None
+                     and not blocked_today and not target_hit and not account_lost)
+        # Stop loss and take profit in %: fixed (thesis) or, if the signals have an
+        # "sl_pct" column (phase 11, volatility-adjusted version), different every day.
+        # The risk/reward ratio always stays the one in cfg (e.g. 1:3).
         sl_pct = r.get("sl_pct", np.nan)
         if not sl_pct or np.isnan(sl_pct):
             sl_pct = cfg.stop_loss_pct
         tp_pct = sl_pct * cfg.take_profit_pct / cfg.stop_loss_pct
 
-        # Quantità: fissa (tesi) oppure calcolata per rischiare cfg.rischio_per_trade.
-        # Si usa la chiusura di oggi: il prezzo vero di entrata (apertura di domani)
-        # non si conosce ancora, come nella realtà.
-        if cfg.rischio_per_trade:
-            qty = cfg.rischio_per_trade / (c * sl_pct)
+        # Quantity: fixed (thesis) or sized to risk cfg.risk_per_trade.
+        # Today's close is used: the real entry price (tomorrow's open) is not known
+        # yet, as in reality.
+        if cfg.risk_per_trade:
+            qty = cfg.risk_per_trade / (c * sl_pct)
         else:
             qty = cfg.qty
-        if puo_operare and r["long_signal"]:
-            ordine_entrata = {"side": "long", "qty": qty, "sl": c * (1 - sl_pct),
-                              "tp": c * (1 + tp_pct)}
-        elif puo_operare and r["short_signal"]:
-            ordine_entrata = {"side": "short", "qty": qty, "sl": c * (1 + sl_pct),
-                              "tp": c * (1 - tp_pct)}
+        if can_trade and r["long_signal"]:
+            entry_order = {"side": "long", "qty": qty, "sl": c * (1 - sl_pct),
+                           "tp": c * (1 + tp_pct)}
+        elif can_trade and r["short_signal"]:
+            entry_order = {"side": "short", "qty": qty, "sl": c * (1 + sl_pct),
+                           "tp": c * (1 - tp_pct)}
 
-    # Se i dati finiscono con una posizione ancora aperta, la chiudo all'ultimo prezzo
-    if posizione:
-        chiudi(df.index[-1], df["close"].iloc[-1], "FINE DATI")
-        equity[df.index[-1]] = capitale
+    # If the data end with a position still open, close it at the last price
+    if position:
+        close(df.index[-1], df["close"].iloc[-1], "END OF DATA")
+        equity[df.index[-1]] = balance
 
-    # Colonne sempre presenti, anche se la strategia non ha fatto nessuna operazione
-    colonne = ["side", "data_entrata", "prezzo_entrata", "qty", "sl", "tp",
-               "data_uscita", "prezzo_uscita", "motivo", "pnl"]
-    trades = pd.DataFrame(trades, columns=colonne)
+    # Columns are always present, even if the strategy made no trades
+    columns = ["side", "entry_date", "entry_price", "qty", "sl", "tp",
+               "exit_date", "exit_price", "reason", "pnl"]
+    trades = pd.DataFrame(trades, columns=columns)
     equity = pd.Series(equity, name="equity")
     return trades, equity
 
 
-def riepilogo(trades: pd.DataFrame, cfg: Config = Config()) -> dict:
-    """Numeri principali del backtest (le metriche complete arriveranno in metrics.py)."""
+def summary(trades: pd.DataFrame, cfg: Config = Config()) -> dict:
+    """Headline backtest numbers (the full metrics are in metrics.py)."""
     if trades.empty:
-        return {"operazioni": 0}
-    vinte = trades[trades["pnl"] > 0]
-    perse = trades[trades["pnl"] <= 0]
+        return {"trades": 0}
+    wins = trades[trades["pnl"] > 0]
+    losses = trades[trades["pnl"] <= 0]
     return {
-        "operazioni": len(trades),
+        "trades": len(trades),
         "long": int((trades["side"] == "long").sum()),
         "short": int((trades["side"] == "short").sum()),
-        "vinte": len(vinte),
-        "perse": len(perse),
-        "win_rate_%": round(len(vinte) / len(trades) * 100, 2),
-        "pnl_netto_$": round(float(trades["pnl"].sum()), 2),
-        "pnl_netto_%": round(float(trades["pnl"].sum()) / cfg.capitale_iniziale * 100, 2),
-        "profit_factor": round(float(vinte["pnl"].sum() / abs(perse["pnl"].sum())), 3)
-                         if len(perse) and perse["pnl"].sum() != 0 else float("inf"),
+        "won": len(wins),
+        "lost": len(losses),
+        "win_rate_%": round(len(wins) / len(trades) * 100, 2),
+        "net_pnl_$": round(float(trades["pnl"].sum()), 2),
+        "net_pnl_%": round(float(trades["pnl"].sum()) / cfg.initial_capital * 100, 2),
+        "profit_factor": round(float(wins["pnl"].sum() / abs(losses["pnl"].sum())), 3)
+                         if len(losses) and losses["pnl"].sum() != 0 else float("inf"),
     }
 
 
-# ─── PROVA RAPIDA ─────────────────────────────────────────────
-# "python -m src.backtest": esegue le due varianti e mostra i risultati principali.
+# ─── QUICK CHECK ──────────────────────────────────────────────
+# "python -m src.backtest": runs both SMA variants and prints the headline results.
 if __name__ == "__main__":
     from pathlib import Path
 
     from src.data import load_yahoo
     from src.strategy import add_signals
 
-    prezzi = load_yahoo()
+    prices = load_yahoo()
     results_dir = Path(__file__).resolve().parent.parent / "results"
 
-    for nome, long_only in [("Bidirezionale", False), ("Long Only", True)]:
-        segnali = add_signals(prezzi, long_only=long_only)
-        trades, equity = run_backtest(segnali)
+    for name, long_only in [("Long/Short", False), ("Long Only", True)]:
+        signals = add_signals(prices, long_only=long_only)
+        trades, equity = run_backtest(signals)
 
-        print(f"\n===== {nome.upper()} =====")
-        for voce, valore in riepilogo(trades).items():
-            print(f"  {voce:<15} {valore}")
+        print(f"\n===== {name.upper()} =====")
+        for key, value in summary(trades).items():
+            print(f"  {key:<15} {value}")
 
-        file = results_dir / f"trades_{nome.lower().replace(' ', '_')}.csv"
+        file = results_dir / f"trades_{name.lower().replace('/', '_').replace(' ', '_')}.csv"
         trades.to_csv(file, index=False)
-        print(f"Elenco operazioni salvato in: {file.name}")
+        print(f"Trade list saved to: {file.name}")

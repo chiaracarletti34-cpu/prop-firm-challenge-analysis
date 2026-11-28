@@ -1,1 +1,1 @@
-# Questo file dice a Python che la cartella src è un "pacchetto" di codice.
+# This file tells Python that the src folder is a package of code.

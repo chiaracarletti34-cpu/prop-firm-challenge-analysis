@@ -1,0 +1,8 @@
+,Long/Short,Long/Short,Long Only,Long Only,Buy the Dip,Buy the Dip
+,fixed %,ATR,fixed %,ATR,fixed %,ATR
+P(phase 1) %,56.14,79.82,64.08,92.76,64.08,93.18
+P(phase 2) %,67.66,84.44,72.82,93.48,74.34,94.04
+P(both) %,37.98,67.4,46.66,86.71,47.64,87.63
+Average trades phase 1,35.1,32.8,35.0,25.4,34.9,24.0
+Expected attempts,2.6,1.5,2.1,1.2,2.1,1.1
+Expected fee cost $,2843.0,1602.0,2314.0,1246.0,2267.0,1233.0

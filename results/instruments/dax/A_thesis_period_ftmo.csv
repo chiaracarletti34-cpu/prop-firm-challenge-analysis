@@ -1,0 +1,11 @@
+,Long/Short,Long/Short,Long Only,Long Only,Buy the Dip,Buy the Dip
+,fixed %,ATR,fixed %,ATR,fixed %,ATR
+Trades,41,38,11,7,20,22
+Win rate %,21.95,21.05,63.64,71.43,45.0,40.91
+Break-even win rate %,29.15,28.23,37.62,33.79,32.42,29.45
+Net P&L $,-20526.56,-20266.61,19975.9,19617.84,19604.09,20497.64
+Net P&L %,-10.26,-10.13,9.99,9.81,9.8,10.25
+Profit factor,0.684,0.678,2.902,4.899,1.705,1.659
+Max drawdown %,14.05,14.66,4.06,1.73,6.0,4.36
+Challenge outcome,Failed,Failed,Passed,Passed,Passed,Passed
+Outcome date,2026-02-23,2025-11-12,2024-05-10,2023-07-28,2024-07-23,2024-09-17
