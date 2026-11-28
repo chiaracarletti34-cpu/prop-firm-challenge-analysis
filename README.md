@@ -75,6 +75,8 @@ These results confirm and strengthen the conclusion of the thesis: strategies th
 - **Buy the Dip** is the best active strategy, yet it does not reach the target either.
 - **Buy & Hold**, bought on 6 May 2022 at $1,877.50, reaches the +10% target on 2 October 2025 and so passes the challenge. **Respecting the risk limits is necessary, but it does not make a strategy effective.**
 
+**Comparison with the thesis (Pine Script on OANDA data).** Run on TradingView with OANDA spot prices, the original Pine Script reproduces the thesis exactly: long/short 39 trades, 8 winners, −$217.42; long only 20 trades, 6 winners, +$174.68. The Python version uses Yahoo gold futures instead, whose prices differ slightly from spot, so the moving averages cross on different days: it also finds 39 long/short trades with 8 winners, but **not the same trades**, and the long-only variant wins 5 trades instead of 6. The conclusion is the same with both data sources: about one trade in five wins and no strategy reaches the target. The 39 TradingView trades are in [`data/tradingview/`](data/tradingview/thesis_trades_long_short_oanda.csv).
+
 <details>
 <summary>Trades of each strategy</summary>
 
@@ -334,7 +336,7 @@ Chapter 1 of the thesis regressed the price of **89 challenge contracts from 7 p
 
 ## Limitations
 
-- **Data**: `GC=F` is a gold future, not the OANDA spot XAU/USD used in the thesis, so prices differ slightly. The long/short backtest still reproduces the same 39 trades as the thesis (19 long / 20 short, 8 winners). A full comparison with the Pine Script results is planned.
+- **Data**: `GC=F` is a gold future, not the OANDA spot XAU/USD used in the thesis. Prices differ slightly, so individual trades differ from the Pine Script backtest even though the totals are close (section 1). A trade-by-trade check of the engine on OANDA prices was not possible: TradingView data export requires a paid plan.
 - **Daily candles**: when a candle touches both stop loss and take profit, the order of the two is unknown. The engine uses TradingView's convention: if the high is closer to the open than the low, price is assumed to go up first.
 - **Transaction costs** are a rough estimate (0.02% per round trip, section 3) and overnight swaps are not modelled.
 - **One bull market** (sections 1–3): gold rose about 140% from 2022 to 2026. Section 4 extends the test to 2005–2026, but gold rose overall in that period too, and there are only two bear years.
@@ -348,7 +350,7 @@ Chapter 1 of the thesis regressed the price of **89 challenge contracts from 7 p
 
 ## Next steps
 
-- Verify the Python results against the thesis numbers using OANDA spot data exported from TradingView.
+- Run the engine on OANDA spot prices to match the Pine Script backtest trade by trade.
 - Extend the pricing dataset to more prop firms and to current prices.
 - Publish the thesis, the original Pine Script code and a full write-up of this analysis in this repository.
 
