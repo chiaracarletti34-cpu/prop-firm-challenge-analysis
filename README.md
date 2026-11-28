@@ -99,7 +99,7 @@ The heatmap shows the probability of passing phase 1 for each combination of win
 
 ## Next steps
 
-The analysis is being extended to test whether the conclusions hold outside this sample: risk-based position sizing and transaction costs, gold since 2005 (including the 2011–2015 bear market), a rolling challenge started every month, and other instruments (EUR/USD, S&P 500, DAX, Brent, Bitcoin). See [ROADMAP.md](ROADMAP.md).
+The analysis is being extended to test whether the conclusions hold outside this sample: risk-based position sizing and transaction costs, gold since 2005 (including the 2011–2015 bear market), a rolling challenge started every month, parameter sensitivity and walk-forward validation, and other instruments (EUR/USD, GBP/USD, S&P 500, DAX, Brent, Bitcoin) — addressing one by one the limitations stated in the thesis. See [ROADMAP.md](ROADMAP.md).
 
 ---
 
