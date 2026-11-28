@@ -10,9 +10,9 @@ domanda: **a un trader retail conviene una prop firm?**
 
 | Limite dichiarato in tesi | Fase |
 |---|---|
-| Pochi trade (39 e 20): niente test di significatività statistica | 8, 11 |
+| Pochi trade (39 e 20): niente test di significatività statistica | 8 ✅, 11 |
 | Un solo sottostante (XAU/USD) | 11 |
-| Un solo intervallo temporale (2022-2026), in una fase rialzista | 8, 9 |
+| Un solo intervallo temporale (2022-2026), in una fase rialzista | 8 ✅, 9 |
 | Risultati sensibili ai parametri (SMA 14/28, stop loss, take profit) | 10 |
 | Nessuna validazione out-of-sample o walk-forward: rischio di overfitting | 10 |
 | Strategia Y mai testata su dati reali | 7 ✅ |
@@ -41,7 +41,7 @@ domanda: **a un trader retail conviene una prop firm?**
 | Fase | Cosa | Domanda a cui risponde |
 |---|---|---|
 | 7 ✅ | **Sizing a rischio fisso, costi, Strategia Y.** Quantità calcolata per rischiare una cifra fissa a trade (come la Strategia X) invece di 1 oncia; spread e commissioni; Strategia Y (SL 1%, TP 1%) testata sui dati reali. | Con il sizing e i costi realistici, le strategie X e Y superano la challenge? |
-| 8 | **Oro dal 2005 e regimi di mercato.** Crisi 2008, ribasso 2011-2015 (circa −45%), Covid 2020, rialzo tassi 2022. Risultati per anno e per regime. Con centinaia di trade: test statistici sul win rate (è davvero sotto la soglia di pareggio? è compatibile con il 44% ipotizzato?). | Le strategie funzionano solo quando l'oro sale? I risultati sono statisticamente significativi? |
+| 8 ✅ | **Oro dal 2005 e regimi di mercato.** Crisi 2008, ribasso 2011-2015 (circa −45%), Covid 2020, rialzo tassi 2022. Risultati per anno e per regime. Con centinaia di trade: test statistici sul win rate (è davvero sotto la soglia di pareggio? è compatibile con il 44% ipotizzato?). | Le strategie funzionano solo quando l'oro sale? I risultati sono statisticamente significativi? |
 | 9 | **Challenge a finestre mobili.** Una challenge nuova che parte ogni mese dal 2005 a oggi (circa 240), sulla sequenza vera dei prezzi. | Quante challenge sarebbero state superate davvero, e in quali periodi? |
 | 10 | **Sensibilità ai parametri, out-of-sample e walk-forward.** Risultati su una griglia di parametri (per mostrarne la dipendenza, non per scegliere il migliore); parametri scelti su un periodo e verificati su quello successivo. | Le conclusioni dipendono dalla scelta 14/28, 1%/3%? Una strategia "ottimizzata" regge nel periodo dopo? |
 | 11 | **Altri strumenti.** EUR/USD, GBP/USD, S&P 500, DAX, Brent, Bitcoin, oltre all'oro. SL/TP in percentuale fissa (regola della tesi) e in versione adattata alla volatilità di ogni strumento (ATR). | Le conclusioni dipendono dall'oro o valgono per gli strumenti più tradati nelle prop firm? |

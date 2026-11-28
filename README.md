@@ -110,10 +110,37 @@ The thesis backtest used 1 ounce on $20,000, so each trade risked only $15–100
 - **Data**: `GC=F` is a gold future, not the OANDA spot XAU/USD used in the thesis, so prices differ slightly. The long/short backtest still reproduces the same 39 trades as the thesis (19 long / 20 short, 8 winners). A full comparison with the Pine Script results is planned.
 - **Daily candles**: when a candle touches both stop loss and take profit, the order of the two is unknown. The engine uses TradingView's convention: if the high is closer to the open than the low, price is assumed to go up first.
 - **Transaction costs** are a rough estimate (0.02% per round trip, section 3) and overnight swaps are not modelled.
-- **One bull market**: gold rose about 140% over the period. Buy the Dip and Buy & Hold benefit directly from this trend, so their results should not be extended to sideways or falling markets.
+- **One bull market** (sections 1–3): gold rose about 140% from 2022 to 2026. Section 4 extends the test to 2005–2026, but gold rose overall in that period too, and there are only two bear years.
+- **Continuous futures**: `GC=F` rolls from one contract to the next, which can create small artificial price jumps on roll dates.
 - **The bootstrap assumes independent trades** drawn from this single period. It shows what *would* happen if the future looked like this sample, which is exactly the assumption the thesis warns against.
 - The Monte Carlo has no time limit (FTMO has none) and does not simulate the daily loss limit, which cannot be hit with one trade a day at 1% risk.
 - Parameters (SMA 14/28, 3% dip, 20-day high) are taken from the thesis and are not optimised.
+
+### 4. Gold 2005–2026 — the thesis win rate is rejected, and results depend on the market regime
+
+The thesis tested 4 years and 39 trades, too few for statistical tests, all in a bull market. Here the same strategies run on **21 years** of gold, including the 2008 crisis and the 2013 and 2015 bear years, with $2,000 risk per trade and costs. Results are in **R** (multiples of the risk: +3R = take profit, −1R = stop loss). The strategies run over the whole period without challenge rules, to collect as many trades as possible; the challenge itself is simulated in the next phase.
+
+| | Long/Short | Long Only | Buy the Dip |
+|---|---|---|---|
+| Trades | 204 | 108 | 487 |
+| Win rate (95% CI) | 27.9% (22.2–34.5%) | 31.5% (23.5–40.7%) | 32.9% (28.8–37.1%) |
+| Average R per trade | +0.14 | +0.28 | +0.22 |
+| p-value: win rate below the thesis 43.75% | < 0.001 | 0.006 | < 0.001 |
+| p-value: win rate above break-even (25%) | 0.19 | 0.08 | **< 0.001** |
+
+| Win rate by gold regime | Long/Short | Long Only | Buy the Dip |
+|---|---|---|---|
+| Bull years (gold ≥ +10%) | 24.1% (112 trades), −2.7R | 36.7% (60), +29.9R | 34.4% (343), +87.6R |
+| Sideways years | 29.6% (71), +12.7R | 25.0% (36), −1.6R | 29.6% (142), +20.9R |
+| Bear years (gold ≤ −10%) | 42.9% (21), +18.2R | 25.0% (12), +2.0R | — (2 trades) |
+
+![Gold 2005-2026](results/fase8_storico_oro.png)
+
+- **The 43.75% win rate assumed in the thesis is statistically rejected** for every strategy over 21 years (p < 0.01). This removes the main caveat of the thesis, the small number of trades.
+- Over the long run the two SMA strategies are slightly positive, but their win rate **cannot be distinguished from break-even** (p = 0.19 and 0.08): statistically, they have no proven edge. Their losses in 2022–2026 (sections 1 and 3) are part of this noise rather than an exception.
+- **Only Buy the Dip has a statistically significant edge** (p < 0.001), and it comes almost entirely from bull years. In the bear years its SMA 200 filter keeps it out of the market (2 trades): the filter protects it, but it also means the strategy simply does not work when gold falls.
+- **The regime matters, as the thesis suspected**: the long/short crossover loses in bull years and earns in bear years, when its short trades pay off.
+- Even Buy the Dip goes through drawdowns well above 10R (for example in 2006 and 2012–2015). On an FTMO account, **10R = $20,000 = the maximum loss**: a challenge started at the wrong moment would have failed. How often that happens is the subject of the next phase.
 
 ---
 
@@ -146,6 +173,7 @@ src/
   montecarlo.py  Monte Carlo simulation of the FTMO challenge
   plots.py       trade charts
   fase7_sizing.py  FTMO rules with $2,000 risk per trade, strategies X and Y, costs
+  fase8_storico.py gold 2005-2026, market regimes, statistical tests
   run_all.py     reproduces every result with one command
 results/         tables (.csv) and charts (.png)
 ```
