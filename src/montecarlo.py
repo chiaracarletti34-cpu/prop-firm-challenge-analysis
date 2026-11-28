@@ -140,9 +140,12 @@ def plot_heatmap(griglia: pd.DataFrame, punti: dict = None, path=None):
     rr_fine = np.linspace(rr.min(), rr.max(), 100)
     ax.plot(100 / (1 + rr_fine), rr_fine, "k--", linewidth=1.5, label="Soglia di pareggio (valore atteso = 0)")
 
-    for nome, (w, r) in (punti or {}).items():
+    # Etichette alternate sopra/sotto il punto, così non si sovrappongono
+    for i, (nome, (w, r)) in enumerate((punti or {}).items()):
         ax.scatter(w, r, s=90, color="black", zorder=3)
-        ax.annotate(nome, (w, r), textcoords="offset points", xytext=(7, 6), fontsize=9)
+        ax.annotate(nome, (w, r), textcoords="offset points",
+                    xytext=(6, 9) if i % 2 == 0 else (6, -16), fontsize=9,
+                    bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.75))
 
     ax.set_xlabel("Win rate (%)")
     ax.set_ylabel("Rapporto rischio/rendimento (1:x)")

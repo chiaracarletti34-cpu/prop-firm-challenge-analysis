@@ -1,0 +1,104 @@
+"""
+run_all.py — Rigenera TUTTI i risultati del progetto con un solo comando:
+
+    python -m src.run_all
+
+1. scarica i prezzi dell'oro (data.py)
+2. calcola i segnali delle tre strategie (strategy.py)
+3. esegue i backtest, compreso il Buy & Hold (backtest.py)
+4. calcola le metriche e la curva dell'equity (metrics.py)
+5. esegue le simulazioni Monte Carlo (montecarlo.py)
+6. salva tabelle e grafici nella cartella results/
+"""
+
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")  # salva i grafici su file senza aprire finestre
+
+import numpy as np
+import pandas as pd
+
+from src.backtest import Config, run_backtest
+from src.data import load_yahoo
+from src.metrics import compute_metrics, plot_equity
+from src.montecarlo import (Challenge, challenge_completa, esiti_bernoulli, esiti_bootstrap,
+                            griglia_probabilita, plot_heatmap)
+from src.plots import plot_trades
+from src.strategy import add_dip_signals, add_signals, plot_signals
+
+RESULTS = Path(__file__).resolve().parent.parent / "results"
+pd.set_option("display.width", 200)
+
+
+def main():
+    RESULTS.mkdir(exist_ok=True)
+    prezzi = load_yahoo()
+    print(f"Prezzi: {len(prezzi)} giorni, dal {prezzi.index[0].date()} al {prezzi.index[-1].date()}")
+
+    # ── Strategie e backtest ─────────────────────────────────
+    strategie = {
+        "Bidirezionale": add_signals(prezzi),
+        "Long Only": add_signals(prezzi, long_only=True),
+        "Buy the Dip": add_dip_signals(prezzi),
+    }
+    plot_signals(strategie["Bidirezionale"], path=RESULTS / "sma_segnali.png")
+
+    metriche, curve, risultati = {}, {}, {}
+    for nome, segnali in strategie.items():
+        trades, equity = run_backtest(segnali)
+        risultati[nome] = trades
+        metriche[nome] = compute_metrics(trades, equity, prezzi)
+        curve[nome] = equity
+        file = nome.lower().replace(" ", "_")
+        trades.to_csv(RESULTS / f"trades_{file}.csv", index=False)
+        plot_trades(segnali, trades, nome, path=RESULTS / f"operazioni_{file}.png")
+
+    # Buy & Hold con le regole della prop firm (vedi metrics.py)
+    bh = prezzi.copy()
+    bh["long_signal"], bh["short_signal"] = False, False
+    giorno_prima = bh.index[bh.index < pd.Timestamp(Config().inizio)][-1]
+    bh.loc[giorno_prima, "long_signal"] = True
+    trades, equity = run_backtest(bh, Config(inizio=str(giorno_prima.date()),
+                                             stop_loss_pct=0.99, take_profit_pct=100.0))
+    metriche["Buy & Hold"] = compute_metrics(trades, equity, prezzi)
+    curve["Buy & Hold"] = equity
+
+    metriche = pd.DataFrame(metriche)
+    metriche.to_csv(RESULTS / "metriche.csv")
+    plot_equity(curve, path=RESULTS / "equity_curve.png")
+    print("\n=== METRICHE DEL BACKTEST (1 oncia per operazione) ===")
+    print(metriche.to_string())
+
+    # ── Monte Carlo ──────────────────────────────────────────
+    ch = Challenge()
+    reali = {}
+    for nome, t in risultati.items():
+        rischio = t["prezzo_entrata"] * Config().stop_loss_pct * t["qty"]
+        reali[nome] = {"win_rate": (t["pnl"] > 0).mean(), "R": (t["pnl"] / rischio).values}
+
+    scenari = {
+        "Strategia X tesi (WR 43,75%, 1:3)": lambda n, m, g: esiti_bernoulli(0.4375, 3, n, m, g),
+        "Strategia Y tesi (WR 55%, 1:1)": lambda n, m, g: esiti_bernoulli(0.55, 1, n, m, g),
+    }
+    for nome, d in reali.items():
+        scenari[f"{nome}: bootstrap trade reali"] = (
+            lambda r: lambda n, m, g: esiti_bootstrap(r, n, m, g))(d["R"])
+
+    mc = pd.DataFrame({nome: challenge_completa(fn, ch) for nome, fn in scenari.items()}).T
+    mc.to_csv(RESULTS / "montecarlo_scenari.csv")
+    print("\n=== MONTE CARLO: CHALLENGE FTMO 200.000 $, RISCHIO 2.000 $ A TRADE ===")
+    print(mc.to_string())
+
+    punti = {"X tesi": (43.75, 3), "Y tesi": (55, 1)}
+    for nome, d in reali.items():
+        punti[nome] = (d["win_rate"] * 100, 3)
+    griglia = griglia_probabilita(np.arange(0.15, 0.61, 0.025), [1, 1.5, 2, 2.5, 3, 3.5, 4], ch)
+    plot_heatmap(griglia, punti, path=RESULTS / "montecarlo_heatmap.png")
+
+    print(f"\nTutti i risultati sono in: {RESULTS}")
+
+
+if __name__ == "__main__":
+    main()
