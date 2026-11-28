@@ -114,7 +114,7 @@ The thesis backtest used 1 ounce on $20,000, so each trade risked only $15–100
 - **Continuous futures**: `GC=F` rolls from one contract to the next, which can create small artificial price jumps on roll dates.
 - **The bootstrap assumes independent trades** drawn from this single period. It shows what *would* happen if the future looked like this sample, which is exactly the assumption the thesis warns against.
 - The Monte Carlo has no time limit (FTMO has none) and does not simulate the daily loss limit, which cannot be hit with one trade a day at 1% risk.
-- Parameters (SMA 14/28, 3% dip, 20-day high) are taken from the thesis and are not optimised.
+- Parameters (SMA 14/28, 3% dip, 20-day high) are taken from the thesis and are not optimised; section 6 shows how results change with other parameters.
 
 ### 4. Gold 2005–2026 — the thesis win rate is rejected, and results depend on the market regime
 
@@ -169,6 +169,37 @@ A new FTMO challenge is started on the first trading day of every month from Jan
 - **The Monte Carlo overestimated the chances.** Section 2 gave Buy the Dip an 86% probability; the real price sequence gives 52%. Drawing trades at random breaks up the long bad periods (2012–2015) that sink a challenge. Phase 12 will use a block bootstrap, which keeps consecutive trades together.
 - Challenges starting in neighbouring months share most of their price history, so these are not 233 independent experiments: the figures describe how often a challenge would have succeeded across history, not precise probabilities.
 
+### 6. Parameters and walk-forward — the SMA strategies have no robust edge, and optimising does not create one
+
+The thesis noted that results depend on the chosen parameters and that no out-of-sample or walk-forward test had been done. Here each strategy is rerun on gold 2005–2026 with **76 parameter combinations** ($2,000 risk per trade, costs included). The goal is not to find the best one, but to see whether the thesis parameters are special.
+
+| | Long/Short SMA | Long Only SMA | Exits (SMA 14/28) | Buy the Dip |
+|---|---|---|---|---|
+| Combinations tested | 22 | 22 | 16 | 16 |
+| With positive average R | 64% | 82% | 56% | 100% |
+| With a statistically significant edge (p < 0.05) | **5%** | 32% | **0%** | **100%** |
+| Median average R per trade | +0.03 | +0.24 | +0.02 | +0.21 |
+
+![Parameter sensitivity](results/fase10_sensibilita.png)
+
+- **The thesis parameters were not unlucky.** SMA 14/28 sits close to the middle of the range. Out of 22 moving-average pairs for the long/short crossover, only one shows a significant edge, about what chance alone would produce. Changing stop loss and risk/reward does not help either: no combination is significant.
+- **Buy the Dip is robust to its parameters**: all 16 combinations are profitable and significant. Its edge does not come from a lucky choice of numbers. It is, however, a long-only strategy on an asset that rose about tenfold over the period, which is why other instruments are tested next. The long-only crossover shows the same effect on a smaller scale.
+
+**Walk-forward.** Every year from 2010, a simulated trader picks the parameters that performed best over the previous five years and uses them in the following year, which the optimisation has not seen. This is compared with the fixed thesis parameters and with the best combination *with hindsight*, which is the number an optimised backtest, or an advertisement, would show.
+
+| Total R in the test years 2010–2026 | Long/Short SMA | Buy the Dip |
+|---|---|---|
+| Best combination with hindsight | 43.8 | 90.3 |
+| Fixed thesis parameters | 18.5 | 85.0 |
+| Walk-forward (re-optimised every year) | 37.3 | **62.4** |
+| Different combinations chosen over the years | 6 | 8 |
+
+![Walk-forward](results/fase10_walkforward.png)
+
+- **An optimised backtest overstates what a trader actually gets**: the hindsight results are 17% (long/short) and 45% (Buy the Dip) higher than what yearly re-optimisation delivers on unseen data.
+- For **Buy the Dip, optimising makes things worse**: the fixed, simple thesis parameters beat yearly re-optimisation (85.0R vs 62.4R). The optimiser chases the noise of past years. This is the overfitting the thesis warned about.
+- For the long/short crossover, re-optimisation does better than the fixed parameters, but it switches between six different moving-average pairs, and the strategy has no significant edge in any configuration (see above). The gain is not something a trader could rely on.
+
 ---
 
 ## Next steps
@@ -202,6 +233,7 @@ src/
   fase7_sizing.py  FTMO rules with $2,000 risk per trade, strategies X and Y, costs
   fase8_storico.py gold 2005-2026, market regimes, statistical tests
   fase9_finestre.py a full FTMO challenge started every month since 2005
+  fase10_parametri.py parameter sensitivity and walk-forward validation
   run_all.py     reproduces every result with one command
 results/         tables (.csv) and charts (.png)
 ```
