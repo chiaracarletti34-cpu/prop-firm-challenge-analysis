@@ -307,9 +307,9 @@ The alternative is a **personal account**: the same trader deposits $5,400 (the 
 
 ## Next steps
 
-- Publish the thesis (PDF) and the original Pine Script code in this repository, with an addendum summarising the Python extension.
 - Verify the Python results against the thesis numbers using OANDA spot data exported from TradingView.
 - Rebuild in Python the regression on challenge pricing from chapter 1 of the thesis.
+- Publish the thesis, the original Pine Script code and a full write-up of this analysis in this repository.
 
 See [ROADMAP.md](ROADMAP.md).
 
