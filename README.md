@@ -1,20 +1,38 @@
 # Prop Firm Challenge Analysis
 
-**Can a systematic strategy with sound risk management pass a retail prop firm challenge?**
+🇮🇹 [Versione italiana](README.it.md)
 
-This repository is the Python implementation of the empirical part of my bachelor's thesis in Business Economics at the University of Perugia (2026), *"Prop Firms e Trading Retail: modelli di business, regolamentazione e profili di rischio per l'investitore"* (supervisor: Prof. Alberto Burchi).
+**Is a retail prop firm challenge worth it for the trader? Can a systematic strategy with sound risk management pass it?**
 
-The thesis ran its backtests in Pine Script on TradingView and its Monte Carlo simulation in Excel. Here the whole analysis is rebuilt from scratch in Python, so it is reproducible with one command. It also covers three things the thesis left out:
+This repository extends the empirical part of my bachelor's thesis in Business Economics at the University of Perugia (2026), *"Prop Firms e Trading Retail: modelli di business, regolamentazione e profili di rischio per l'investitore"* (supervisor: Prof. Alberto Burchi). The thesis ran its backtests in Pine Script on TradingView and its Monte Carlo simulation in Excel, on one instrument over four years. Here the analysis is rebuilt from scratch in Python, reproducible with one command, and extended to address the limitations stated in the thesis itself: 21 years of data, seven instruments, statistical tests, parameter sensitivity, walk-forward validation, and the full economics of the trader.
 
-1. the **Buy the Dip** strategy, which the thesis mentions as a possible extension but does not test;
-2. **Buy & Hold under the same prop firm rules**, used as a benchmark;
-3. a **Monte Carlo simulation fed with the real backtest trades**, not only with the win rates assumed in the thesis.
+## Key findings
+
+1. **The win rate assumed in the thesis simulation (43.75%) is never observed.** Across 7 instruments, 3 strategies and two stop rules, the highest win rate is 38.5%; on gold over 21 years the assumption is statistically rejected (p < 0.01). [§4, §7]
+2. **The SMA crossover strategies have no robust edge.** On gold only 1 of 22 moving-average pairs shows a significant edge, about what chance would produce, and the same holds on the other markets. Optimising parameters does not help out of sample. [§4, §6]
+3. **Passing a challenge depends mostly on the market trend after the start date, not on the strategy.** With a challenge started every month since 2005, simply buying and holding the S&P 500, the DAX or gold gets funded in about half of the months, more than any active strategy on those markets. [§5, §8]
+4. **For most traders the prop firm is a cost.** Including retries, fees, a 90% profit split and the fee refund, in 18 of 21 instrument–strategy combinations at least 80% of traders lose money; with the thesis strategy on gold, 91% do. The prop firm pays off only with an edge on a strongly rising asset (gold, Bitcoin), through leverage. [§9]
+5. **Simulations and optimised backtests overstate the chances.** A Monte Carlo that draws trades at random gave one strategy an 86% chance of passing; the real price sequence gives 52%. An optimised backtest overstates what a trader gets on unseen data by 17–45%. [§5, §6]
+
+These results confirm and strengthen the conclusion of the thesis: strategies that look sound in a favourable simulation do not reliably pass a challenge in real markets, and retail traders should weigh the fees and the market risk, not the nominal capital, when assessing a prop firm.
+
+## Contents
+
+| | |
+|---|---|
+| [§1–3](#1-backtest--none-of-the-active-strategies-passes-the-challenge) | Replication of the thesis on gold 2022–2026, Monte Carlo, real FTMO rules and Strategy Y |
+| [§4](#4-gold-20052026--the-thesis-win-rate-is-rejected-and-results-depend-on-the-market-regime) | Gold 2005–2026: market regimes and statistical tests |
+| [§5](#5-a-challenge-started-every-month-since-2005--timing-decides-more-than-skill) | A challenge started every month since 2005 |
+| [§6](#6-parameters-and-walk-forward--the-sma-strategies-have-no-robust-edge-and-optimising-does-not-create-one) | Parameter sensitivity and walk-forward validation |
+| [§7–8](#7-seven-instruments--the-conclusions-do-not-depend-on-gold) | Seven instruments, one [report per instrument](results/strumenti/) |
+| [§9](#9-is-it-worth-it-for-the-retail-trader-the-full-economics) | The trader's full economics: prop firm vs personal account |
+| [Limitations](#limitations) · [Run it](#run-it) · [Roadmap](ROADMAP.md) | |
 
 > Code comments and chart labels are in Italian, the language of the thesis.
 
 ---
 
-## Setup
+## Setup (sections 1–3)
 
 | | |
 |---|---|
@@ -100,26 +118,14 @@ The thesis backtest used 1 ounce on $20,000, so each trade risked only $15–100
 
 - **Strategy Y does not hold on real data either**: the SMA crossover wins 45% of trades, not the 55% assumed in the thesis, which is below the 48% needed to break even after costs.
 - The **long/short** crossover loses almost $12,000. Its lowest point is about $186,000, roughly $6,000 (three losing trades) above the $180,000 limit at which FTMO closes the account.
-- **Buy the Dip** passes in all four cases, but it needs **two years** (May 2022 → May 2024) and, in March 2023, it drops to about −7.5%, close to the −10% limit. It also benefits directly from gold's bull market: whether it survives a falling market is tested in the next phase (gold 2011–2015).
+- **Buy the Dip** passes in all four cases, but it needs **two years** (May 2022 → May 2024) and, in March 2023, it drops to about −7.5%, close to the −10% limit. It also benefits directly from gold's bull market: whether it survives a falling market is tested in section 4 (gold 2011–2015).
 - Transaction costs reduce results by roughly $800–1,600 over four years: they matter less than the choice of strategy.
 
 ---
 
-## Limitations
-
-- **Data**: `GC=F` is a gold future, not the OANDA spot XAU/USD used in the thesis, so prices differ slightly. The long/short backtest still reproduces the same 39 trades as the thesis (19 long / 20 short, 8 winners). A full comparison with the Pine Script results is planned.
-- **Daily candles**: when a candle touches both stop loss and take profit, the order of the two is unknown. The engine uses TradingView's convention: if the high is closer to the open than the low, price is assumed to go up first.
-- **Transaction costs** are a rough estimate (0.02% per round trip, section 3) and overnight swaps are not modelled.
-- **One bull market** (sections 1–3): gold rose about 140% from 2022 to 2026. Section 4 extends the test to 2005–2026, but gold rose overall in that period too, and there are only two bear years.
-- **Continuous futures**: `GC=F` and `BZ=F` roll from one contract to the next, which can create small artificial price jumps on roll dates. Yahoo forex series (`EURUSD=X`, `GBPUSD=X`) contain some inconsistent candles, corrected or removed in section 7.
-- **Transaction costs per instrument** (section 7) are rough estimates of typical CFD spreads.
-- **The bootstrap assumes independent trades** drawn from this single period. It shows what *would* happen if the future looked like this sample, which is exactly the assumption the thesis warns against.
-- The Monte Carlo has no time limit (FTMO has none) and does not simulate the daily loss limit, which cannot be hit with one trade a day at 1% risk.
-- Parameters (SMA 14/28, 3% dip, 20-day high) are taken from the thesis and are not optimised; section 6 shows how results change with other parameters.
-
 ### 4. Gold 2005–2026 — the thesis win rate is rejected, and results depend on the market regime
 
-The thesis tested 4 years and 39 trades, too few for statistical tests, all in a bull market. Here the same strategies run on **21 years** of gold, including the 2008 crisis and the 2013 and 2015 bear years, with $2,000 risk per trade and costs. Results are in **R** (multiples of the risk: +3R = take profit, −1R = stop loss). The strategies run over the whole period without challenge rules, to collect as many trades as possible; the challenge itself is simulated in the next phase.
+The thesis tested 4 years and 39 trades, too few for statistical tests, all in a bull market. Here the same strategies run on **21 years** of gold, including the 2008 crisis and the 2013 and 2015 bear years, with $2,000 risk per trade and costs. Results are in **R** (multiples of the risk: +3R = take profit, −1R = stop loss). The strategies run over the whole period without challenge rules, to collect as many trades as possible; the challenge itself is simulated in section 5.
 
 | | Long/Short | Long Only | Buy the Dip |
 |---|---|---|---|
@@ -141,7 +147,7 @@ The thesis tested 4 years and 39 trades, too few for statistical tests, all in a
 - Over the long run the two SMA strategies are slightly positive, but their win rate **cannot be distinguished from break-even** (p = 0.19 and 0.08): statistically, they have no proven edge. Their losses in 2022–2026 (sections 1 and 3) are part of this noise rather than an exception.
 - **Only Buy the Dip has a statistically significant edge** (p < 0.001), and it comes almost entirely from bull years. In the bear years its SMA 200 filter keeps it out of the market (2 trades): the filter protects it, but it also means the strategy simply does not work when gold falls.
 - **The regime matters, as the thesis suspected**: the long/short crossover loses in bull years and earns in bear years, when its short trades pay off.
-- Even Buy the Dip goes through drawdowns well above 10R (for example in 2006 and 2012–2015). On an FTMO account, **10R = $20,000 = the maximum loss**: a challenge started at the wrong moment would have failed. How often that happens is the subject of the next phase.
+- Even Buy the Dip goes through drawdowns well above 10R (for example in 2006 and 2012–2015). On an FTMO account, **10R = $20,000 = the maximum loss**: a challenge started at the wrong moment would have failed. How often that happens is the subject of section 5.
 
 ### 5. A challenge started every month since 2005 — timing decides more than skill
 
@@ -167,7 +173,7 @@ A new FTMO challenge is started on the first trading day of every month from Jan
 - With the SMA strategies, **nine challenges out of ten go nowhere** in two years: the account neither reaches the target nor hits the maximum loss. A trader would need on average 10–18 attempts, and $11,000–19,000 in fees, for one funded account.
 - Even the best strategy, Buy the Dip, gets funded in **about half** of the starting months, and in fewer than one in five within a year.
 - **The start date matters as much as the strategy.** Buy the Dip started in 2005 or in 2012 fails; started in 2007–2010 or 2016 it is funded. With the same rules and the same strategy, the outcome depends on what the market does next, which the trader cannot know in advance.
-- **The Monte Carlo overestimated the chances.** Section 2 gave Buy the Dip an 86% probability; the real price sequence gives 52%. Drawing trades at random breaks up the long bad periods (2012–2015) that sink a challenge. Phase 12 will use a block bootstrap, which keeps consecutive trades together.
+- **The Monte Carlo overestimated the chances.** Section 2 gave Buy the Dip an 86% probability; the real price sequence gives 52%. Drawing trades at random breaks up the long bad periods (2012–2015) that sink a challenge. For this reason the trader economics in section 9 use the real price sequence, not random draws.
 - Challenges starting in neighbouring months share most of their price history, so these are not 233 independent experiments: the figures describe how often a challenge would have succeeded across history, not precise probabilities.
 
 ### 6. Parameters and walk-forward — the SMA strategies have no robust edge, and optimising does not create one
@@ -285,9 +291,27 @@ The alternative is a **personal account**: the same trader deposits $5,400 (the 
 
 ---
 
+## Limitations
+
+- **Data**: `GC=F` is a gold future, not the OANDA spot XAU/USD used in the thesis, so prices differ slightly. The long/short backtest still reproduces the same 39 trades as the thesis (19 long / 20 short, 8 winners). A full comparison with the Pine Script results is planned.
+- **Daily candles**: when a candle touches both stop loss and take profit, the order of the two is unknown. The engine uses TradingView's convention: if the high is closer to the open than the low, price is assumed to go up first.
+- **Transaction costs** are a rough estimate (0.02% per round trip, section 3) and overnight swaps are not modelled.
+- **One bull market** (sections 1–3): gold rose about 140% from 2022 to 2026. Section 4 extends the test to 2005–2026, but gold rose overall in that period too, and there are only two bear years.
+- **Continuous futures**: `GC=F` and `BZ=F` roll from one contract to the next, which can create small artificial price jumps on roll dates. Yahoo forex series (`EURUSD=X`, `GBPUSD=X`) contain some inconsistent candles, corrected or removed in section 7.
+- **Transaction costs per instrument** (section 7) are rough estimates of typical CFD spreads.
+- **The bootstrap assumes independent trades** drawn from this single period. It shows what *would* happen if the future looked like this sample, which is exactly the assumption the thesis warns against.
+- The Monte Carlo has no time limit (FTMO has none) and does not simulate the daily loss limit, which cannot be hit with one trade a day at 1% risk.
+- Parameters (SMA 14/28, 3% dip, 20-day high) are taken from the thesis and are not optimised; section 6 shows how results change with other parameters.
+
+---
+
 ## Next steps
 
-The analysis is being extended to test whether the conclusions hold outside this sample: risk-based position sizing and transaction costs, gold since 2005 (including the 2011–2015 bear market), a rolling challenge started every month, parameter sensitivity and walk-forward validation, and other instruments (EUR/USD, GBP/USD, S&P 500, DAX, Brent, Bitcoin) — addressing one by one the limitations stated in the thesis. See [ROADMAP.md](ROADMAP.md).
+- Publish the thesis (PDF) and the original Pine Script code in this repository, with an addendum summarising the Python extension.
+- Verify the Python results against the thesis numbers using OANDA spot data exported from TradingView.
+- Rebuild in Python the regression on challenge pricing from chapter 1 of the thesis.
+
+See [ROADMAP.md](ROADMAP.md).
 
 ---
 

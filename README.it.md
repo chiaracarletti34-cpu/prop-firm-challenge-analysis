@@ -1,0 +1,47 @@
+# Prop Firm Challenge Analysis
+
+🇬🇧 [English version](README.md)
+
+**A un trader retail conviene una challenge di una prop firm? Una strategia sistematica con una buona gestione del rischio riesce a superarla?**
+
+Questo repository estende la parte empirica della mia tesi triennale in Economia Aziendale all'Università degli Studi di Perugia (2026), *"Prop Firms e Trading Retail: modelli di business, regolamentazione e profili di rischio per l'investitore"* (relatore: Prof. Alberto Burchi).
+
+Nella tesi i backtest erano stati fatti in Pine Script su TradingView e la simulazione Monte Carlo in Excel, su un solo strumento e su quattro anni. Qui l'analisi è stata rifatta da capo in Python, si può riprodurre con un solo comando ed è stata estesa per superare i limiti indicati nella tesi stessa (par. 3.2.3): 21 anni di dati, sette strumenti, test statistici, sensibilità ai parametri, validazione walk-forward e il conto economico completo del trader.
+
+## Risultati principali
+
+1. **Il win rate ipotizzato nella simulazione della tesi (43,75%) non si osserva mai.** Su 7 strumenti, 3 strategie e due regole di stop, il win rate più alto è il 38,5%. Sull'oro, in 21 anni, l'ipotesi è respinta statisticamente (p < 0,01).
+2. **Le strategie SMA crossover non hanno un vantaggio robusto.** Sull'oro solo 1 delle 22 coppie di medie mobili testate risulta significativa, cioè circa quanto ci si aspetterebbe per puro caso, e lo stesso vale sugli altri mercati. Ottimizzare i parametri non aiuta sui dati mai visti.
+3. **Superare la challenge dipende soprattutto da cosa fa il mercato dopo l'inizio, non dalla strategia.** Con una challenge iniziata ogni mese dal 2005, comprare e tenere S&P 500, DAX o oro porta al conto funded in circa metà dei mesi, più di qualsiasi strategia attiva su quei mercati.
+4. **Per la maggior parte dei trader la prop firm è un costo.** Considerando tentativi ripetuti, fee, profit split del 90% e rimborso della fee, in 18 combinazioni strumento-strategia su 21 almeno l'80% dei trader perde soldi. Con la strategia della tesi sull'oro li perde il 91%. La prop firm conviene solo con un vantaggio su un asset in forte rialzo (oro, Bitcoin), grazie alla leva.
+5. **Simulazioni e backtest ottimizzati sovrastimano le probabilità.** Un Monte Carlo che ripesca i trade a caso dava a una strategia l'86% di probabilità di superare la challenge; con la sequenza vera dei prezzi si scende al 52%. Un backtest ottimizzato promette il 17-45% in più di quello che un trader ottiene su dati nuovi.
+
+Questi risultati confermano e rafforzano la conclusione della tesi: strategie che sembrano solide in una simulazione favorevole non superano con regolarità una challenge sui mercati reali. Nel valutare una prop firm, il trader retail dovrebbe considerare le fee e il rischio di mercato, non il capitale nominale offerto.
+
+## Cosa contiene il progetto
+
+| Sezione (nel README in inglese) | Contenuto | Limite della tesi affrontato |
+|---|---|---|
+| §1-3 | Replica della tesi sull'oro 2022-2026, Monte Carlo, regole FTMO vere e Strategia Y | Sizing a 1 oncia, Strategia Y mai testata |
+| §4 | Oro 2005-2026: regimi di mercato e test statistici | Pochi trade, un solo periodo rialzista |
+| §5 | Una challenge iniziata ogni mese dal 2005 | Un solo periodo |
+| §6 | Sensibilità ai parametri e walk-forward | Parametri, overfitting, nessun test out-of-sample |
+| §7-8 | Sette strumenti, con un [report per strumento](results/strumenti/) | Un solo sottostante |
+| §9 | Conto economico del trader: prop firm o conto personale | Ipotesi favorevoli della simulazione (par. 3.1) |
+
+La corrispondenza completa tra limiti della tesi e fasi del lavoro è nella [roadmap](ROADMAP.md).
+
+## Come eseguirlo
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate            # Windows  (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt
+python -m src.run_all             # scarica i dati, esegue tutte le analisi, salva in results/
+```
+
+Su Windows, `setup.bat` crea l'ambiente e installa le librerie.
+
+---
+
+*Chiara Carletti — Laurea triennale in Economia Aziendale, Università degli Studi di Perugia. Progetto accademico, non costituisce consulenza finanziaria.*
