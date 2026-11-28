@@ -14,7 +14,8 @@ run_all.py — Rigenera TUTTI i risultati del progetto con un solo comando:
 9. fase 10: sensibilità ai parametri e walk-forward (fase10_parametri.py)
 10. fase 11: le stesse analisi su 7 strumenti (fase11_strumenti.py)
 11. fase 11b: analisi completa per ogni strumento, con report (fase11b_completa.py)
-12. salva tabelle e grafici nella cartella results/
+12. fase 12: conviene al trader? fee, tentativi, payout, confronto con un conto personale
+13. salva tabelle e grafici nella cartella results/
 """
 
 from pathlib import Path
@@ -37,6 +38,7 @@ from src.fase9_finestre import main as fase9
 from src.fase10_parametri import main as fase10
 from src.fase11_strumenti import main as fase11
 from src.fase11b_completa import main as fase11b
+from src.fase12_convenienza import main as fase12
 from src.plots import plot_trades
 from src.strategy import add_dip_signals, add_signals, plot_signals
 
@@ -132,6 +134,10 @@ def main():
     # ── Fase 11b ─────────────────────────────────────────────
     print()
     fase11b()
+
+    # ── Fase 12 ──────────────────────────────────────────────
+    print()
+    fase12()
 
     print(f"\nTutti i risultati sono in: {RESULTS}")
 
