@@ -293,6 +293,21 @@ The alternative is a **personal account**: the same trader deposits $5,400 (the 
 - **Payout risk** (§2.2, My Forex Funds and True Forex Funds) reduces the expected result by about 10% where profits exist; it does not change which cases are profitable.
 - The comparison with the personal account is deliberately simple: the prop firm offers about 37 times more risk per trade ($2,000 vs $54) without risking more than the fees, which is its whole commercial appeal.
 
+**And with a simple Buy & Hold?** The same path is repeated buying $200,000 of the instrument and holding it, with a financing cost (swap) of 0%, 3% or 6% a year on the position ([`phase12b_buy_and_hold.py`](src/phase12b_buy_and_hold.py)). On FTMO, holding positions over the weekend on a funded account requires the Swing account type.
+
+| Buy & Hold, 48 months | Prop firm, mean net (swap 0% / 3% / 6%) | Traders losing money, prop firm (swap 6%) | $5,400 personal account, mean | Prop firm beats personal account (swap 6%) |
+|---|---|---|---|---|
+| Gold | +$21,957 / +$21,389 / +$18,689 | 36% | +$2,513 | 63% |
+| S&P 500 | +$19,029 / +$15,368 / +$13,632 | 24% | +$2,234 | 71% |
+| DAX | +$13,917 / +$11,368 / +$9,637 | 32% | +$1,725 | 67% |
+| Brent | +$16,145 / +$14,914 / +$15,277 | 43% | +$584 | 58% |
+| EUR/USD | +$990 / +$98 / −$960 | 77% | −$211 | 22% |
+| GBP/USD | −$9 / −$2,221 / −$3,855 | 100% | −$438 | 0% |
+| Bitcoin | +$51,051 / +$50,065 / +$48,706 | 40% | +$51,665 | 28% |
+
+- **With Buy & Hold on rising markets the result reverses**: on gold, the S&P 500 and the DAX the prop firm earns five to eight times the personal account on average, even with a 6% annual financing cost. On currencies both lose, and Bitcoin rose so much that the unleveraged personal account does as well.
+- **This confirms what the prop firm really sells: leverage, not an edge.** It amplifies the direction of the market: profitable when the market rises during the challenge, a near-certain loss of fees when it does not.
+
 ---
 
 ### 10. What drives the price of a challenge?
@@ -351,6 +366,7 @@ Chapter 1 of the thesis regressed the price of **89 challenge contracts from 7 p
 ## Next steps
 
 - Run the engine on OANDA spot prices to match the Pine Script backtest trade by trade.
+- Test other challenge rules and other prop firms (1-Step challenge, trailing drawdown).
 - Extend the pricing dataset to more prop firms and to current prices.
 - Publish the thesis, the original Pine Script code and a full write-up of this analysis in this repository.
 
@@ -387,6 +403,7 @@ src/
   phase11_instruments.py     the same tests on seven instruments, fixed and ATR stops
   phase11b_full_analysis.py  the full analysis for each instrument, with a report each
   phase12_economics.py       the trader's full economics: fees, retries, payouts, personal account
+  phase12b_buy_and_hold.py   the same economics with a simple Buy & Hold and financing costs
   phase15_pricing.py         regression on the price of 89 challenge contracts (thesis ch. 1)
   run_all.py                 reproduces every result with one command
 results/                     tables (.csv) and charts (.png)

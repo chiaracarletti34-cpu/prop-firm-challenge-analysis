@@ -17,7 +17,8 @@ domanda: **a un trader retail conviene una prop firm?**
 | Nessuna validazione out-of-sample o walk-forward: rischio di overfitting | 10 ✅ |
 | Strategia Y mai testata su dati reali | 7 ✅ |
 | Buy the Dip indicata come estensione non sviluppata | 4b ✅ |
-| Monte Carlo su ipotesi favorevoli: challenge superata al primo tentativo, fee rimborsata, payout certo (par. 3.1) | 12 ✅ |
+| Monte Carlo su ipotesi favorevoli: challenge superata al primo tentativo, fee rimborsata, payout certo (par. 3.1) | 12b ✅ | **Buy & Hold con le regole FTMO e costi di swap.** Stesso percorso del trader della fase 12, comprando e tenendo lo strumento; confronto con il conto personale. | La prop firm conviene se il trader si limita a comprare e tenere? |
+| 12 ✅ |
 | Regressione sul pricing: 89 contratti di sole 7 prop firm, osservazioni correlate (cap. 1) | 15 ✅ |
 | Un solo broker (OANDA): dati Yahoo da confrontare con quelli della tesi | 14 ✅ |
 | Backtest con 1 oncia fissa: non usa il sizing della Strategia X; drawdown massimo non implementato nel Pine Script | 7 ✅ |
@@ -59,5 +60,6 @@ quanto i risultati dipendono dai parametri, non a cercare la combinazione miglio
 |---|---|
 | 14 ✅ | Confronto con TradingView/OANDA: Pine Script riproduce la tesi; Python (dati Yahoo) dà gli stessi totali ma operazioni diverse per via dei dati. Confronto operazione per operazione sui prezzi OANDA non possibile (export a pagamento) |
 | 15 ✅ | Regressione sul pricing delle challenge (cap. 1 della tesi) in Python, con errori standard per cluster e, se possibile, più prop firm |
+| 18 | Altre regole e altre prop firm: FTMO 1-Step, trailing drawdown (soglia di perdita che segue i profitti), prop firm del dataset sul pricing |
 | 16 | Pubblicazione nel repo della tesi, del codice Pine Script, del paper con l'analisi completa e dell'addendum alla tesi (dopo aver avvisato il relatore) |
 | 17 | Versione inglese della tesi e del paper |
