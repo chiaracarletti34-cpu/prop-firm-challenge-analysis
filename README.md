@@ -142,6 +142,33 @@ The thesis tested 4 years and 39 trades, too few for statistical tests, all in a
 - **The regime matters, as the thesis suspected**: the long/short crossover loses in bull years and earns in bear years, when its short trades pay off.
 - Even Buy the Dip goes through drawdowns well above 10R (for example in 2006 and 2012–2015). On an FTMO account, **10R = $20,000 = the maximum loss**: a challenge started at the wrong moment would have failed. How often that happens is the subject of the next phase.
 
+### 5. A challenge started every month since 2005 — timing decides more than skill
+
+A new FTMO challenge is started on the first trading day of every month from January 2005 to May 2024 (233 challenges per strategy), on the **actual price sequence** from that month onwards. Each challenge follows the full FTMO 2-Step rules: phase 1 (+10% target, −10% maximum loss), then phase 2 on a fresh account (+5% target). A trader is **funded** after passing both. If neither the target nor the maximum loss is hit within 24 months, the challenge is counted as *not concluded*. Strategy X rules, $2,000 risk per trade, costs included.
+
+| | Long/Short | Long Only | Buy the Dip |
+|---|---|---|---|
+| Funded within 24 months | 9.4% | 5.6% | **51.9%** |
+| Funded within 12 months | 0.0% | 0.0% | 18.9% |
+| Failed (maximum loss hit) | 8.6% | 0.0% | 14.6% |
+| Not concluded after 24 months | 82.0% | 94.4% | 33.5% |
+| Median months to funded | 21.2 | 19.6 | 13.8 |
+| Expected attempts / fees for one funded account | 10.6 / $11,438 | 17.9 / $19,357 | 1.9 / $2,080 |
+
+| Funded within 24 months, by start period | 2005–2010 | 2011–2016 | 2017–2024 |
+|---|---|---|---|
+| Long/Short | 5.6% | 25.0% | 0.0% |
+| Long Only | 18.1% | 0.0% | 0.0% |
+| Buy the Dip | 73.6% | 30.6% | 51.7% |
+
+![Rolling challenges](results/fase9_finestre.png)
+
+- With the SMA strategies, **nine challenges out of ten go nowhere** in two years: the account neither reaches the target nor hits the maximum loss. A trader would need on average 10–18 attempts, and $11,000–19,000 in fees, for one funded account.
+- Even the best strategy, Buy the Dip, gets funded in **about half** of the starting months, and in fewer than one in five within a year.
+- **The start date matters as much as the strategy.** Buy the Dip started in 2005 or in 2012 fails; started in 2007–2010 or 2016 it is funded. With the same rules and the same strategy, the outcome depends on what the market does next, which the trader cannot know in advance.
+- **The Monte Carlo overestimated the chances.** Section 2 gave Buy the Dip an 86% probability; the real price sequence gives 52%. Drawing trades at random breaks up the long bad periods (2012–2015) that sink a challenge. Phase 12 will use a block bootstrap, which keeps consecutive trades together.
+- Challenges starting in neighbouring months share most of their price history, so these are not 233 independent experiments: the figures describe how often a challenge would have succeeded across history, not precise probabilities.
+
 ---
 
 ## Next steps
@@ -174,6 +201,7 @@ src/
   plots.py       trade charts
   fase7_sizing.py  FTMO rules with $2,000 risk per trade, strategies X and Y, costs
   fase8_storico.py gold 2005-2026, market regimes, statistical tests
+  fase9_finestre.py a full FTMO challenge started every month since 2005
   run_all.py     reproduces every result with one command
 results/         tables (.csv) and charts (.png)
 ```
