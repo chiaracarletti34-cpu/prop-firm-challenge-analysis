@@ -71,31 +71,31 @@ def statistiche(trades: pd.DataFrame, rr: float) -> dict:
 
 # ─── PARTE 1: SENSIBILITÀ ────────────────────────────────────
 
-def griglia_sma(prezzi, long_only=False):
+def griglia_sma(prezzi, long_only=False, cfg: Config = CFG):
     righe, trades_per_combo = [], {}
     for fast, slow in product(SMA_FAST, SMA_SLOW):
         if fast >= slow:
             continue
-        t = trades_R(add_signals(prezzi, fast=fast, slow=slow, long_only=long_only))
+        t = trades_R(add_signals(prezzi, fast=fast, slow=slow, long_only=long_only), cfg)
         trades_per_combo[(fast, slow)] = t
         righe.append({"SMA veloce": fast, "SMA lenta": slow, **statistiche(t, 3)})
     return pd.DataFrame(righe), trades_per_combo
 
 
-def griglia_uscite(prezzi):
+def griglia_uscite(prezzi, cfg_base: Config = CFG):
     segnali = add_signals(prezzi)
     righe = []
     for sl, rr in product(SL_LIST, RR_LIST):
-        cfg = Config(**{**CFG.__dict__, "stop_loss_pct": sl, "take_profit_pct": sl * rr})
+        cfg = Config(**{**cfg_base.__dict__, "stop_loss_pct": sl, "take_profit_pct": sl * rr})
         t = trades_R(segnali, cfg)
         righe.append({"Stop loss %": sl * 100, "Rischio/rendimento 1:": rr, **statistiche(t, rr)})
     return pd.DataFrame(righe)
 
 
-def griglia_dip(prezzi):
+def griglia_dip(prezzi, cfg: Config = CFG):
     righe, trades_per_combo = [], {}
     for dip, lb in product(DIP_LIST, LOOKBACK_LIST):
-        t = trades_R(add_dip_signals(prezzi, dip_pct=dip, lookback=lb))
+        t = trades_R(add_dip_signals(prezzi, dip_pct=dip, lookback=lb), cfg)
         trades_per_combo[(dip, lb)] = t
         righe.append({"Dip %": dip, "Massimo su giorni": lb, **statistiche(t, 3)})
     return pd.DataFrame(righe), trades_per_combo
@@ -112,7 +112,8 @@ def sintesi(griglia: pd.DataFrame) -> dict:
 
 # ─── PARTE 2: WALK-FORWARD ───────────────────────────────────
 
-def walk_forward(trades_per_combo: dict, parametri_tesi, etichetta) -> tuple[pd.DataFrame, dict]:
+def walk_forward(trades_per_combo: dict, parametri_tesi, etichetta,
+                 primo_test: int = PRIMO_TEST) -> tuple[pd.DataFrame, dict]:
     """Ogni anno: sceglie la combinazione migliore sui 5 anni prima, la usa nell'anno dopo.
 
     etichetta: funzione che trasforma una combinazione in testo leggibile (es. "SMA 14/28").
@@ -120,7 +121,7 @@ def walk_forward(trades_per_combo: dict, parametri_tesi, etichetta) -> tuple[pd.
     R_anno = pd.DataFrame({etichetta(combo): t.groupby("anno")["R"].sum()
                            for combo, t in trades_per_combo.items()}).fillna(0)
     tesi = etichetta(parametri_tesi)
-    anni_test = [a for a in range(PRIMO_TEST, ULTIMO_TEST + 1) if a in R_anno.index]
+    anni_test = [a for a in range(primo_test, ULTIMO_TEST + 1) if a in R_anno.index]
     righe = []
     for anno in anni_test:
         train = R_anno.loc[anno - ANNI_TRAIN: anno - 1].sum()
@@ -161,7 +162,7 @@ def _heatmap(ax, griglia, righe, colonne, titolo, evidenzia, lim):
     return im
 
 
-def plot_sensibilita(g_bi, g_lo, g_usc, g_dip, path):
+def plot_sensibilita(g_bi, g_lo, g_usc, g_dip, path, sottotitolo: str = "oro 2005-2026"):
     import matplotlib.pyplot as plt
     fig, axes = plt.subplots(2, 2, figsize=(14, 10))
     # Stessa scala di colori per tutti e quattro i grafici, così sono confrontabili
@@ -170,13 +171,13 @@ def plot_sensibilita(g_bi, g_lo, g_usc, g_dip, path):
     _heatmap(axes[0, 1], g_lo, "SMA veloce", "SMA lenta", "SMA crossover long only — SL 1%, TP 3%", (14, 28), lim)
     _heatmap(axes[1, 0], g_usc, "Stop loss %", "Rischio/rendimento 1:", "Long/short SMA 14/28 — uscite diverse", (1.0, 3), lim)
     im = _heatmap(axes[1, 1], g_dip, "Dip %", "Massimo su giorni", "Buy the Dip — SL 1%, TP 3%", (3.0, 20), lim)
-    fig.suptitle("R medio per trade, oro 2005-2026 (verde = guadagna, rosso = perde; riquadro nero = parametri della tesi)")
+    fig.suptitle(f"R medio per trade, {sottotitolo} (verde = guadagna, rosso = perde; riquadro nero = parametri della tesi)")
     fig.colorbar(im, ax=axes, shrink=0.6, label="R medio per trade")
     fig.savefig(path, dpi=150, bbox_inches="tight")
     return fig
 
 
-def plot_walk_forward(risultati: dict, path):
+def plot_walk_forward(risultati: dict, path, sottotitolo: str = ""):
     import matplotlib.pyplot as plt
     fig, axes = plt.subplots(1, len(risultati), figsize=(14, 5), sharey=True)
     for ax, (nome, wf) in zip(axes, risultati.items()):
@@ -190,7 +191,7 @@ def plot_walk_forward(risultati: dict, path):
         ax.grid(alpha=0.3)
         ax.legend(fontsize=8, loc="upper left")
     axes[0].set_ylabel("R cumulati negli anni di test")
-    fig.suptitle(f"Walk-forward: parametri scelti sui {ANNI_TRAIN} anni precedenti e usati nell'anno dopo")
+    fig.suptitle(f"Walk-forward{sottotitolo}: parametri scelti sui {ANNI_TRAIN} anni precedenti e usati nell'anno dopo")
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     return fig

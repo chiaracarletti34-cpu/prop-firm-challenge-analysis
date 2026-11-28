@@ -202,7 +202,10 @@ def run_backtest(df: pd.DataFrame, cfg: Config = Config()):
         chiudi(df.index[-1], df["close"].iloc[-1], "FINE DATI")
         equity[df.index[-1]] = capitale
 
-    trades = pd.DataFrame(trades)
+    # Colonne sempre presenti, anche se la strategia non ha fatto nessuna operazione
+    colonne = ["side", "data_entrata", "prezzo_entrata", "qty", "sl", "tp",
+               "data_uscita", "prezzo_uscita", "motivo", "pnl"]
+    trades = pd.DataFrame(trades, columns=colonne)
     equity = pd.Series(equity, name="equity")
     return trades, equity
 

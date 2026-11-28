@@ -13,7 +13,8 @@ run_all.py — Rigenera TUTTI i risultati del progetto con un solo comando:
 8. fase 9: una challenge FTMO iniziata ogni mese dal 2005 (fase9_finestre.py)
 9. fase 10: sensibilità ai parametri e walk-forward (fase10_parametri.py)
 10. fase 11: le stesse analisi su 7 strumenti (fase11_strumenti.py)
-11. salva tabelle e grafici nella cartella results/
+11. fase 11b: analisi completa per ogni strumento, con report (fase11b_completa.py)
+12. salva tabelle e grafici nella cartella results/
 """
 
 from pathlib import Path
@@ -35,6 +36,7 @@ from src.fase8_storico import main as fase8
 from src.fase9_finestre import main as fase9
 from src.fase10_parametri import main as fase10
 from src.fase11_strumenti import main as fase11
+from src.fase11b_completa import main as fase11b
 from src.plots import plot_trades
 from src.strategy import add_dip_signals, add_signals, plot_signals
 
@@ -126,6 +128,10 @@ def main():
     # ── Fase 11 ──────────────────────────────────────────────
     print()
     fase11()
+
+    # ── Fase 11b ─────────────────────────────────────────────
+    print()
+    fase11b()
 
     print(f"\nTutti i risultati sono in: {RESULTS}")
 
