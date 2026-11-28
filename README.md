@@ -89,7 +89,7 @@ The thesis backtest used 1 ounce on $20,000, so each trade risked only $15–100
 
 | | Rule | Win rate | Break-even | Net P&L (with costs) | Outcome |
 |---|---|---|---|---|---|
-| Long/Short | X (1:3) | 20.5% | 24.3% | −$11,873 (−5.9%) | Not concluded, max drawdown 9.9% |
+| Long/Short | X (1:3) | 20.5% | 24.3% | −$11,873 (−5.9%) | Not concluded |
 | Long/Short | Y (1:1) | 45.0% | 48.2% | −$5,082 (−2.5%) | Not concluded |
 | Long Only | X (1:3) | 25.0% | 24.4% | +$924 (+0.5%) | Not concluded |
 | Long Only | Y (1:1) | 45.0% | 47.8% | −$2,245 (−1.1%) | Not concluded |
@@ -99,7 +99,7 @@ The thesis backtest used 1 ounce on $20,000, so each trade risked only $15–100
 ![Equity with FTMO rules](results/fase7_equity_ftmo.png)
 
 - **Strategy Y does not hold on real data either**: the SMA crossover wins 45% of trades, not the 55% assumed in the thesis, which is below the 48% needed to break even after costs.
-- The **long/short** crossover loses almost $12,000 and gets within 0.1% of the $20,000 maximum loss: one more bad trade and the account would have been closed.
+- The **long/short** crossover loses almost $12,000. Its lowest point is about $186,000, roughly $6,000 (three losing trades) above the $180,000 limit at which FTMO closes the account.
 - **Buy the Dip** passes in all four cases, but it needs **two years** (May 2022 → May 2024) and, in March 2023, it drops to about −7.5%, close to the −10% limit. It also benefits directly from gold's bull market: whether it survives a falling market is tested in the next phase (gold 2011–2015).
 - Transaction costs reduce results by roughly $800–1,600 over four years: they matter less than the choice of strategy.
 
