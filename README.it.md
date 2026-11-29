@@ -16,6 +16,7 @@ Nella tesi i backtest erano stati fatti in Pine Script su TradingView e la simul
 4. **Per la maggior parte dei trader la prop firm è un costo.** Considerando tentativi ripetuti, fee, profit split del 90% e rimborso della fee, in 18 combinazioni strumento-strategia su 21 almeno l'80% dei trader perde soldi. Con la strategia della tesi sull'oro li perde il 91%. La prop firm conviene solo con un vantaggio su un asset in forte rialzo (oro, Bitcoin), grazie alla leva.
 5. **Simulazioni e backtest ottimizzati sovrastimano le probabilità.** Un Monte Carlo che ripesca i trade a caso dava a una strategia l'86% di probabilità di superare la challenge; con la sequenza vera dei prezzi si scende al 52%. Un backtest ottimizzato promette il 17-45% in più di quello che un trader ottiene su dati nuovi.
 6. **Il prezzo di una challenge dipende dalla dimensione del conto e dalla prop firm.** La regressione della tesi è replicata esattamente (R² 0,78). In scala logaritmica il modello spiega il 93% del prezzo: un conto più grande dell'1% costa circa lo 0,75% in più. A parità di condizioni del contratto FTMO costa più del doppio della media e FundingPips circa il 40% in meno; con solo 7 prop firm l'effetto del profit split diventa al limite della significatività.
+7. **I risultati non dipendono da FTMO 2-Step.** Le stesse analisi (una challenge iniziata ogni mese e il conto economico completo del trader) sono state ripetute con altri tre tipi di challenge usati da FTMO, The5ers e FundingPips: una challenge in una sola fase con perdita massima trailing di fine giornata, una in due fasi con obiettivo iniziale dell'8% e una in una sola fase con perdita massima del 6%. Con qualsiasi regola, in almeno 15 combinazioni strumento-strategia su 21 perdono denaro almeno quattro trader su cinque.
 
 Questi risultati confermano e rafforzano la conclusione della tesi: strategie che sembrano solide in una simulazione favorevole non superano con regolarità una challenge sui mercati reali. Nel valutare una prop firm, il trader retail dovrebbe considerare le fee e il rischio di mercato, non il capitale nominale offerto.
 
@@ -30,6 +31,7 @@ Questi risultati confermano e rafforzano la conclusione della tesi: strategie ch
 | §7-8 | Sette strumenti, con un [report per strumento](results/instruments/) | Un solo sottostante |
 | §9 | Conto economico del trader: prop firm o conto personale | Ipotesi favorevoli della simulazione (par. 3.1) |
 | §10 | Regressione sul prezzo delle challenge (89 contratti, 7 prop firm) | Osservazioni non indipendenti, multicollinearità (cap. 1) |
+| §11 | Le stesse analisi con altre regole e altre prop firm (1-Step, trailing drawdown, perdita massima 6%) | Una sola prop firm (FTMO 2-Step) |
 
 
 ## Come eseguirlo
