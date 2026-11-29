@@ -1,0 +1,5 @@
+,Coefficient,Std. error (OLS),t,"p (OLS, as in the thesis)",Std. error (clustered by firm),"p (clustered, G-1 df)",p (wild cluster bootstrap)
+Intercept,520.00777,192.92254,2.69542,0.00847,511.5533,0.3486,
+Account size ($),0.00334,0.00032,10.59001,0.0,0.00049,0.00047,0.0065
+Profit split (%),-5.51923,2.26258,-2.43936,0.01679,5.67358,0.36822,0.843
+Firm age (years),7.85368,5.39537,1.45563,0.14918,13.85706,0.59143,0.7164

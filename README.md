@@ -318,7 +318,7 @@ Chapter 1 of the thesis regressed the price of **89 challenge contracts from 7 p
 
 **Three extensions.**
 
-1. **Inference with 7 firms.** The 89 contracts are 7 clusters, not 89 independent observations. With standard errors clustered by firm and p-values from a wild cluster bootstrap (designed for few clusters), account size stays significant (p = 0.005) but **the profit split is only borderline (p = 0.06)**. Rating and firm age take only seven distinct values, so their effect cannot be estimated reliably.
+1. **Inference with 7 firms.** The 89 contracts are 7 clusters, not 89 independent observations. With standard errors clustered by firm and p-values from a wild cluster bootstrap (designed for few clusters), account size stays significant (p = 0.005) but **the profit split is only borderline (p = 0.06)**; in the thesis's reduced model (account size, profit split, firm age) it is **no longer significant at all** (p = 0.84, against p = 0.017 in the thesis). Rating and firm age take only seven distinct values, so their effect cannot be estimated reliably.
 2. **Log-log model.** Prices grow less than proportionally with the account: a 1% larger account costs about **0.75%** more, so doubling the account raises the price by about 68%. The R² rises from 0.78 to **0.93**: the linear model of the thesis is mis-specified.
 3. **Firm fixed effects.** Comparing contracts with the same terms across firms isolates what each firm charges beyond its contract terms. R² = 0.965.
 

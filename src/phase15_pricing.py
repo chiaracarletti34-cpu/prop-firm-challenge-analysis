@@ -298,6 +298,15 @@ def main():
           f"standard error of the regression = {res['sigma']:.2f} $")
     print(tab.round(4).to_string())
     tab.round(5).to_csv(RESULTS / "phase15_thesis_regression.csv")
+    # Thesis reduced model (account size, profit split, firm age), with the same three inferences
+    Xr = design(df, ["account_size_usd", "profit_split_pct", "firm_age_years"])
+    rr = ols(df["price_usd"], Xr, df["firm"].values)
+    boot_r = {c: wild_cluster_p(df["price_usd"], Xr, df["firm"].values, list(Xr.columns).index(c))
+              for c in Xr.columns if c != "const"}
+    tab_r = coef_table(rr, list(Xr.columns), rr["n"] - rr["k"], boot_r)
+    tab_r.round(5).to_csv(RESULTS / "phase15_thesis_reduced_model.csv")
+    print(f"\nReduced model of the thesis (R² = {rr['r2']:.3f})")
+    print(tab_r.round(4).to_string())
     v = vif(df, THESIS_VARS)
     v.to_csv(RESULTS / "phase15_vif.csv")
     print("\nVIF\n" + v.to_string())
