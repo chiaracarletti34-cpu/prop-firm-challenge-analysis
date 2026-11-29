@@ -28,6 +28,7 @@ These results confirm and strengthen the conclusion of the thesis: strategies th
 | [§7–8](#7-seven-instruments--the-conclusions-do-not-depend-on-gold) | Seven instruments, one [report per instrument](results/instruments/) |
 | [§9](#9-is-it-worth-it-for-the-retail-trader-the-full-economics) | The trader's full economics: prop firm vs personal account |
 | [§10](#10-what-drives-the-price-of-a-challenge) | What drives the price of a challenge: regression on 89 contracts |
+| [§11](#11-do-the-conclusions-depend-on-ftmo-other-rules-and-other-prop-firms) | Other rules and other prop firms: 1-Step, trailing drawdown, tighter limits |
 | [Limitations](#limitations) · [Run it](#run-it) | |
 
 > Code, comments, charts and tables are in English. An Italian summary is in [README.it.md](README.it.md).
@@ -349,6 +350,35 @@ Chapter 1 of the thesis regressed the price of **89 challenge contracts from 7 p
 
 ---
 
+### 11. Do the conclusions depend on FTMO? Other rules and other prop firms
+
+Every result so far uses FTMO 2-Step. Here the same trader ($2,000 of risk per trade on a $200,000 account) and the same three strategies are run on the seven instruments under four challenge designs ([`phase16_rules.py`](src/phase16_rules.py)):
+
+| Design | Phases | Daily loss | Maximum loss | Fee ($200K) | Split |
+|---|---|---|---|---|---|
+| FTMO 2-Step (baseline) | +10%, then +5% | 5% | 10% static | 1,080, refunded | 90% |
+| FTMO 1-Step | +10%, best day ≤ 50% of profit | 3% | 10% **end-of-day trailing** | 999, not refunded | 90% |
+| 2-Step 8%/5% (The5ers High Stakes, FundingPips 2-Step) | +8%, then +5% | 5% | 10% static | about 1,060 | 80% |
+| Tight 1-Step (The5ers Hyper Growth, FundingPips 1-Step) | +10% | 3% | **6%** static | about 1,000, not refunded | 80% |
+
+The trailing limit rises with the highest end-of-day balance and never falls. Fees for the last two designs are the published $100K prices scaled to $200K or assumed; refund terms are simplified.
+
+| 21 instrument–strategy combinations | FTMO 2-Step | FTMO 1-Step | 2-Step 8%/5% | Tight 1-Step |
+|---|---|---|---|---|
+| Median share funded within 24 months | 0% | 8.6% | 0.4% | 9.4% |
+| Average share of challenges failed | 9.6% | 19.3% | 10.2% | 27.6% |
+| Combinations where ≥ 80% of traders lose money | **18** | **15** | **16** | **15** |
+| Median share of traders losing money | 100% | 91% | 100% | 91% |
+| Combinations with a positive mean result | 3 | 6 | 4 | 6 |
+
+![Other rules](results/phase16_rules.png)
+
+- **The conclusion does not depend on FTMO 2-Step.** Under every design, in at least 15 of 21 combinations four traders in five or more lose money.
+- **One-phase challenges are easier to pass, and easier to fail.** With a single +10% target the SMA strategies reach a funded account more often (gold long/short: 30% instead of 5%), but two to three times as many challenges hit the loss limit, and the fee is not refunded.
+- **Trailing and tight drawdowns punish the strategies that work.** Buy the Dip on Bitcoin goes from 12% of traders losing money under FTMO 2-Step to 40% under FTMO 1-Step, and on gold the mean result falls from +$12,300 to +$7,300 (trailing) and +$6,100 (6% limit). The lower 8% first target helps them slightly.
+
+---
+
 ## Limitations
 
 - **Data**: `GC=F` is a gold future, not the OANDA spot XAU/USD used in the thesis. Prices differ slightly, so individual trades differ from the Pine Script backtest even though the totals are close (section 1). A trade-by-trade check of the engine on OANDA prices was not possible: TradingView data export requires a paid plan.
@@ -359,6 +389,7 @@ Chapter 1 of the thesis regressed the price of **89 challenge contracts from 7 p
 - **Transaction costs per instrument** (section 7) are rough estimates of typical CFD spreads.
 - **The bootstrap assumes independent trades** drawn from this single period. It shows what *would* happen if the future looked like this sample, which is exactly the assumption the thesis warns against.
 - The Monte Carlo has no time limit (FTMO has none) and does not simulate the daily loss limit, which cannot be hit with one trade a day at 1% risk.
+- Other prop firms (§11) are modelled as rule designs, not exact copies of every program: limits are checked on daily closing equity, and fees and refund terms for the non-FTMO designs are approximations of published prices.
 - Parameters (SMA 14/28, 3% dip, 20-day high) are taken from the thesis and are not optimised; section 6 shows how results change with other parameters.
 
 ---
@@ -366,7 +397,6 @@ Chapter 1 of the thesis regressed the price of **89 challenge contracts from 7 p
 ## Next steps
 
 - Run the engine on OANDA spot prices to match the Pine Script backtest trade by trade.
-- Test other challenge rules and other prop firms (1-Step challenge, trailing drawdown).
 - Extend the pricing dataset to more prop firms and to current prices.
 - Publish the thesis, the original Pine Script code and a full write-up of this analysis in this repository.
 
@@ -404,6 +434,7 @@ src/
   phase12_economics.py       the trader's full economics: fees, retries, payouts, personal account
   phase12b_buy_and_hold.py   the same economics with a simple Buy & Hold and financing costs
   phase15_pricing.py         regression on the price of 89 challenge contracts (thesis ch. 1)
+  phase16_rules.py           the same analyses under other challenge rules and prop firms
   run_all.py                 reproduces every result with one command
 results/                     tables (.csv) and charts (.png)
 results/instruments/         one folder and REPORT.md per instrument

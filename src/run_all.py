@@ -17,6 +17,7 @@ run_all.py — Regenerates ALL the project's results with one command:
 12. phase 12: is it worth it for the trader? fees, retries, payouts, personal account
 12b. phase 12b: the same trader path with a simple Buy & Hold, with financing costs
 13. phase 15: what drives the price of a challenge? (regression on 89 contracts)
+14. phase 16: other challenge rules and other prop firms (1-Step, trailing drawdown)
 All tables and charts are saved to the results/ folder. The full run takes 20-30 minutes.
 """
 
@@ -43,6 +44,7 @@ from src.phase11b_full_analysis import main as phase11b
 from src.phase12_economics import main as phase12
 from src.phase12b_buy_and_hold import main as phase12b
 from src.phase15_pricing import main as phase15
+from src.phase16_rules import main as phase16
 from src.plots import plot_trades
 from src.strategy import add_dip_signals, add_signals, plot_signals
 
@@ -109,7 +111,7 @@ def main():
     plot_heatmap(grid, points, path=RESULTS / "montecarlo_heatmap.png")
 
     # ── Phases 7-15 ──────────────────────────────────────────
-    for phase in (phase7, phase8, phase9, phase10, phase11, phase11b, phase12, phase12b, phase15):
+    for phase in (phase7, phase8, phase9, phase10, phase11, phase11b, phase12, phase12b, phase15, phase16):
         print()
         phase()
 
