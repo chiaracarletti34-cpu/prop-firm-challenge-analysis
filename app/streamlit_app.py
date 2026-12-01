@@ -30,7 +30,7 @@ def load(name):
     return instrument_data(name)
 
 
-@st.cache_data(show_spinner="Simulating a challenge every month since 2005...")
+@st.cache_data(show_spinner="Simulating a challenge every month...")
 def run(name, strategy, contract, trader):
     load(name)
     return evaluate(name, strategy, contract, trader)
@@ -77,8 +77,8 @@ contract = Contract(account=float(account), targets=targets,
 st.title("Evaluate your prop firm contract")
 st.markdown(
     "Choose the rules of a challenge, a market and a strategy. The app replays **a challenge started "
-    "on the first trading day of every month since 2005** on real daily prices, and follows the trader "
-    "for 48 months: repeated attempts, fees, the funded account and the payouts. It then compares the "
+    "on the first trading day of every month** (from 2005, or the years you choose) on real daily prices, "
+    "and follows the trader through repeated attempts, fees, the funded account and the payouts. It then compares the "
     "result with investing the same money in a personal account.")
 
 c1, c2 = st.columns(2)
