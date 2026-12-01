@@ -2,18 +2,20 @@
 contract_evaluator.py — fast engine for the "evaluate your contract" app.
 
 The app lets a trader pick or edit the rules of a prop firm challenge and see how the
-thesis strategies (and Buy & Hold) would have done under those rules, starting a new
-challenge every month since 2005. It reuses the logic of phases 9, 12, 12b and 16, but
+thesis strategies, other well-known strategies and Buy & Hold would have done under
+those rules, starting a new
+challenge every month in the chosen years. It reuses the logic of phases 9, 12, 12b and 16, but
 it must answer in a few seconds, so it does not re-run the backtest for every start date.
 
 How it is made fast:
 - for each instrument and strategy the backtest is run ONCE over the whole history,
   with a fixed risk of $1 per trade and no rule stops. Because the position size is
   fixed in dollars, the P&L scales exactly with the risk chosen by the user;
-- a challenge started on day s uses the change in that equity from s onwards.
-  Approximation: a trade already open on day s is kept (in phases 9-16 a new
-  backtest started on s, flat). Results are therefore close to, not identical to,
-  those of phase 16 (see validate() at the bottom);
+- a challenge started on day s must start flat, as a new backtest would. A short
+  backtest is run from s until the first day on which both it and the whole-history
+  run hold no position; from then on they make the same trades, so the whole-history
+  curve is reused. Results match phase 16 (see validate() at the bottom; the small
+  residual gap comes from same-day exits and re-entries);
 - Buy & Hold is computed directly from prices: a long position equal to the account
   size, opened at the start of each phase, with an optional yearly financing cost.
 
@@ -28,10 +30,9 @@ import pandas as pd
 
 from src.backtest import ftmo_config, run_backtest
 from src.phase11_instruments import INSTRUMENTS, analysis_start, load_instrument
-from src.strategy import add_dip_signals, add_signals
+from src.more_strategies import CATALOGUE
 
-STRATEGIES = ["SMA crossover long/short", "SMA crossover long only", "Buy the Dip", "Buy & Hold"]
-LAST_START = "2022-05"   # last month in which a 48-month trader path can start
+STRATEGIES = list(CATALOGUE) + ["Buy & Hold"]
 
 
 @dataclass(frozen=True)
@@ -55,6 +56,8 @@ class Trader:
     challenge_months: int = 24
     funded_months: int = 12
     swap: float = 0.0                 # yearly financing cost of Buy & Hold, fraction of the position
+    first_year: int = 2005            # challenges start every month from first_year...
+    last_year: int = 2026             # ...to last_year, as long as the whole path fits in the data
 
 
 TEMPLATES = {
@@ -67,39 +70,76 @@ TEMPLATES = {
 }
 
 
-# ─── Data, computed once per instrument ─────────────────────
+# ─── Data, computed once per instrument and strategy ───────
 
 @lru_cache(maxsize=None)
 def instrument_data(name: str):
-    """Prices and, for each active strategy, the daily equity change per $1 of risk."""
-    ticker, cost = INSTRUMENTS[name]
+    ticker, _ = INSTRUMENTS[name]
     prices = load_instrument(ticker)
-    sigs = {"SMA crossover long/short": add_signals(prices),
-            "SMA crossover long only": add_signals(prices, long_only=True),
-            "Buy the Dip": add_dip_signals(prices)}
-    curves = {}
-    for s, df in sigs.items():
-        cfg = ftmo_config(cost_pct=cost, risk_per_trade=1.0, initial_capital=0.0,
-                          profit_target=1e12, max_loss=1e12, daily_loss_limit=1e12,
-                          start=str(df.index[0].date()), end=str(df.index[-1].date()))
-        _, eq = run_backtest(df, cfg)
-        curves[s] = eq.reindex(prices.index).ffill().fillna(0.0).values
-    return prices, curves, analysis_start(prices)
+    return prices, analysis_start(prices)
+
+
+def _flat(index, trades) -> np.ndarray:
+    """True on the days when no position is open at the close."""
+    flat = np.ones(len(index), bool)
+    for e, x in zip(trades["entry_date"], trades["exit_date"]):
+        flat[index.searchsorted(e):index.searchsorted(x)] = False
+    return flat
+
+
+@lru_cache(maxsize=64)
+def strategy_curve(name: str, strategy: str, params: tuple, stop: float, rr: float, long_only: bool):
+    """Signals, and the daily equity per $1 of risk over the whole history (no rule stops)."""
+    prices, _ = instrument_data(name)
+    cost = INSTRUMENTS[name][1]
+    func, _, _ = CATALOGUE[strategy]
+    df = func(prices, **dict(params), long_only=long_only)
+    cfg = ftmo_config(cost_pct=cost, risk_per_trade=1.0, initial_capital=0.0,
+                      stop_loss_pct=stop, take_profit_pct=stop * rr,
+                      profit_target=1e12, max_loss=1e12, daily_loss_limit=1e12,
+                      start=str(df.index[0].date()), end=str(df.index[-1].date()))
+    trades, eq = run_backtest(df, cfg)
+    curve = eq.reindex(prices.index).ffill().fillna(0.0).values
+    return df, cfg, curve, _flat(prices.index, trades), len(trades)
+
+
+@dataclass(frozen=True)
+class Strategy:
+    name: str = "Buy the Dip (thesis)"
+    params: tuple = ()                # ((parameter, value), ...); empty = defaults
+    stop: float = 0.01                # stop loss, fraction of the entry price
+    rr: float = 3.0                   # take profit = rr x stop loss
+    long_only: bool = False
+
+    def resolved(self):
+        if self.name == "Buy & Hold":
+            return self
+        defaults = dict(CATALOGUE[self.name][1])
+        defaults.update(dict(self.params))
+        return replace(self, params=tuple(sorted(defaults.items())),
+                       long_only=self.long_only or not CATALOGUE[self.name][2])
 
 
 class Path:
     """Account equity from any start day, as a fast slice of a precomputed curve."""
 
-    def __init__(self, name: str, strategy: str, contract: Contract, trader: Trader):
-        prices, curves, self.first = instrument_data(name)
+    def __init__(self, name: str, strategy, contract: Contract, trader: Trader):
+        if isinstance(strategy, str):
+            strategy = Strategy(strategy)
+        st = strategy.resolved()
+        prices, self.first = instrument_data(name)
         self.index = prices.index
         self.contract, self.trader = contract, trader
-        if strategy == "Buy & Hold":
+        self.trades = None
+        if st.name == "Buy & Hold":
             self.close = prices["close"].values
             self.open = prices["open"].values
             self.curve = None
         else:
-            self.curve = curves[strategy] * trader.risk
+            self.sig, self.cfg, curve, self.flat, self.trades = strategy_curve(
+                name, st.name, st.params, st.stop, st.rr, st.long_only)
+            self.curve = curve * trader.risk
+            self._fresh = {}
 
     def equity(self, i: int, j: int) -> np.ndarray:
         """Equity on days i..j-1 of an account opened at the start of day i."""
@@ -107,8 +147,34 @@ class Path:
         if self.curve is None:   # Buy & Hold: position = account, bought at the open of day i
             days = (self.index[i:j] - self.index[i]).days.values
             return a * self.close[i:j] / self.open[i] - a * self.trader.swap * days / 365
-        base = self.curve[i - 1] if i > 0 else 0.0
-        return a + self.curve[i:j] - base
+        return a + self._fresh_curve(i)[i:j]
+
+    def _fresh_curve(self, i: int) -> np.ndarray:
+        """Equity of an account opened flat on day i (as a new backtest started on day i).
+        A short backtest is run from day i until the day on which both it and the
+        whole-history run are flat; from then on the two runs make the same trades, so
+        the whole-history curve is reused."""
+        if i in self._fresh:
+            return self._fresh[i]
+        idx, n = self.index, len(self.index)
+        out = np.zeros(n)
+        span = 90
+        while True:
+            end = min(i + span, n - 1)
+            window = self.sig.iloc[max(i - 1, 0): end + 1]
+            cfg = replace(self.cfg, start=str(idx[i].date()), end=str(idx[n - 1].date()))
+            trades, eq = run_backtest(window, cfg)
+            eq = eq.reindex(idx[i:end + 1]).ffill().fillna(0.0).values * self.trader.risk
+            flat = _flat(idx[i:end + 1], trades)
+            both = np.where(flat & self.flat[i:end + 1])[0]
+            if len(both) or end == n - 1:
+                d = both[0] if len(both) else end - i
+                out[i:i + d + 1] = eq[:d + 1]
+                out[i + d + 1:] = eq[d] + self.curve[i + d + 1:] - self.curve[i + d]
+                break
+            span *= 2
+        self._fresh[i] = out
+        return out
 
     def day(self, ts) -> int:
         return int(self.index.searchsorted(ts))
@@ -228,19 +294,28 @@ def personal_net(p: Path, i: int, deposit: float) -> float:
     j = p.day(p.index[i] + pd.DateOffset(months=t.attempt_months + t.funded_months))
     if p.curve is None:
         return deposit * (p.close[j - 1] / p.open[i] - 1)
-    per_dollar = p.curve / t.risk
-    return 0.01 * deposit * (per_dollar[j - 1] - (per_dollar[i - 1] if i else 0.0))
+    return 0.01 * deposit * p._fresh_curve(i)[j - 1] / t.risk
 
 
-def month_starts(p: Path, last: str):
-    months = pd.period_range(p.first.to_period("M"), last, freq="M")
+def month_starts(p: Path):
+    """First trading day of every month in the chosen years, as long as the whole
+    path (attempts + funded months) fits before the end of the data."""
+    t = p.trader
+    first = max(p.first, pd.Timestamp(f"{t.first_year}-01-01"))
+    last = min(pd.Timestamp(f"{t.last_year}-12-31"),
+               p.index[-1] - pd.DateOffset(months=t.attempt_months + t.funded_months))
+    if last < first:
+        return []
+    months = pd.period_range(first.to_period("M"), last.to_period("M"), freq="M")
     return [p.day(m.start_time) for m in months]
 
 
-def evaluate(name: str, strategy: str, contract: Contract, trader: Trader = Trader()) -> dict:
+def evaluate(name: str, strategy, contract: Contract, trader: Trader = Trader()) -> dict:
     """Everything the app shows, for one instrument, strategy and contract."""
     p = Path(name, strategy, contract, trader)
-    starts = month_starts(p, LAST_START)
+    starts = month_starts(p)
+    if not starts:
+        return None
     deposit = trader.max_attempts * contract.fee
     rows = []
     for i in starts:
@@ -262,6 +337,7 @@ def evaluate(name: str, strategy: str, contract: Contract, trader: Trader = Trad
         "losing": (df["net"] < 0).mean(),
         "mean_personal": df["personal"].mean(),
         "prop_better": (df["net"] > df["personal"]).mean(),
+        "trades": p.trades,
     }
 
 
@@ -270,8 +346,9 @@ def validate():
     ref = pd.read_csv("results/phase16_rules_economics.csv")
     names = dict(zip(["FTMO 2-Step", "FTMO 1-Step", "2-Step 8%/5% (The5ers, FundingPips)",
                       "Tight 1-Step 10%, max loss 6%"], TEMPLATES))
-    strat = {"SMA long/short": "SMA crossover long/short", "SMA long only": "SMA crossover long only",
-             "Buy the Dip": "Buy the Dip"}
+    strat = {"SMA long/short": Strategy("SMA crossover 14/28 (thesis)"),
+             "SMA long only": Strategy("SMA crossover 14/28 (thesis)", long_only=True),
+             "Buy the Dip": Strategy("Buy the Dip (thesis)")}
     out = []
     for _, r in ref.iterrows():
         res = evaluate(r["Instrument"], strat[r["Strategy"]], TEMPLATES[names[r["Rules"]]])
