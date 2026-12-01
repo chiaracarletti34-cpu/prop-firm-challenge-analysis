@@ -1,0 +1,155 @@
+"""
+Evaluate your prop firm contract — Streamlit app.
+
+Run locally from the project folder:
+    streamlit run app/streamlit_app.py
+"""
+
+import sys
+from dataclasses import replace
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import streamlit as st
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from src.contract_evaluator import (STRATEGIES, TEMPLATES, Contract, Trader,  # noqa: E402
+                                    evaluate, instrument_data)
+from src.phase11_instruments import INSTRUMENTS  # noqa: E402
+
+st.set_page_config(page_title="Evaluate your prop firm contract", page_icon="📊", layout="wide")
+
+REPO = "https://github.com/chiaracarletti34-cpu/prop-firm-challenge-analysis"
+
+
+@st.cache_resource(show_spinner="Downloading prices and running the backtests (first time only)...")
+def load(name):
+    return instrument_data(name)
+
+
+@st.cache_data(show_spinner="Simulating a challenge every month since 2005...")
+def run(name, strategy, contract, trader):
+    load(name)
+    res = evaluate(name, strategy, contract, trader)
+    return res
+
+
+def money(x):
+    return f"-${abs(x):,.0f}" if x < 0 else f"${x:,.0f}"
+
+
+# ─── Sidebar: the contract ─────────────────────────────────
+
+st.sidebar.header("1. The challenge")
+template = st.sidebar.selectbox("Start from", list(TEMPLATES) + ["Custom"], index=0,
+                                help="Rule templates used in section 5.4 of the paper. Pick one and edit any field.")
+base = TEMPLATES.get(template, Contract())
+key = template  # widgets reset when the template changes
+
+account = st.sidebar.number_input("Account size ($)", 5_000, 500_000, int(base.account), 5_000, key=f"acc{key}")
+phases = st.sidebar.radio("Phases", [1, 2], index=len(base.targets) - 1, horizontal=True, key=f"ph{key}")
+t1 = st.sidebar.number_input("Profit target, phase 1 (%)", 1.0, 30.0, base.targets[0] * 100, 0.5, key=f"t1{key}")
+t2 = None
+if phases == 2:
+    t2 = st.sidebar.number_input("Profit target, phase 2 (%)", 1.0, 30.0,
+                                 (base.targets[1] if len(base.targets) > 1 else 0.05) * 100, 0.5, key=f"t2{key}")
+daily = st.sidebar.number_input("Maximum daily loss (%)", 1.0, 20.0, base.daily_loss * 100, 0.5, key=f"dl{key}")
+maxl = st.sidebar.number_input("Maximum loss (%)", 1.0, 30.0, base.max_loss * 100, 0.5, key=f"ml{key}")
+trailing = st.sidebar.checkbox("Trailing maximum loss (end of day)", base.trailing, key=f"tr{key}",
+                               help="The loss limit rises with the highest end-of-day balance and never falls.")
+consistency = st.sidebar.checkbox("Best-day rule (best day ≤ 50% of profit)", base.consistency, key=f"co{key}",
+                                  help="To pass, the best single day must not exceed half of the total profit.")
+fee = st.sidebar.number_input("Fee ($)", 0, 10_000, int(base.fee), 10, key=f"fee{key}")
+refund = st.sidebar.checkbox("Fee refunded with the first payout", base.refund, key=f"rf{key}")
+split = st.sidebar.slider("Profit split to the trader (%)", 50, 100, int(base.split * 100), 5, key=f"sp{key}")
+
+contract = Contract(account=float(account), targets=(t1 / 100,) if t2 is None else (t1 / 100, t2 / 100),
+                    daily_loss=daily / 100, max_loss=maxl / 100, trailing=trailing,
+                    consistency=consistency, fee=float(fee), refund=refund, split=split / 100)
+
+# ─── Main area ─────────────────────────────────────────────
+
+st.title("Evaluate your prop firm contract")
+st.markdown(
+    "Choose the rules of a challenge, a market and a strategy. The app replays **a challenge started "
+    "on the first trading day of every month since 2005** on real daily prices, and follows the trader "
+    "for 48 months: repeated attempts, fees, the funded account and the payouts. It then compares the "
+    "result with investing the same money in a personal account.")
+
+c1, c2, c3 = st.columns(3)
+instrument = c1.selectbox("2. Market", list(INSTRUMENTS), index=0)
+strategy = c2.selectbox("3. Strategy", STRATEGIES, index=2,
+                        help="The three strategies of the thesis (stop loss 1%, take profit 3%) and Buy & Hold.")
+if strategy == "Buy & Hold":
+    swap = c3.slider("Financing cost of the position (% a year)", 0.0, 8.0, 3.0, 0.5,
+                     help="Holding a leveraged CFD position has a daily cost (swap).")
+    risk_pct = 1.0
+else:
+    risk_pct = c3.slider("Risk per trade (% of the account)", 0.25, 3.0, 1.0, 0.25,
+                         help="The stop loss is placed so that a losing trade costs this share of the account.")
+    swap = 0.0
+
+with st.expander("Trader assumptions"):
+    a1, a2, a3 = st.columns(3)
+    attempts = a1.number_input("Maximum attempts", 1, 10, 5)
+    months = a2.number_input("Months available for the attempts", 6, 60, 36)
+    funded_m = a3.number_input("Months on the funded account", 3, 24, 12)
+    st.caption("A challenge that reaches neither the target nor the loss limit within 24 months counts as "
+               "not concluded, and the trader starts a new one.")
+
+trader = Trader(risk=account * risk_pct / 100, max_attempts=int(attempts), attempt_months=int(months),
+                funded_months=int(funded_m), swap=swap / 100)
+
+res = run(instrument, strategy, contract, trader)
+df = res["paths"]
+
+# ─── Results ───────────────────────────────────────────────
+
+st.subheader(f"{strategy} on {instrument}: {len(df)} traders, one starting every month "
+             f"from {df['start'].iloc[0]:%b %Y} to {df['start'].iloc[-1]:%b %Y}")
+
+m1, m2, m3, m4 = st.columns(4)
+m1.metric("One challenge: funded in 24 months", f"{res['funded_first']:.0%}",
+          help="Share of challenges started in a given month that pass every phase within 24 months.")
+m2.metric("Traders who lose money", f"{res['losing']:.0%}",
+          help="After all attempts, fees, payouts and the fee refund, over 48 months.")
+m3.metric("Average net result", money(res["mean_net"]), help=f"Median: {money(res['median_net'])}")
+m4.metric(f"Personal account (${res['deposit']:,.0f})", money(res["mean_personal"]),
+          help="Same strategy and period on a personal account funded with the maximum spent on fees "
+               "(risk 1% per trade; Buy & Hold: the money is invested without leverage).")
+
+st.markdown(
+    f"- Expected fees to obtain one funded account: **{money(res['fees_per_funded'])}**"
+    if np.isfinite(res["fees_per_funded"]) else "- No challenge reached the funded account within 24 months.")
+st.markdown(f"- Traders who reach the funded account, with up to {attempts} attempts: **{res['funded_any']:.0%}**")
+st.markdown(f"- The prop firm beats the personal account in **{res['prop_better']:.0%}** of cases.")
+
+left, right = st.columns(2)
+with left:
+    st.markdown("**Outcome of the challenge, by start month**")
+    out = df.assign(year=df["start"].dt.year).pivot_table(
+        index="year", columns="challenge", values="net", aggfunc="count", fill_value=0)
+    out = out.reindex(columns=["funded", "failed", "not concluded"], fill_value=0)
+    st.bar_chart(out, color=["#2ca02c", "#d62728", "#bbbbbb"], height=320)
+with right:
+    st.markdown("**Net result of each trader after 48 months ($)**")
+    chart = df.set_index("start")[["net", "personal"]].rename(
+        columns={"net": "Prop firm", "personal": "Personal account"})
+    st.line_chart(chart, color=["#1f77b4", "#ff7f0e"], height=320)
+
+with st.expander("All the paths"):
+    show = df.assign(start=df["start"].dt.strftime("%Y-%m"))[
+        ["start", "challenge", "attempts", "fees", "received", "net", "personal"]]
+    st.dataframe(show.rename(columns={"challenge": "first challenge", "received": "payouts"}),
+                 hide_index=True, width="stretch")
+
+st.divider()
+st.caption(
+    "**This is a historical simulation, not a forecast, and not financial advice.** Results describe how "
+    "often a challenge would have succeeded in the past with these rules; challenges started in nearby "
+    "months share most of their prices, so the percentages are not precise probabilities. Rules are "
+    "checked on daily closing prices; transaction costs are estimated; a trade already open on the start "
+    "day is kept, so numbers may differ slightly from the paper. Prices: Yahoo Finance (gold: GC=F future). "
+    f"Method and code: [GitHub repository]({REPO}).")
