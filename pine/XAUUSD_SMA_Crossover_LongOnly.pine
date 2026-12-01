@@ -1,0 +1,86 @@
+// © chiaracarletti90
+//@version=6
+strategy(
+     title                        = "XAUUSD Prop Firm — SMA 14/28 Long Only — SL1% TP3%",
+     shorttitle                   = "XAU PF LO",
+     overlay                      = true,
+     initial_capital              = 20000,
+     currency                     = currency.USD,
+     default_qty_type             = strategy.fixed,
+     default_qty_value            = 1,
+     fill_orders_on_standard_ohlc = true
+)
+
+// ─── FILTRO DATE (periodo tesi: 06/05/2022 - 05/05/2026) ──
+int date_start = timestamp("2022-05-06 00:00:00")
+int date_end   = timestamp("2026-05-05 23:59:59")
+bool in_range  = time >= date_start and time <= date_end
+
+// ─── PARAMETRI INPUT ─────────────────────────
+float capital_init      = input.float(20000, "Capitale iniziale $",        step=100)
+float sl_pct            = input.float(1.0,   "Stop Loss %",                step=0.1) / 100
+float tp_pct            = input.float(3.0,   "Take Profit %",              step=0.1) / 100
+float daily_limit_pct   = input.float(5.0,   "Max Drawdown giornaliero %", step=0.1) / 100
+float profit_target_pct = input.float(10.0,  "Profit Target finale %",     step=0.1) / 100
+
+// ─── SOGLIE ASSOLUTE ─────────────────────────
+float daily_loss_abs    = capital_init * daily_limit_pct
+float profit_target_abs = capital_init * profit_target_pct
+
+// ─── STATO PERSISTENTE ───────────────────────
+var float equity_start_day = capital_init
+var float daily_pnl        = 0.0
+var bool  daily_blocked    = false
+var bool  target_reached   = false
+var int   last_day         = na
+
+// ─── RESET A OGNI NUOVA GIORNATA ─────────────
+int today = int(time / 86400000)
+
+if today != last_day
+    equity_start_day := strategy.equity
+    daily_pnl        := 0.0
+    daily_blocked    := false
+    last_day         := today
+
+// ─── AGGIORNAMENTO P&L GIORNALIERO ───────────
+daily_pnl := strategy.equity - equity_start_day
+
+if daily_pnl <= -daily_loss_abs
+    daily_blocked := true
+
+if strategy.equity >= capital_init + profit_target_abs
+    target_reached := true
+
+// ─── CHIUSURA FORZATA SE TARGET ──────────────
+if target_reached and strategy.opentrades > 0
+    strategy.close_all(comment = "TARGET +10%")
+
+// ─── CHIUSURA FORZATA A FINE PERIODO ─────────
+if time > date_end and strategy.opentrades > 0
+    strategy.close_all(comment = "FINE PERIODO")
+
+// ─── SEGNALI SMA CROSSOVER ───────────────────
+float sma14 = ta.sma(close, 14)
+float sma28 = ta.sma(close, 28)
+
+plot(sma14, title="SMA 14", color=color.orange, linewidth=2)
+plot(sma28, title="SMA 28", color=color.blue,   linewidth=2)
+
+bool longCondition  = ta.crossover(sma14, sma28)
+
+// ─── CONDIZIONE DI TRADING ATTIVO ────────────
+bool can_trade = in_range
+             and not daily_blocked
+             and not target_reached
+             and strategy.opentrades == 0
+
+// ─── ENTRATA LONG ────────────────────────────
+if longCondition and can_trade
+    float sl = close * (1 - sl_pct)
+    float tp = close * (1 + tp_pct)
+    strategy.entry("Long", strategy.long, qty = 1)
+    strategy.exit("Exit Long", from_entry = "Long", stop = sl, limit = tp)
+
+// ─── SFONDO VISIVO PERIODO ATTIVO ────────────
+bgcolor(in_range ? color.new(color.blue, 97) : na, title = "Periodo backtest attivo")

@@ -18,6 +18,33 @@ This repository extends the empirical part of my bachelor's thesis in Business E
 
 These results confirm and strengthen the conclusion of the thesis: strategies that look sound in a favourable simulation do not reliably pass a challenge in real markets, and retail traders should weigh the fees and the market risk, not the nominal capital, when assessing a prop firm.
 
+## Documents
+
+| Document | Language | |
+|---|---|---|
+| Bachelor's thesis, with an addendum on the Python analysis | Italian (original) | [PDF](docs/Tesi_Prop_Firms_Carletti_2026_IT.pdf) |
+| Paper: *Do prop firm challenges pay off for retail traders? An empirical test on 21 years of data and seven instruments* | English (translation of the Italian original) | [PDF](docs/Paper_Prop_firm_challenges_empirical_test_EN.pdf) |
+| Paper: *Le challenge delle prop firm convengono al trader retail?* | Italian (original) | [PDF](docs/Paper_Prop_firm_challenge_verifica_empirica_IT.pdf) |
+| Original Pine Script strategies of the thesis (XAU/USD, SMA 14/28, long/short and long only) | Pine Script v6 | [pine/](pine/) |
+
+The paper contains the full analysis of this repository, with all tables and charts. The thesis is reproduced as defended; only the addendum at the end was added afterwards.
+
+### The bachelor's thesis (in Italian)
+
+**Carletti, C. (2026), *Prop Firms e Trading Retail: modelli di business, regolamentazione e profili di rischio per l'investitore*** (Prop firms and retail trading: business models, regulation and risk profiles for investors). Bachelor's thesis in Business Economics, University of Perugia, academic year 2025/2026, supervisor Prof. Alberto Burchi. The thesis is written in Italian; the summary below is in English.
+
+The thesis studies retail prop firms: companies that sell individual traders a paid "challenge" and, if the trader passes it, give them access to a funded trading account and a share of the profits. It asks whether this model is economically sustainable, whether a retail trader can realistically pass a challenge with a systematic strategy, and what drives the price of a challenge.
+
+- **Chapter 1 – Business model.** It traces the move from institutional proprietary trading to retail prop firms, describes how they operate (revenue from fees, simulated accounts, internal risk management, conflicts of interest) and estimates a regression on the price of 89 challenge contracts from seven prop firms. Account size and profit split are the main price drivers, and part of the price appears to depend on the firm itself.
+- **Chapter 2 – Regulation and investor protection.** It analyses transparency and marketing, the collapses of My Forex Funds, True Forex Funds and SurgeTrader, and the US (Volcker Rule, SEC, CFTC) and EU frameworks. Retail prop firms sit in a regulatory grey area, with gamification and finfluencer marketing as key concerns.
+- **Chapter 3 – Can the trader profit?** A Monte Carlo simulation in Excel, with an assumed 44% win rate and a 1:3 risk/reward ratio, suggests the challenge is passed almost always. A Pine Script backtest of a 14/28 SMA crossover on gold (XAU/USD, May 2022 – May 2026) instead gives a win rate of about 20% and a negative equity curve.
+
+**Conclusion.** Retail prop trading is not a scam, but it is risky and poorly understood by many retail investors: favourable simulations can be used as misleading advertising, and the leverage that multiplies gains in good periods turns the fee into a near-certain loss in bad ones. The thesis calls for clear rules on conflicts of interest and on the nature of the capital offered, rather than an outright ban.
+
+The empirical analyses of chapters 1 and 3 are extended in this repository and in the paper *Do prop firm challenges pay off for retail traders? An empirical test on 21 years of data and seven instruments*, an English translation of the Italian original.
+
+---
+
 ## Contents
 
 | | |
@@ -30,7 +57,7 @@ These results confirm and strengthen the conclusion of the thesis: strategies th
 | [§9](#9-is-it-worth-it-for-the-retail-trader-the-full-economics) | The trader's full economics: prop firm vs personal account |
 | [§10](#10-what-drives-the-price-of-a-challenge) | What drives the price of a challenge: regression on 89 contracts |
 | [§11](#11-do-the-conclusions-depend-on-ftmo-other-rules-and-other-prop-firms) | Other rules and other prop firms: 1-Step, trailing drawdown, tighter limits |
-| [Limitations](#limitations) · [Run it](#run-it) | |
+| [Documents](#documents) · [Limitations](#limitations) · [Run it](#run-it) | |
 
 > Code, comments, charts and tables are in English. An Italian summary is in [README.it.md](README.it.md).
 
@@ -403,6 +430,10 @@ The trailing limit rises with the highest end-of-day balance and never falls. Fe
 
 
 ---
+
+## Notes
+
+AI tools were used to assist with writing the code and translating the documents. The research design, the choice of analyses, the interpretation of the results and the conclusions are the author's.
 
 ## Run it
 

@@ -20,6 +20,17 @@ Nella tesi i backtest erano stati fatti in Pine Script su TradingView e la simul
 
 Questi risultati confermano e rafforzano la conclusione della tesi: strategie che sembrano solide in una simulazione favorevole non superano con regolarità una challenge sui mercati reali. Nel valutare una prop firm, il trader retail dovrebbe considerare le fee e il rischio di mercato, non il capitale nominale offerto.
 
+## Documenti
+
+| Documento | Lingua | |
+|---|---|---|
+| Tesi di laurea triennale, con addendum sull'analisi in Python | Italiano (originale) | [PDF](docs/Tesi_Prop_Firms_Carletti_2026_IT.pdf) |
+| Paper: *Le challenge delle prop firm convengono al trader retail? Una verifica empirica su 21 anni di dati e sette strumenti* | Italiano (originale) | [PDF](docs/Paper_Prop_firm_challenge_verifica_empirica_IT.pdf) |
+| Paper: *Do prop firm challenges pay off for retail traders?* | Inglese (traduzione) | [PDF](docs/Paper_Prop_firm_challenges_empirical_test_EN.pdf) |
+| Script Pine Script originali della tesi (XAU/USD, SMA 14/28, long/short e long only) | Pine Script v6 | [pine/](pine/) |
+
+Il paper contiene l'analisi completa di questo repository, con tutte le tabelle e i grafici. La tesi è riprodotta così come è stata discussa; è stato aggiunto solo l'addendum finale.
+
 ## Cosa contiene il progetto
 
 | Sezione (nel README in inglese) | Contenuto | Limite della tesi affrontato |
@@ -48,3 +59,7 @@ Su Windows, `setup.bat` crea l'ambiente e installa le librerie.
 ---
 
 *Chiara Carletti — Laurea triennale in Economia Aziendale, Università degli Studi di Perugia. Progetto accademico, non costituisce consulenza finanziaria.*
+
+## Note
+
+Per scrivere il codice e tradurre i documenti sono stati usati strumenti di intelligenza artificiale. L'impostazione della ricerca, la scelta delle analisi, l'interpretazione dei risultati e le conclusioni sono dell'autrice.
