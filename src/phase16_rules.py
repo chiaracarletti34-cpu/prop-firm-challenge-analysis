@@ -77,18 +77,21 @@ DESIGNS = [
 
 # ─── Rule evaluation on an equity path ─────────────────────
 
-def evaluate(eq: pd.Series, rules: Rules, target: float | None):
+def evaluate(eq: pd.Series, rules: Rules, target: float | None,
+             prev0: float = CAPITAL, high0: float = CAPITAL):
     """First event on a daily equity path starting at CAPITAL.
 
     Returns ("passed" | "failed" | "not concluded", date). With target=None only the
-    loss rules are checked (funded account)."""
+    loss rules are checked (funded account). prev0 is the balance of the day before the
+    path and high0 the highest end-of-day balance so far: on the funded account, checked
+    one month at a time, they carry the daily loss and the trailing limit across months."""
     if len(eq) == 0:
         return "not concluded", None
     values = eq.values
-    prev = np.r_[CAPITAL, values[:-1]]
+    prev = np.r_[prev0, values[:-1]]
     # maximum loss limit: static, or trailing on the highest previous end-of-day balance
     if rules.trailing:
-        high = np.maximum.accumulate(np.r_[CAPITAL, values[:-1]])
+        high = np.maximum.accumulate(np.r_[max(high0, prev0), values[:-1]])
         limit = np.maximum(high, CAPITAL) - rules.max_loss * CAPITAL
     else:
         limit = np.full(len(values), CAPITAL * (1 - rules.max_loss))
@@ -140,15 +143,18 @@ def funded_account(signals, since, rules: Rules, cost):
     end = since + pd.DateOffset(months=FUNDED_MONTHS)
     pnl = equity_from(signals, since, end, cost) - CAPITAL   # cumulative profit since funding
     received, withdrawals, base = 0.0, 0, 0.0
+    prev, high = CAPITAL, CAPITAL                  # carried from one month to the next
     for _, days in pnl.groupby(pnl.index.to_period("M")):
         account = CAPITAL + days - base            # the account restarts at $200,000 after each withdrawal
-        out, _ = evaluate(account, rules, None)
+        out, _ = evaluate(account, rules, None, prev0=prev, high0=high)
         if out == "failed":
             return received, withdrawals
+        prev, high = account.iloc[-1], max(high, account.max())
         if account.iloc[-1] > CAPITAL:
             received += rules.split * (account.iloc[-1] - CAPITAL)
             withdrawals += 1
             base = days.iloc[-1]
+            prev, high = CAPITAL, CAPITAL           # after the withdrawal the balance is back at $200,000
     return received, withdrawals
 
 

@@ -6,7 +6,7 @@ Thesis 2022-26 Long Only (fixed %),Not concluded,Not concluded,Not concluded,Pas
 Thesis 2022-26 Long Only (ATR),Not concluded,Not concluded,Not concluded,Passed,Passed,Not concluded,Not concluded
 Thesis 2022-26 Buy the Dip (fixed %),Passed,Passed,Not concluded,Failed,Passed,Failed,Passed
 Thesis 2022-26 Buy the Dip (ATR),Passed,Not concluded,Not concluded,Not concluded,Passed,Not concluded,Passed
-Thesis 2022-26 Buy & Hold,failed,not concluded,failed,failed,failed,funded,failed
+Thesis 2022-26 Buy & Hold,failed,not concluded,failed,failed,failed,failed,failed
 Instrument change 2022-26 %,143.3,10.9,9.4,75.8,76.4,-1.2,121.3
 WR Long/Short (fixed %) %,27.3,28.0,26.6,24.7,24.6,23.8,28.6
 p above break-even Long/Short (fixed %),0.2533,0.2098,0.35,0.5646,0.5767,0.659,0.182
@@ -26,7 +26,7 @@ Funded 24m Long Only (fixed %) %,0.0,0.0,0.0,0.0,0.0,0.0,0.0
 Funded 24m Long Only (ATR) %,0.0,0.0,0.0,0.0,0.0,0.0,0.0
 Funded 24m Buy the Dip (fixed %) %,54.9,9.4,0.0,2.1,17.2,19.4,74.3
 Funded 24m Buy the Dip (ATR) %,26.2,8.2,0.0,10.7,9.0,10.5,75.2
-Funded 24m Buy & Hold %,53.2,15.5,7.7,53.6,51.9,29.3,49.5
+Funded 24m Buy & Hold %,52.4,14.6,7.7,52.8,50.2,22.5,39.0
 SMA L/S combinations with a significant edge %,4.5,0.0,13.6,13.6,0.0,0.0,22.7
 Buy the Dip combinations with a significant edge %,100.0,12.5,25.0,68.8,93.8,0.0,100.0
 WF Buy the Dip: optimised / thesis parameters / hindsight (R),64.3 / 86.5 / 95.6,6.0 / 3.4 / 4.8,4.2 / 0.4 / 13.8,39.4 / 33.8 / 67.6,37.6 / 49.7 / 63.2,-45.0 / -53.3 / -26.3,16.6 / 27.2 / 41.8

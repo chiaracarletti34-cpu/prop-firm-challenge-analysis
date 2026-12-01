@@ -71,7 +71,8 @@ def all_signals(prices) -> dict:
 def buy_and_hold_challenge(prices: pd.DataFrame, start: pd.Timestamp, months: int = 24) -> dict:
     """Buy $200,000 of the instrument at the open of `start` and hold it.
 
-    Phase 1: passed if the account gains 10% before losing 10% (on closing prices).
+    Phase 1: passed if the account gains 10% before losing 10% overall or 5% in a day
+    (on closing prices).
     Phase 2: new account from the next day, +5% target. Outcome within `months` months.
     """
     deadline = start + pd.DateOffset(months=months)
@@ -81,8 +82,10 @@ def buy_and_hold_challenge(prices: pd.DataFrame, start: pd.Timestamp, months: in
         if len(p) == 0:
             return "not concluded", None
         ratio = p["close"] / p["open"].iloc[0]
+        prev = ratio.shift(1).fillna(1.0)
         up = ratio[ratio >= 1 + target]
-        down = ratio[ratio <= 0.90]
+        # maximum loss 10% and FTMO daily loss 5% (close-to-close, on the $200,000 account)
+        down = ratio[(ratio <= 0.90) | (ratio - prev <= -0.05)]
         if len(up) and (not len(down) or up.index[0] < down.index[0]):
             return "passed", up.index[0]
         if len(down):

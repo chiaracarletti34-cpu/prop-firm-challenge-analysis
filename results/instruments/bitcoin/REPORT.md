@@ -57,11 +57,11 @@ Results by market regime and year by year: `C_history_by_regime.csv`, `C_history
 | | Long/Short fixed % | Long/Short ATR | Long Only fixed % | Long Only ATR | Buy the Dip fixed % | Buy the Dip ATR | Buy & Hold - |
 |---|---|---|---|---|---|---|---|
 | Challenges | 105.0 | 105.0 | 105.0 | 105.0 | 105.0 | 105.0 | 105.0 |
-| Funded 24 months % | 0.0 | 3.8 | 0.0 | 0.0 | 74.3 | 75.2 | 49.5 |
-| Funded 12 months % | 0.0 | 0.0 | 0.0 | 0.0 | 62.9 | 54.3 | 49.5 |
-| Failed % | 13.3 | 1.9 | 6.7 | 0.0 | 25.7 | 3.8 | 50.5 |
+| Funded 24 months % | 0.0 | 3.8 | 0.0 | 0.0 | 74.3 | 75.2 | 39.0 |
+| Funded 12 months % | 0.0 | 0.0 | 0.0 | 0.0 | 62.9 | 54.3 | 39.0 |
+| Failed % | 13.3 | 1.9 | 6.7 | 0.0 | 25.7 | 3.8 | 61.0 |
 | Not concluded % | 86.7 | 94.3 | 93.3 | 100.0 | 0.0 | 21.0 | 0.0 |
-| Expected fees per funded account $ | inf | 28350.0 | inf | inf | 1454.0 | 1435.0 | 2181.0 |
+| Expected fees per funded account $ | inf | 28350.0 | inf | inf | 1454.0 | 1435.0 | 2766.0 |
 
 ## F. Parameter sensitivity and walk-forward (thesis rule)
 

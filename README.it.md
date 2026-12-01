@@ -63,3 +63,5 @@ Su Windows, `setup.bat` crea l'ambiente e installa le librerie.
 ## Note
 
 Per scrivere il codice e tradurre i documenti sono stati usati strumenti di intelligenza artificiale. L'impostazione della ricerca, la scelta delle analisi, l'interpretazione dei risultati e le conclusioni sono dell'autrice.
+
+**Correzioni (1 dicembre 2026).** Le simulazioni del Buy & Hold applicano ora anche il limite di perdita giornaliera di FTMO (5% in un giorno), che era stato omesso; nel conto funded del confronto tra regole (§11) i limiti di perdita giornaliera e trailing ora proseguono da un mese all'altro. Le conclusioni principali non cambiano; i numeri interessati sono aggiornati nel README, nel paper e nell'addendum.

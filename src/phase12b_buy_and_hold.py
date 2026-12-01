@@ -11,7 +11,8 @@ TRADER'S PATH (one per start month, 2005-2022, same rules as phase 12)
    Each attempt lasts at most 24 months; up to 5 attempts within 36 months.
 2. Once funded, holds $200,000 for 12 months; at the end of each month, if the account is
    in profit, withdraws it with a 90% split and resets the position to $200,000. The fee is
-   refunded with the first withdrawal; the account is lost at -10% since the last withdrawal.
+   refunded with the first withdrawal; the account is lost at -10% since the last withdrawal
+   or with a 5% loss in a single day (FTMO daily loss limit).
 
 FINANCING COST (swap). Holding a $200,000 CFD position for months has a daily financing
 cost. It is modelled as an annual cost on the position value, in three scenarios: 0%, 3%, 6%.
@@ -31,7 +32,7 @@ from src.phase11_instruments import INSTRUMENTS, analysis_start, load_instrument
 RESULTS = Path(__file__).resolve().parent.parent / "results"
 FEE, SPLIT = 1_080.0, 0.90
 MAX_ATTEMPTS, ATTEMPT_MONTHS, FUNDED_MONTHS = 5, 36, 12
-POSITION, MAX_LOSS = 200_000.0, 20_000.0
+POSITION, MAX_LOSS, DAILY_LOSS = 200_000.0, 20_000.0, 10_000.0
 PERSONAL_CAPITAL = MAX_ATTEMPTS * FEE
 LAST_START = "2022-05"
 COSTS = (0.0, 0.03, 0.06)
@@ -52,7 +53,8 @@ def challenge(prices, start, cost, months=24):
         if len(p) == 0:
             return "not concluded", deadline
         a = pd.Series(account_pnl(p, p["open"].iloc[0], p.index[0], cost), index=p.index)
-        up, down = a[a >= POSITION * target], a[a <= -MAX_LOSS]
+        daily = a - a.shift(1).fillna(0.0)
+        up, down = a[a >= POSITION * target], a[(a <= -MAX_LOSS) | (daily <= -DAILY_LOSS)]
         if len(up) and (not len(down) or up.index[0] < down.index[0]):
             return "passed", up.index[0]
         if len(down):
@@ -73,15 +75,18 @@ def funded_account(prices, since, cost):
     """12 months of Buy & Hold on the funded account. Returns (profit received, withdrawals)."""
     p = prices.loc[since: since + pd.DateOffset(months=FUNDED_MONTHS)]
     entry_price, entry_day = p["open"].iloc[0], p.index[0]
-    received, withdrawals = 0.0, 0
+    received, withdrawals, last = 0.0, 0, 0.0
     for _, g in p.groupby(p.index.to_period("M")):
         a = account_pnl(g, entry_price, entry_day, cost)
-        if (a <= -MAX_LOSS).any():
+        daily = np.diff(np.r_[last, a])
+        last = a[-1]
+        if (a <= -MAX_LOSS).any() or (daily <= -DAILY_LOSS).any():
             return received, withdrawals
         if a[-1] > 0:
             received += SPLIT * a[-1]
             withdrawals += 1
             entry_price, entry_day = g["close"].iloc[-1], g.index[-1]
+            last = 0.0
     return received, withdrawals
 
 

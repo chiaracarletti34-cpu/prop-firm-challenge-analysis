@@ -23,7 +23,7 @@ Generated automatically by `src/phase11b_full_analysis.py`.
 
 ## B. Buy & Hold with FTMO rules ($200,000 of Brent bought on 06/05/2022)
 
-Change of Brent over the period: -1.2%. Challenge outcome (phase 1 + phase 2): **funded**.
+Change of Brent over the period: -1.2%. Challenge outcome (phase 1 + phase 2): **failed**.
 
 ## C. Full history: all trades (no challenge rules)
 
@@ -57,11 +57,11 @@ Results by market regime and year by year: `C_history_by_regime.csv`, `C_history
 | | Long/Short fixed % | Long/Short ATR | Long Only fixed % | Long Only ATR | Buy the Dip fixed % | Buy the Dip ATR | Buy & Hold - |
 |---|---|---|---|---|---|---|---|
 | Challenges | 191.0 | 191.0 | 191.0 | 191.0 | 191.0 | 191.0 | 191.0 |
-| Funded 24 months % | 0.0 | 8.4 | 0.0 | 0.0 | 19.4 | 10.5 | 29.3 |
-| Funded 12 months % | 0.0 | 0.0 | 0.0 | 0.0 | 6.8 | 4.7 | 29.3 |
-| Failed % | 2.6 | 11.5 | 0.0 | 0.0 | 62.3 | 16.8 | 70.7 |
+| Funded 24 months % | 0.0 | 8.4 | 0.0 | 0.0 | 19.4 | 10.5 | 22.5 |
+| Funded 12 months % | 0.0 | 0.0 | 0.0 | 0.0 | 6.8 | 4.7 | 22.5 |
+| Failed % | 2.6 | 11.5 | 0.0 | 0.0 | 62.3 | 16.8 | 77.5 |
 | Not concluded % | 97.4 | 80.1 | 100.0 | 100.0 | 18.3 | 72.8 | 0.0 |
-| Expected fees per funded account $ | inf | 12892.0 | inf | inf | 5575.0 | 10314.0 | 3684.0 |
+| Expected fees per funded account $ | inf | 12892.0 | inf | inf | 5575.0 | 10314.0 | 4797.0 |
 
 ## F. Parameter sensitivity and walk-forward (thesis rule)
 

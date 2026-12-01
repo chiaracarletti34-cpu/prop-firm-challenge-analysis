@@ -268,23 +268,23 @@ The thesis tested a single instrument. Here the same three strategies run on the
 
 ### 8. The full analysis on every instrument — buy-and-hold beats every strategy on most markets
 
-Every analysis done on gold (thesis-period backtest with FTMO rules, history by year and market regime, Monte Carlo, monthly challenges, parameter sensitivity and walk-forward) is repeated for each of the seven instruments. Each one has its own folder in `results/instruments/` with tables, charts and a **report** (links below). A **Buy & Hold** benchmark is added under the same FTMO rules: buy $200,000 of the instrument and hold it, passing if the account gains 10% (then 5%) before losing 10%.
+Every analysis done on gold (thesis-period backtest with FTMO rules, history by year and market regime, Monte Carlo, monthly challenges, parameter sensitivity and walk-forward) is repeated for each of the seven instruments. Each one has its own folder in `results/instruments/` with tables, charts and a **report** (links below). A **Buy & Hold** benchmark is added under the same FTMO rules: buy $200,000 of the instrument and hold it, passing if the account gains 10% (then 5%) before losing 10% overall or 5% in a single day (FTMO daily loss limit).
 
 Share of monthly challenges funded within 24 months (stop rule: fixed 1%/3% / ATR):
 
 | Instrument | Long/Short SMA | Long Only SMA | Buy the Dip | Buy & Hold |
 |---|---|---|---|---|
-| [Gold](results/instruments/gold/REPORT.md) | 4.7% / 3.9% | 0.0% / 0.0% | 54.9% / 26.2% | **53.2%** |
-| [EUR/USD](results/instruments/eurusd/REPORT.md) | 0.0% / 0.0% | 0.0% / 0.0% | 9.4% / 8.2% | **15.5%** |
+| [Gold](results/instruments/gold/REPORT.md) | 4.7% / 3.9% | 0.0% / 0.0% | 54.9% / 26.2% | **52.4%** |
+| [EUR/USD](results/instruments/eurusd/REPORT.md) | 0.0% / 0.0% | 0.0% / 0.0% | 9.4% / 8.2% | **14.6%** |
 | [GBP/USD](results/instruments/gbpusd/REPORT.md) | 0.0% / 5.2% | 0.0% / 0.0% | 0.0% / 0.0% | **7.7%** |
-| [S&P 500](results/instruments/sp500/REPORT.md) | 0.0% / 0.0% | 0.0% / 0.0% | 2.1% / 10.7% | **53.6%** |
-| [DAX](results/instruments/dax/REPORT.md) | 0.0% / 0.4% | 0.0% / 0.0% | 17.2% / 9.0% | **51.9%** |
-| [Brent](results/instruments/brent/REPORT.md) | 0.0% / 8.4% | 0.0% / 0.0% | 19.4% / 10.5% | **29.3%** |
-| [Bitcoin](results/instruments/bitcoin/REPORT.md) | 0.0% / 3.8% | 0.0% / 0.0% | 74.3% / 75.2% | **49.5%** |
+| [S&P 500](results/instruments/sp500/REPORT.md) | 0.0% / 0.0% | 0.0% / 0.0% | 2.1% / 10.7% | **52.8%** |
+| [DAX](results/instruments/dax/REPORT.md) | 0.0% / 0.4% | 0.0% / 0.0% | 17.2% / 9.0% | **50.2%** |
+| [Brent](results/instruments/brent/REPORT.md) | 0.0% / 8.4% | 0.0% / 0.0% | 19.4% / 10.5% | **22.5%** |
+| [Bitcoin](results/instruments/bitcoin/REPORT.md) | 0.0% / 3.8% | 0.0% / 0.0% | 74.3% / 75.2% | **39.0%** |
 
 - **On the S&P 500, the DAX and gold, simply buying and holding gets funded in about half of the months**, more than any active strategy on the same market (the only exception being Buy the Dip on gold, at a similar level). On the S&P 500 and the DAX, the best strategy reaches 17%.
-- Only on **Bitcoin** does Buy the Dip clearly beat buy-and-hold (75% vs 50%): it is the most volatile market in the sample and the one with the strongest rise.
-- On the **currencies**, which have no long-term trend, nothing works: the best result is 16% (buy-and-hold on EUR/USD).
+- Only on **Bitcoin** does Buy the Dip clearly beat buy-and-hold (75% vs 39%): it is the most volatile market in the sample and the one with the strongest rise.
+- On the **currencies**, which have no long-term trend, nothing works: the best result is 15% (buy-and-hold on EUR/USD).
 - **A single four-year backtest can tell the wrong story.** In 2022–2026 the long-only crossover passes the challenge on the S&P 500 and the DAX, yet across monthly starts it is never funded within 24 months: in that window it needed more than two years. A buy-and-hold on gold, which rose 143% in the period, fails the 2022 challenge because gold first fell 10%. This is why the thesis result needed to be tested on many start dates.
 - Overall, **passing a challenge depends mostly on the market trend in the months after the start**, which the trader cannot control, rather than on the strategy.
 
@@ -322,19 +322,19 @@ The alternative is a **personal account**: the same trader deposits $5,400 (the 
 - **Payout risk** (§2.2, My Forex Funds and True Forex Funds) reduces the expected result by about 10% where profits exist; it does not change which cases are profitable.
 - The comparison with the personal account is deliberately simple: the prop firm offers about 37 times more risk per trade ($2,000 vs $54) without risking more than the fees, which is its whole commercial appeal.
 
-**And with a simple Buy & Hold?** The same path is repeated buying $200,000 of the instrument and holding it, with a financing cost (swap) of 0%, 3% or 6% a year on the position ([`phase12b_buy_and_hold.py`](src/phase12b_buy_and_hold.py)). On FTMO, holding positions over the weekend on a funded account requires the Swing account type.
+**And with a simple Buy & Hold?** The same path is repeated buying $200,000 of the instrument and holding it (the account is lost at −10% or with a loss of more than 5% in a single day), with a financing cost (swap) of 0%, 3% or 6% a year on the position ([`phase12b_buy_and_hold.py`](src/phase12b_buy_and_hold.py)). On FTMO, holding positions over the weekend on a funded account requires the Swing account type.
 
 | Buy & Hold, 48 months | Prop firm, mean net (swap 0% / 3% / 6%) | Traders losing money, prop firm (swap 6%) | $5,400 personal account, mean | Prop firm beats personal account (swap 6%) |
 |---|---|---|---|---|
-| Gold | +$21,957 / +$21,389 / +$18,689 | 36% | +$2,513 | 63% |
-| S&P 500 | +$19,029 / +$15,368 / +$13,632 | 24% | +$2,234 | 71% |
-| DAX | +$13,917 / +$11,368 / +$9,637 | 32% | +$1,725 | 67% |
-| Brent | +$16,145 / +$14,914 / +$15,277 | 43% | +$584 | 58% |
-| EUR/USD | +$990 / +$98 / −$960 | 77% | −$211 | 22% |
-| GBP/USD | −$9 / −$2,221 / −$3,855 | 100% | −$438 | 0% |
-| Bitcoin | +$51,051 / +$50,065 / +$48,706 | 40% | +$51,665 | 28% |
+| Gold | +$19,754 / +$18,769 / +$15,719 | 41% | +$2,513 | 59% |
+| S&P 500 | +$15,341 / +$11,795 / +$8,839 | 30% | +$2,234 | 66% |
+| DAX | +$12,798 / +$9,801 / +$7,784 | 37% | +$1,725 | 61% |
+| Brent | +$11,635 / +$10,514 / +$10,528 | 50% | +$584 | 53% |
+| EUR/USD | −$813 / −$1,209 / −$1,800 | 85% | −$211 | 15% |
+| GBP/USD | −$20 / −$2,329 / −$3,860 | 100% | −$438 | 0% |
+| Bitcoin | +$3,568 / +$3,495 / +$2,921 | 75% | +$51,665 | 6% |
 
-- **With Buy & Hold on rising markets the result reverses**: on gold, the S&P 500 and the DAX the prop firm earns five to eight times the personal account on average, even with a 6% annual financing cost. On currencies both lose, and Bitcoin rose so much that the unleveraged personal account does as well.
+- **With Buy & Hold on rising markets the result reverses**: on gold, the S&P 500 and the DAX the prop firm earns four to six times the personal account on average, even with a 6% annual financing cost, and beats it in about six cases out of ten. On currencies both lose. On Bitcoin the personal account is far better: the price rose enormously, but a $200,000 position loses more than 5% in a day often enough to break the daily loss limit.
 - **This confirms what the prop firm really sells: leverage, not an edge.** It amplifies the direction of the market: profitable when the market rises during the challenge, a near-certain loss of fees when it does not.
 
 ---
@@ -396,14 +396,14 @@ The trailing limit rises with the highest end-of-day balance and never falls. Fe
 | Median share funded within 24 months | 0% | 8.6% | 0.4% | 9.4% |
 | Average share of challenges failed | 9.6% | 19.3% | 10.2% | 27.6% |
 | Combinations where ≥ 80% of traders lose money | **18** | **15** | **16** | **15** |
-| Median share of traders losing money | 100% | 91% | 100% | 91% |
-| Combinations with a positive mean result | 3 | 6 | 4 | 6 |
+| Median share of traders losing money | 100% | 91% | 99.5% | 90% |
+| Combinations with a positive mean result | 3 | 6 | 4 | 7 |
 
 ![Other rules](results/phase16_rules.png)
 
 - **The conclusion does not depend on FTMO 2-Step.** Under every design, in at least 15 of 21 combinations four traders in five or more lose money.
 - **One-phase challenges are easier to pass, and easier to fail.** With a single +10% target the SMA strategies reach a funded account more often (gold long/short: 30% instead of 5%), but two to three times as many challenges hit the loss limit, and the fee is not refunded.
-- **Trailing and tight drawdowns punish the strategies that work.** Buy the Dip on Bitcoin goes from 12% of traders losing money under FTMO 2-Step to 40% under FTMO 1-Step, and on gold the mean result falls from +$12,300 to +$7,300 (trailing) and +$6,100 (6% limit). The lower 8% first target helps them slightly.
+- **Trailing and tight drawdowns punish the strategies that work.** Buy the Dip on Bitcoin goes from 12% of traders losing money under FTMO 2-Step to 32% under FTMO 1-Step, and on gold the mean result falls from +$12,300 to +$10,900 (trailing) and +$9,200 (6% limit). The lower 8% first target helps them slightly.
 
 ---
 
@@ -434,6 +434,8 @@ The trailing limit rises with the highest end-of-day balance and never falls. Fe
 ## Notes
 
 AI tools were used to assist with writing the code and translating the documents. The research design, the choice of analyses, the interpretation of the results and the conclusions are the author's.
+
+**Corrections (1 December 2026).** The Buy & Hold simulations (§8, §9) now apply the FTMO daily loss limit (5% in a day), which had been left out; and on the funded account of §11 the daily and trailing loss limits are now carried from one month to the next instead of restarting each month. The main conclusions do not change; the affected numbers are updated here, in the paper and in the addendum.
 
 ## Run it
 
