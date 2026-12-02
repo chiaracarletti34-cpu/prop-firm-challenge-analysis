@@ -47,7 +47,7 @@ The empirical analyses of chapters 1 and 3 are extended in this repository and i
 
 ## Try it: evaluate your prop firm contract (demo)
 
-**▶ Open the app: [prop-firm-challenge-analysis-bsfphzggepwjnvkdzcwtch.streamlit.app](https://prop-firm-challenge-analysis-bsfphzggepwjnvkdzcwtch.streamlit.app/)**
+**▶ Open the app: [prop-firm-contract.streamlit.app](https://prop-firm-contract.streamlit.app/)**
 
 A web app (`app/streamlit_app.py`) applies the method of this project to any contract: choose the rules of a challenge, from templates or from the ~700 challenges of 30+ prop firms listed on cTrader, and edit them (0 to 3 phases, targets, daily and maximum loss, trailing, best-day rule, fee, refund, split), a market and a strategy (the thesis strategies, well-known classics such as golden cross, RSI, Bollinger, Donchian and MACD with editable settings, Buy & Hold, or your own strategy or real trades uploaded as a trade list from TradingView, MetaTrader 4/5 or cTrader). The app replays a challenge started every month on real daily prices and shows how often traders reach the funded account, how many end up losing money and how the result compares with a personal account. It also runs locally with `streamlit run app/streamlit_app.py`.
 
