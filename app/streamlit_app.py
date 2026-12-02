@@ -219,15 +219,8 @@ df = res["paths"]
 st.subheader(f"{strategy} on {instrument}: {len(df)} traders, one starting every month "
              f"from {df['start'].iloc[0]:%b %Y} to {df['start'].iloc[-1]:%b %Y}")
 
-# The finding in one or two plain sentences; the numbers go in the boxes below
 yearly = df.assign(year=df["start"].dt.year).groupby("year")["net"].mean()
 blocks = res["blocks"]
-headline = f"**{res['losing']:.0%} of traders lose money with this contract.**"
-if res["mean_net"] > 0 > res["median_net"]:
-    headline += " A few big winners pull the average up: most traders end below it."
-elif len(blocks) >= 2 and blocks["losing"].max() - blocks["losing"].min() >= 0.15:
-    headline += " The result depends a lot on when you start."
-(st.error if res["losing"] >= 0.5 else st.warning if res["losing"] >= 0.25 else st.success)(headline)
 
 m1, m2, m3, m4 = st.columns(4)
 m1.metric(f"One challenge: funded in {challenge_m} months", f"{res['funded_first']:.0%}",
