@@ -95,11 +95,17 @@ consistency = st.sidebar.checkbox("Best-day rule (best day ≤ 50% of profit)", 
                                   help="To pass, the best single day must not exceed half of the total profit.")
 fee = st.sidebar.number_input("Fee ($)", 0, 30_000, int(round(base.fee)), 10, key=f"fee{key}")
 refund = st.sidebar.checkbox("Fee refunded with the first payout", base.refund, key=f"rf{key}")
+intraday = st.sidebar.checkbox("Check the loss limits during the day", True, key=f"in{key}",
+                               help="Prop firms check the loss limits in real time. With this on, every open "
+                                    "position is also marked at the worst price of the day (daily low for a long, "
+                                    "high for a short, never beyond its stop loss). With it off, only the "
+                                    "end-of-day balance is checked, as in the paper: results are more optimistic.")
 split = st.sidebar.slider("Profit split to the trader (%)", 50, 100, int(round(base.split * 100)), 5, key=f"sp{key}")
 
 contract = Contract(account=float(account), targets=tuple(targets),
                     daily_loss=daily / 100, max_loss=maxl / 100, trailing=trailing,
-                    consistency=consistency, fee=float(fee), refund=refund, split=split / 100)
+                    consistency=consistency, fee=float(fee), refund=refund, split=split / 100,
+                    intraday=intraday)
 
 # ─── Main area ─────────────────────────────────────────────
 
@@ -206,6 +212,23 @@ df = res["paths"]
 st.subheader(f"{strategy} on {instrument}: {len(df)} traders, one starting every month "
              f"from {df['start'].iloc[0]:%b %Y} to {df['start'].iloc[-1]:%b %Y}")
 
+# The finding in plain words, before the numbers
+yearly = df.assign(year=df["start"].dt.year).groupby("year")["net"].mean()
+lines = [f"**{res['losing']:.0%} of traders lose money** with this contract"
+         + (", mostly the fees of challenges they never passed." if res["funded_any"] < 0.5 and res["losing"] >= 0.5
+            else ".")]
+if res["mean_net"] > 0 > res["median_net"]:
+    lines.append(f"The average result is positive ({money(res['mean_net'])}) only because a few traders win big: "
+                 f"the typical trader (median) ends at {money(res['median_net'])}.")
+else:
+    lines.append(f"Average result {money(res['mean_net'])}, typical trader (median) {money(res['median_net'])}.")
+if len(yearly) >= 3 and yearly.max() - yearly.min() > 500:
+    lines.append(f"Timing decides a lot: traders who started in {yearly.idxmax()} averaged {money(yearly.max())}, "
+                 f"those who started in {yearly.idxmin()} {money(yearly.min())}.")
+lines.append(f"Trading the same strategy on a personal account with the money spent on fees would have done "
+             f"better in {1 - res['prop_better']:.0%} of cases.")
+(st.error if res["losing"] >= 0.5 else st.warning if res["losing"] >= 0.25 else st.success)("  \n".join(lines))
+
 m1, m2, m3, m4 = st.columns(4)
 m1.metric(f"One challenge: funded in {challenge_m} months", f"{res['funded_first']:.0%}",
           help="Share of challenges started in a given month that pass every phase in time.")
@@ -220,7 +243,6 @@ st.markdown(
     f"- Expected fees to obtain one funded account: **{money(res['fees_per_funded'])}**"
     if np.isfinite(res["fees_per_funded"]) else "- No challenge reached the funded account in time.")
 st.markdown(f"- Traders who reach the funded account, with up to {attempts} attempts: **{res['funded_any']:.0%}**")
-st.markdown(f"- The prop firm beats the personal account in **{res['prop_better']:.0%}** of cases.")
 if res["trades"] is not None and strategy != CUSTOM:
     st.markdown(f"- The strategy makes about **{res['trades'] / ((load(instrument)[0].index[-1] - load(instrument)[0].index[0]).days / 365.25):.0f} trades a year** on this market.")
 

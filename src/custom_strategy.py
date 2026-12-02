@@ -234,7 +234,8 @@ class CustomCurves:
     """Daily equity per $1 of risk for any start day, with the account flat at the start:
     only trades opened on or after the start day count."""
 
-    def __init__(self, index: pd.DatetimeIndex, open_: np.ndarray, close: np.ndarray, trades: tuple,
+    def __init__(self, index: pd.DatetimeIndex, open_: np.ndarray, high: np.ndarray, low: np.ndarray,
+                 close: np.ndarray, trades: tuple,
                  stop: float, cost_pct: float):
         self.n = len(index)
         self.parts = []                                    # (entry day, cumulative P&L from entry day on)
@@ -248,18 +249,36 @@ class CustomCurves:
             k = ep / open_[d0]                             # market rescaled to the trade's prices
             path = direction * (close[d0:d1] * k - ep) * units
             final = direction * (xp - ep) * units - cost_pct / stop
-            self.parts.append((d0, d1, np.r_[path, final]))
+            # worst point of each day: the day's low (long) or high (short), not beyond the stop
+            sl = ep * (1 - direction * stop)
+            ref = np.r_[close[d0:d1] * k, xp]
+            if direction > 0:
+                worst = np.maximum(low[d0:d1 + 1] * k, sl)
+            else:
+                worst = np.minimum(high[d0:d1 + 1] * k, sl)
+            adj = np.minimum(direction * (worst - ref) * units, 0.0)
+            self.parts.append((d0, d1, np.r_[path, final], adj))
         self.entries = np.array([p[0] for p in self.parts], dtype=int)
         self.first_day = int(self.entries.min()) if len(self.entries) else self.n
         self.last_day = max((p[1] for p in self.parts), default=0)
-        self._cache = {}
+        self._cache, self._adj = {}, {}
 
     def fresh(self, i: int) -> np.ndarray:
         if i not in self._cache:
             out, step = np.zeros(self.n), np.zeros(self.n + 1)
-            for d0, d1, vals in self.parts:
+            for d0, d1, vals, _ in self.parts:
                 if d0 >= i:
                     out[d0:d1 + 1] += vals
                     step[d1 + 1] += vals[-1]            # the result stays after the exit
             self._cache[i] = out + np.cumsum(step[:-1])
         return self._cache[i]
+
+    def fresh_adj(self, i: int) -> np.ndarray:
+        """Worst point of each day relative to the end of the day (<= 0), same trades as fresh(i)."""
+        if i not in self._adj:
+            out = np.zeros(self.n)
+            for d0, d1, _, adj in self.parts:
+                if d0 >= i:
+                    out[d0:d1 + 1] += adj
+            self._adj[i] = out
+        return self._adj[i]

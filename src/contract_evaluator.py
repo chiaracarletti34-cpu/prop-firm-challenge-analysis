@@ -19,7 +19,9 @@ How it is made fast:
 - Buy & Hold is computed directly from prices: a long position equal to the account
   size, opened at the start of each phase, with an optional yearly financing cost.
 
-Rules are checked on the daily closing equity, as in phase 16.
+Loss limits are checked on the daily closing equity, as in phase 16, and by default also
+on the worst point of each day (open positions marked at the daily low for a long, high
+for a short, never beyond the stop loss), because prop firms check them in real time.
 """
 
 from dataclasses import dataclass, replace
@@ -48,6 +50,7 @@ class Contract:
     fee: float = 1_080.0
     refund: bool = True
     split: float = 0.90
+    intraday: bool = True             # loss limits also checked on the worst point of each day
 
 
 @dataclass(frozen=True)
@@ -81,6 +84,29 @@ def instrument_data(name: str):
     return prices, analysis_start(prices)
 
 
+def intraday_adjust(index, high, low, close, trades) -> np.ndarray:
+    """Worst point of each day relative to the end-of-day equity (<= 0), from the daily
+    high and low: an open long position is marked at the day's low (a short at the high),
+    but never beyond its stop loss, since the stop would have closed it there."""
+    adj = np.zeros(len(index))
+    for t in trades.itertuples():
+        d0 = index.searchsorted(t.entry_date)
+        d1 = min(index.searchsorted(t.exit_date), len(index) - 1)
+        days = np.arange(d0, d1 + 1)
+        if t.side == "long":
+            worst = np.maximum(low[days], t.sl)
+            ref = close[days].copy()
+            ref[-1] = t.exit_price
+            move = (worst - ref) * t.qty
+        else:
+            worst = np.minimum(high[days], t.sl)
+            ref = close[days].copy()
+            ref[-1] = t.exit_price
+            move = (ref - worst) * t.qty
+        adj[days] += np.minimum(move, 0.0)
+    return adj
+
+
 def _flat(index, trades) -> np.ndarray:
     """True on the days when no position is open at the close."""
     flat = np.ones(len(index), bool)
@@ -102,13 +128,16 @@ def strategy_curve(name: str, strategy: str, params: tuple, stop: float, rr: flo
                       start=str(df.index[0].date()), end=str(df.index[-1].date()))
     trades, eq = run_backtest(df, cfg)
     curve = eq.reindex(prices.index).ffill().fillna(0.0).values
-    return df, cfg, curve, _flat(prices.index, trades), len(trades)
+    adj = intraday_adjust(prices.index, prices["high"].values, prices["low"].values,
+                          prices["close"].values, trades)
+    return df, cfg, curve, _flat(prices.index, trades), len(trades), adj
 
 
 @lru_cache(maxsize=16)
 def custom_curves(name: str, trades: tuple, stop: float) -> CustomCurves:
     prices, _ = instrument_data(name)
-    return CustomCurves(prices.index, prices["open"].values, prices["close"].values, trades, stop, INSTRUMENTS[name][1])
+    return CustomCurves(prices.index, prices["open"].values, prices["high"].values, prices["low"].values,
+                        prices["close"].values, trades, stop, INSTRUMENTS[name][1])
 
 
 @dataclass(frozen=True)
@@ -137,6 +166,7 @@ class Path:
             strategy = Strategy(strategy)
         st = strategy.resolved()
         prices, self.first = instrument_data(name)
+        self.prices = prices
         self.index = prices.index
         self.contract, self.trader = contract, trader
         self.trades = None
@@ -148,12 +178,14 @@ class Path:
         elif st.name == "Buy & Hold":
             self.close = prices["close"].values
             self.open = prices["open"].values
+            self.lowp = prices["low"].values
             self.curve = None
         else:
-            self.sig, self.cfg, curve, self.flat, self.trades = strategy_curve(
+            self.sig, self.cfg, curve, self.flat, self.trades, adj = strategy_curve(
                 name, st.name, st.params, st.stop, st.rr, st.long_only)
             self.curve = curve * trader.risk
-            self._fresh = {}
+            self.adj = adj * trader.risk
+            self._fresh, self._fresh_adj = {}, {}
 
     def equity(self, i: int, j: int) -> np.ndarray:
         """Equity on days i..j-1 of an account opened at the start of day i."""
@@ -162,6 +194,17 @@ class Path:
             days = (self.index[i:j] - self.index[i]).days.values
             return a * self.close[i:j] / self.open[i] - a * self.trader.swap * days / 365
         return a + self._fresh_curve(i)[i:j]
+
+    def low(self, i: int, j: int) -> np.ndarray:
+        """Worst equity reached during each day i..j-1 (from the daily high and low)."""
+        a = self.contract.account
+        if self.curve is None:
+            days = (self.index[i:j] - self.index[i]).days.values
+            return a * self.lowp[i:j] / self.open[i] - a * self.trader.swap * days / 365
+        if self.custom is not None:
+            return a + (self.custom.fresh(i) + self.custom.fresh_adj(i))[i:j] * self.trader.risk
+        self._fresh_curve(i)
+        return a + (self._fresh[i] + self._fresh_adj[i])[i:j]
 
     def _fresh_curve(self, i: int) -> np.ndarray:
         """Equity of an account opened flat on day i (as a new backtest started on day i).
@@ -173,7 +216,8 @@ class Path:
         if i in self._fresh:
             return self._fresh[i]
         idx, n = self.index, len(self.index)
-        out = np.zeros(n)
+        out, adj = np.zeros(n), np.zeros(n)
+        p = self.prices
         span = 90
         while True:
             end = min(i + span, n - 1)
@@ -187,18 +231,23 @@ class Path:
                 d = both[0] if len(both) else end - i
                 out[i:i + d + 1] = eq[:d + 1]
                 out[i + d + 1:] = eq[d] + self.curve[i + d + 1:] - self.curve[i + d]
+                part = intraday_adjust(idx[i:end + 1], p["high"].values[i:end + 1], p["low"].values[i:end + 1],
+                                       p["close"].values[i:end + 1], trades) * self.trader.risk
+                adj[i:i + d + 1] = part[:d + 1]
+                adj[i + d + 1:] = self.adj[i + d + 1:]
                 break
             span *= 2
-        self._fresh[i] = out
+        self._fresh[i], self._fresh_adj[i] = out, adj
         return out
 
     def day(self, ts) -> int:
         return int(self.index.searchsorted(ts))
 
 
-def first_event(eq: np.ndarray, c: Contract, target: float | None, prev0=None, high0=None):
+def first_event(eq: np.ndarray, c: Contract, target: float | None, prev0=None, high0=None, low=None):
     """("passed" | "failed" | "open", position) on an equity path starting at c.account.
-    prev0 / high0: balance of the previous day and highest balance so far (funded account)."""
+    prev0 / high0: balance of the previous day and highest balance so far (funded account).
+    low: worst equity of each day; with c.intraday the loss limits are checked on it."""
     a = c.account
     if len(eq) == 0:
         return "open", 0
@@ -209,9 +258,10 @@ def first_event(eq: np.ndarray, c: Contract, target: float | None, prev0=None, h
         limit = np.maximum(np.maximum.accumulate(np.r_[max(prev0, high0), eq[:-1]]), a) - c.max_loss * a
     else:
         limit = a * (1 - c.max_loss)
-    breach = eq <= limit
+    worst = low if (c.intraday and low is not None) else eq
+    breach = worst <= limit
     if c.daily_loss > 0:                 # 0 = no daily loss limit
-        breach |= eq - prev <= -c.daily_loss * a
+        breach |= worst - prev <= -c.daily_loss * a
     nb = int(np.argmax(breach)) if breach.any() else len(eq)
     if target is None:
         return ("failed", nb) if nb < len(eq) else ("open", len(eq))
@@ -231,7 +281,7 @@ def challenge(p: Path, i: int):
     """All phases from day i. Returns (outcome, index of the day it ended)."""
     deadline = p.day(p.index[i] + pd.DateOffset(months=p.trader.challenge_months))
     for target in p.contract.targets:
-        out, k = first_event(p.equity(i, deadline), p.contract, target)
+        out, k = first_event(p.equity(i, deadline), p.contract, target, low=p.low(i, deadline))
         if out != "passed":
             return ("failed", i + k) if out == "failed" else ("not concluded", deadline)
         i = i + k + 1
@@ -247,13 +297,14 @@ def funded(p: Path, i: int):
     if p.curve is None:
         return _funded_buy_and_hold(p, i, end)
     eq = p.equity(i, end) - c.account
+    lo = p.low(i, end) - c.account
     months = p.index[i:end].to_period("M")
     received, n, base = 0.0, 0, 0.0
     prev = high = c.account
     for m in months.unique():
         sel = np.where(months == m)[0]
         acct = c.account + eq[sel] - base
-        if first_event(acct, c, None, prev, high)[0] == "failed":
+        if first_event(acct, c, None, prev, high, low=c.account + lo[sel] - base)[0] == "failed":
             break
         prev, high = acct[-1], max(high, acct.max())
         if acct[-1] > c.account:
@@ -276,7 +327,8 @@ def _funded_buy_and_hold(p: Path, i: int, end: int):
         sel = i + np.where(months == m)[0]
         days = (p.index[sel] - entry_day).days.values
         acct = c.account * p.close[sel] / entry_price - c.account * t.swap * days / 365
-        if first_event(acct, c, None, prev, high)[0] == "failed":
+        worst = c.account * p.lowp[sel] / entry_price - c.account * t.swap * days / 365
+        if first_event(acct, c, None, prev, high, low=worst)[0] == "failed":
             break
         prev, high = acct[-1], max(high, acct.max())
         if acct[-1] > c.account:
@@ -375,7 +427,8 @@ def validate():
              "Buy the Dip": Strategy("Buy the Dip (thesis)")}
     out = []
     for _, r in ref.iterrows():
-        res = evaluate(r["Instrument"], strat[r["Strategy"]], TEMPLATES[names[r["Rules"]]])
+        res = evaluate(r["Instrument"], strat[r["Strategy"]],
+                       replace(TEMPLATES[names[r["Rules"]]], intraday=False))   # phase 16: closes only
         out.append({"Instrument": r["Instrument"], "Strategy": r["Strategy"], "Rules": r["Rules"][:12],
                     "losing ph16": r["Traders losing money %"], "losing app": round(res["losing"] * 100, 1),
                     "mean ph16": r["Mean net $"], "mean app": round(res["mean_net"])})
