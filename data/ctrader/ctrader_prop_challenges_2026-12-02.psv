@@ -1,0 +1,724 @@
+firm|program|steps|account|target1|target2|target3|daily_loss|max_loss|split|price|promo_price|min_days
+FTMO|1 Step|1 Step|10000|10|||3|10|90|88|70|
+TheTradingPit|1 Step|1 Step|5000|10|||3|6|80|49|44|
+The5ers|2 Step High Stakes Classic|2 Steps|2500|8|5||5|10|80|22||
+FundingPips|Zero (Instant)|Instant|5000|0|||3|5|95|60|48|
+Pipstone Capital|1 Step|1 Step|5000|10|||4|10|80|59|47|
+FundingPips|2 Steps FundingPips|2 Steps|10000|8|5||5|10|80|72|58|
+Alpha Capital|1 Step|1 Step|5000|10|||4|6|80|47|40|
+FundingPips|2 Steps FundingPips Pro|2 Steps|10000|6|6||3|6|80|55|44|
+X FUNDED|2 Steps|2 Steps|10000|8|5||5|10|80|99|89|
+BrightFunded|2 Steps|2 Steps|5000|10|5||5|10|80|55|47|
+Dominion Funding|2 Steps|2 Steps|7500|8|5||5|8|80|69|66|
+FundingPips|2 Steps FundingPips|2 Steps|100000|8|5||5|10|80|652|522|
+TRONEXO|1 Step Checkpoint|1 Step|5000|10|||3|6|80|39|35|
+Fintokei|2 Steps ProTrader|2 Steps|10000|8|6||5|10|80|99|94|
+FunderPro|1 Step|1 Step|5000|10|||3|6|80|69|62|
+Propanium|ONE-STEP PRIME|1 Step|5000|9|||4|7|90|17|15|
+FundingPips|2 Steps FundingPips Pro|2 Steps|100000|6|6||3|6|80|466|373|
+WSF|Instant Standard|Instant|2500||||3|6|80|90|45|
+IC Funded|2 Steps|2 Steps|5000|10|5||5|10|80|74||
+100X Club|Instant Funding|Instant|5000||||4|8|80|69|35|
+Funded Trader Markets|1 Step Nitro|1 Step|5000|10|||4|6|90|20||
+Fundora|2 Steps Entry|2 Steps|16666|8|5||5|10|80|177||
+FundedNext|1 Step|1 Step|6000|10|||3|6|80|66||
+Prop Trading Academy|One Step GO|1 Step|20000|3||||6|90|299|254|
+FundedHive|1 Step|1 Step|5000|10|||5|3|80|19|15|
+PipFarm|Instant EOD Trailing|Instant|2500|||||5|70|30|21|
+Upcomers|Phoenix Classic|2 Steps|10000|4|4||4|6|90|355.71|36|
+WeMasterTrade|2 Steps|2 Steps|10000|8|6||5|10|90|62||
+FUNDINGROCK|Instant Funding|Instant|5000||||4|8|80|70|49|
+100X Club|1-Step|1 Step|5000|9|||4|8|80|59|30|
+Dominion Funding|1 Step|1 Step|7500|10|||4|6|80|75|71|
+FundingPips|2 Steps FundingPips|2 Steps|10000|8|5||5|10|80|72|58|
+FundingPips|2 Steps FundingPips Pro|2 Steps|5000|6|6||3|6|80|29|23|
+BrightFunded|2 Steps|2 Steps|10000|10|5||5|10|80|108|92|
+TheTradingPit|2 Steps|2 Steps|5000|10|5||5|10|80|49|44|
+Alpha Capital|2 Steps|2 Steps|5000|6|6||3|6|80|30|26|
+BrightFunded|2 Steps|2 Steps|25000|10|5||5|10|80|219|186|
+Instant Funding|2 Steps|2 Steps|5000|8|5||5|10|80|48|38|
+FundingPips|1 Step Flex|1 Step|10000|12|||3|12|80|111|89|
+Eleonex|1 Step Pulse Core|1 Step|10000|10|||3|6|80|119||
+TheTradingPit|2 Steps|2 Steps|10000|10|5||5|10|80|99|89|
+Dominion Funding|2 Steps|2 Steps|12500|8|5||5|8|80|109|104|
+BEM Funding|2 Steps|2 Steps|5000|9|4.5||4.5|9|80|39||
+FundingPips|2 Steps FundingPips|2 Steps|25000|8|5||5|10|80|195|156|
+Dominion Funding|1 Step|1 Step|12500|10|||4|6|80|125|119|
+TheTradingPit|1 Step|1 Step|10000|10|||3|6|80|99|89|
+Alpha Capital|2 Steps|2 Steps|5000|10|5||5|10|80|37|31|
+Funded Trader Markets|1 Step Nitro|1 Step|25000|10|||4|6|90|59||
+Alpha Capital|3 Steps|3 Steps|10000|8|4|4|4|6|80|67|57|
+Funded Trader Markets|1 Step Nitro|1 Step|50000|10|||4|6|90|120||
+Dominion Funding|2 Steps|2 Steps|25000|8|5||5|8|80|189|180|
+BrightFunded|2 Steps|2 Steps|50000|10|5||5|10|80|330|281|
+FundingPips|2 Steps FundingPips Pro|2 Steps|25000|6|6||3|6|80|145|116|
+Dominion Funding|1 Step|1 Step|25000|10|||4|6|80|210|200|
+BrightFunded|2 Steps|2 Steps|100000|10|5||5|10|80|553|470|
+BEM Funding|2 Steps|2 Steps|25000|9|4.5||4.5|9|80|211||
+Dominion Funding|2 Steps|2 Steps|50000|8|5||5|8|80|295|280|
+BrightFunded|2 Steps|2 Steps|200000|10|5||5|10|80|1109|943|
+Alpha Capital|2 Steps|2 Steps|5000|8|5||4|8|80|40|34|
+Dominion Funding|1 Step|1 Step|50000|10|||4|6|80|325|309|
+Alpha Capital|2 Steps|2 Steps|10000|10|5||5|10|80|87|74|
+BEM Funding|2 Steps|2 Steps|50000|9|4.5||4.5|9|80|321||
+Funded Trader Markets|1 Step Nitro|1 Step|200000|10|||4|6|90|439||
+Dominion Funding|2 Steps|2 Steps|100000|8|5||5|8|80|559|531|
+Dominion Funding|1 Step|1 Step|100000|10|||4|6|80|565|537|
+Funded Trader Markets|1 Step Nitro|1 Step|300000|10|||4|6|90|649||
+Alpha Capital|2 Steps|2 Steps|25000|6|6||3|6|80|127|108|
+BEM Funding|2 Steps|2 Steps|100000|9|4.5||4.5|9|80|519||
+Alpha Capital|2 Steps|2 Steps|10000|8|5||4|8|80|67|57|
+Alpha Capital|3 Steps|3 Steps|25000|8|4|4|4|6|80|157|133|
+FundingPips|Zero (Instant)|Instant|25000|0|||3|5|95|188|150|
+FundingPips|Zero (Instant)|Instant|50000|0|||3|5|95|244|195|
+FundingPips|Zero (Instant)|Instant|100000|0|||3|5|95|444|355|
+FundingPips|Zero (Instant)|Instant|200000|0|||3|5|95|888|710|
+FundingPips|1 Step Flex|1 Step|5000|12|||3|12|80|74|59|
+FundingPips|1 Step Flex|1 Step|25000|12|||3|12|80|255|204|
+FundingPips|1 Step Flex|1 Step|50000|12|||3|12|80|353|282|
+FundingPips|1 Step Flex|1 Step|100000|12|||3|12|80|666|533|
+FundingPips|1 Step Flex (2% DL)|1 Step|5000|12|||2|12|80|52|42|
+FundingPips|1 Step Flex (2% DL)|1 Step|10000|12|||2|12|80|77|62|
+FundingPips|1 Step Flex (2% DL)|1 Step|25000|12|||2|12|80|192|154|
+FundingPips|1 Step Flex (2% DL)|1 Step|50000|12|||2|12|80|269|215|
+FundingPips|1 Step Flex (2% DL)|1 Step|100000|12|||2|12|80|529|423|
+FundingPips|2 Steps FundingPips|2 Steps|5000|8|5||5|10|80|39|31|
+FundingPips|2 Steps FundingPips|2 Steps|50000|8|5||5|10|80|349|279|
+FundingPips|2 Steps FundingPips|2 Steps|100000|8|5||5|10|80|652|522|
+FundingPips|2 Steps FundingPips (3% DL)|2 Steps|5000|8|5||3|10|80|32|26|
+FundingPips|2 Steps FundingPips (3% DL)|2 Steps|10000|8|5||3|10|80|59|47|
+FundingPips|2 Steps FundingPips (3% DL)|2 Steps|25000|8|5||3|10|80|160|128|
+FundingPips|2 Steps FundingPips (3% DL)|2 Steps|50000|8|5||3|10|80|288|230|
+FundingPips|2 Steps FundingPips (3% DL)|2 Steps|100000|8|5||3|10|80|544|435|
+Fintokei|1 Step SwiftTrader|1 Step|10000|6|||2|3|90|89|85|
+FundingPips|2 Steps FundingPips Pro|2 Steps|50000|6|6||3|6|80|249|199|
+FundingPips|2 Steps FundingPips Pro|2 Steps|100000|6|6||3|6|80|466|373|
+FundingPips|2 Steps FundingPips Pro|2 Steps|200000|6|6||3|6|80|919|735|
+Fintokei|1 Step SwiftTrader|1 Step|20000|6|||2|3|90|144|137|
+Fintokei|1 Step SwiftTrader|1 Step|50000|6|||2|3|90|299|284|
+Fintokei|1 Step SwiftTrader|1 Step|100000|6|||2|3|90|499|474|
+Fintokei|1 Step SwiftTrader|1 Step|200000|6|||2|3|90|1099|1044|
+FundingPips|2 Steps FundingPips Pro|2 Steps|10000|6|6||3|6|80|55|44|
+FundingPips|Zero (Instant)|Instant|10000|0|||3|5|95|88|70|
+FundingPips|2 Steps FundingPips Flex|2 Steps|5000|10|8||4|12|95|35|28|
+FundingPips|2 Steps FundingPips Flex|2 Steps|10000|10|8||4|12|95|64|51|
+FundingPips|2 Steps FundingPips Flex|2 Steps|25000|10|8||4|12|95|175|140|
+FundingPips|2 Steps FundingPips Flex|2 Steps|50000|10|8||4|12|95|299|239|
+FundingPips|2 Steps FundingPips Flex|2 Steps|100000|10|8||4|12|95|555|444|
+Alpha Capital|1 Step|1 Step|25000|10|||4|6|80|187|159|
+Alpha Capital|2 Steps|2 Steps|25000|10|5||5|10|80|197|167|
+Alpha Capital|2 Steps|2 Steps|50000|6|6||3|6|80|227|193|
+Alpha Capital|3 Steps|3 Steps|50000|8|4|4|4|6|80|247|210|
+Alpha Capital|2 Steps|2 Steps|25000|8|5||4|8|80|197|167|
+Alpha Capital|1 Step|1 Step|50000|10|||4|6|80|277|235|
+Alpha Capital|2 Steps|2 Steps|50000|10|5||5|10|80|297|252|
+Alpha Capital|2 Steps|2 Steps|50000|8|5||4|8|80|327|278|
+Alpha Capital|3 Steps|3 Steps|100000|8|4|4|4|6|80|397|337|
+Alpha Capital|2 Steps|2 Steps|100000|10|5||5|10|80|497|422|
+Alpha Capital|2 Steps|2 Steps|100000|6|6||3|6|80|427|363|
+Alpha Capital|1 Step|1 Step|100000|10|||4|6|80|477|405|
+Alpha Capital|2 Steps|2 Steps|100000|8|5||4|8|80|577|490|
+Alpha Capital|3 Steps|3 Steps|200000|8|4|4|4|6|80|697|592|
+Alpha Capital|2 Steps|2 Steps|200000|6|6||3|6|80|847|720|
+Alpha Capital|1 Step|1 Step|200000|10|||4|6|80|947|805|
+Alpha Capital|2 Steps|2 Steps|200000|10|5||5|10|80|997|847|
+Alpha Capital|2 Steps|2 Steps|200000|8|5||4|8|80|1097|932|
+Funded Trader Markets|1 Step Nitro|1 Step|10000|10|||4|6|90|29||
+Funded Trader Markets|1 Step Nitro|1 Step|100000|10|||4|6|90|249||
+Funded Trader Markets|2 Step Plus|2 Steps|5000|8|5||4|10|70|25||
+Funded Trader Markets|2 Step Plus|2 Steps|10000|8|5||4|10|70|38||
+Funded Trader Markets|2 Step Plus|2 Steps|25000|8|5||4|10|70|98||
+Funded Trader Markets|2 Step Plus|2 Steps|50000|8|5||4|10|70|196||
+Funded Trader Markets|2 Step Plus|2 Steps|100000|8|5||4|10|70|399||
+Funded Trader Markets|2 Step Plus|2 Steps|200000|8|5||4|10|70|799||
+Funded Trader Markets|Instant Standard|Instant|5000||||3|5|80|29||
+Funded Trader Markets|Instant Standard|Instant|10000||||3|5|80|39||
+Funded Trader Markets|Instant Standard|Instant|25000||||3|5|80|97||
+Funded Trader Markets|Instant Standard|Instant|50000||||3|5|80|198||
+Funded Trader Markets|Instant Standard|Instant|100000||||3|5|80|398||
+Funded Trader Markets|Instant Pro|Instant|5000||||3|3|80|24||
+Funded Trader Markets|Instant Pro|Instant|10000||||3|3|80|33||
+Funded Trader Markets|Instant Pro|Instant|25000||||3|3|80|79||
+Funded Trader Markets|Instant Pro|Instant|50000||||3|3|80|165||
+Funded Trader Markets|Instant Pro|Instant|100000||||3|3|80|330||
+Funded Trader Markets|Instant Plus|Instant|5000||||3|6|80|31||
+Funded Trader Markets|Instant Plus|Instant|10000||||3|6|80|49||
+Funded Trader Markets|Instant Plus|Instant|25000||||3|6|80|114||
+Funded Trader Markets|Instant Plus|Instant|50000||||3|6|80|228||
+Funded Trader Markets|Instant Plus|Instant|100000||||3|6|80|442||
+Fundora|2 Steps Lite|2 Steps|33333|8|5||5|10|80|244||
+Fundora|2 Steps Growth|2 Steps|66666|8|5||5|10|80|444||
+Fundora|2 Steps Standart|2 Steps|133333|8|5||5|10|80|666||
+Fundora|2 Steps Professional|2 Steps|266666|8|5||5|10|80|1666||
+Fundora|2 Steps Master|2 Steps|400000|8|5||5|10|80|2999||
+Fintokei|2 Steps ProTrader|2 Steps|20000|8|6||5|10|80|159|151|
+Fintokei|2 Steps ProTrader|2 Steps|50000|8|6||5|10|80|329|313|
+Fintokei|2 Steps ProTrader|2 Steps|100000|8|6||5|10|80|549|522|
+Fintokei|2 Steps ProTrader|2 Steps|200000|8|6||5|10|80|1249|1187|
+Fintokei|2 Steps ProTrader|2 Steps|400000|8|6||5|10|80|2599|2469|
+FundedNext|1 Step|1 Step|15000|10|||3|6|80|130||
+FundedNext|1 Step|1 Step|25000|10|||3|6|80|220||
+FundedNext|1 Step|1 Step|50000|10|||3|6|80|330||
+FundedNext|2 Steps|2 Steps|6000|8|5||5|10|80|60||
+FundedNext|2 Steps|2 Steps|15000|8|5||5|10|80|120||
+FundedNext|2 Steps|2 Steps|25000|8|5||5|10|80|200||
+FundedNext|2 Steps|2 Steps|50000|8|5||5|10|80|300||
+FundedNext|2 Steps Lite|2 Steps|5000|8|4||4|8|80|33||
+FundedNext|2 Steps Lite|2 Steps|10000|8|4||4|8|80|60||
+FundedNext|2 Steps Lite|2 Steps|25000|8|4||4|8|80|140||
+FundedNext|2 Steps Lite|2 Steps|50000|8|4||4|8|80|230||
+Pipstone Capital|1 Step|1 Step|10000|10|||4|10|80|119|95|
+Pipstone Capital|1 Step|1 Step|25000|10|||4|10|80|299|239|
+Pipstone Capital|1 Step|1 Step|50000|10|||4|10|80|429|343|
+Pipstone Capital|1 Step|1 Step|100000|10|||4|10|80|699|559|
+Pipstone Capital|2 Steps|2 Steps|5000|8|5||5|12|80|49|39|
+Pipstone Capital|2 Steps|2 Steps|10000|8|5||5|12|80|99|79|
+Pipstone Capital|2 Steps|2 Steps|25000|8|5||5|12|80|249|199|
+Pipstone Capital|2 Steps|2 Steps|50000|8|5||5|12|80|349|279|
+Pipstone Capital|2 Steps|2 Steps|100000|8|5||5|12|80|599|479|
+Pipstone Capital|Instant|Instant|2500||||3|5|100|49|39|
+Pipstone Capital|Instant|Instant|5000||||3|5|100|89|71|
+Pipstone Capital|Instant|Instant|10000||||3|5|100|169|135|
+Pipstone Capital|Instant|Instant|25000||||3|5|100|399|319|
+Pipstone Capital|Instant|Instant|50000||||3|5|100|599|479|
+Pipstone Capital|Instant|Instant|100000||||3|5|100|999|799|
+TheTradingPit|1 Step|1 Step|20000|10|||3|6|80|199|179|
+TheTradingPit|1 Step|1 Step|50000|10|||3|6|80|349|314|
+TheTradingPit|1 Step|1 Step|100000|10|||3|6|80|569|512|
+TheTradingPit|1 Step|1 Step|200000|10|||3|6|80|1139|1025|
+FunderPro|1 Step|1 Step|10000|10|||3|6|80|109|98|
+TheTradingPit|2 Steps|2 Steps|20000|10|5||5|10|80|199|179|
+TheTradingPit|2 Steps|2 Steps|50000|10|5||4|8|80|349|314|
+TheTradingPit|2 Steps|2 Steps|100000|10|5||4|8|80|569|512|
+TheTradingPit|1 Step|1 Step|2500|10|||3|6|80|29|26|
+TheTradingPit|2 Steps|2 Steps|2500|10|5||5|10|80|29|26|
+TheTradingPit|Instant|Instant|5000|||||6|80|112|101|
+TheTradingPit|Instant|Instant|10000|||||6|80|224|202|
+TheTradingPit|Instant|Instant|20000|||||6|80|440|396|
+TheTradingPit|Instant|Instant|50000|||||6|80|800|720|
+TheTradingPit|Instant|Instant|100000|||||6|80|1440|1296|
+The5ers|2 Step High Stakes Classic|2 Steps|25000|8|5||5|10|80|195||
+The5ers|2 Step High Stakes Classic|2 Steps|50000|8|5||4|8|80|279||
+The5ers|2 Step High Stakes Classic|2 Steps|100000|8|5||4|8|80|455||
+The5ers|3 Step Bootcamp|3 Steps|100000|6|6|6|3|5|100|95||
+The5ers|3 Step Bootcamp|3 Steps|250000|6|6|6|3|5|100|225||
+Instant Funding|Instant|Instant|25000||||4|6|80|234|187|
+Instant Funding|Instant|Instant|20000|||||10|80|899|719|
+Instant Funding|2 Steps|2 Steps|200000|8|5||5|10|80|1078|862|
+Instant Funding|Instant|Instant|5000||||4|6|80|53|42|
+Instant Funding|Instant|Instant|625|||||10|80|44|35|
+Instant Funding|1 Step|1 Step|5000|10|||3|8|80|44|35|
+Instant Funding|Instant|Instant|5000|||||10|80|239|191|
+Instant Funding|2 Steps|2 Steps|50000|8|5||5|10|80|296|237|
+Instant Funding|1 Step|1 Step|50000|10|||3|8|80|424|339|
+Instant Funding|Instant|Instant|50000||||4|6|80|439|351|
+Instant Funding|2 Steps|2 Steps|100000|8|5||5|10|80|539|431|
+Instant Funding|Instant|Instant|10000|||||10|80|459|367|
+Instant Funding|1 Step|1 Step|100000|10|||3|8|80|746|597|
+Instant Funding|Instant|Instant|100000||||4|6|80|813|650|
+Instant Funding|2 Steps|2 Steps|10000|8|5||5|10|80|89|71|
+Instant Funding|Instant|Instant|1250|||||10|80|84|67|
+Instant Funding|Instant|Instant|10000||||4|6|80|109|87|
+Instant Funding|1 Step|1 Step|10000|10|||3|8|80|127|102|
+Instant Funding|Instant|Instant|2500|||||10|80|129|103|
+Instant Funding|2 Steps|2 Steps|25000|8|5||5|10|80|163|130|
+Instant Funding|1 Step|1 Step|200000|10|||3|8|80|1379|1103|
+Instant Funding|1 Step|1 Step|25000|10|||3|8|80|205|164|
+Instant Funding|Instant|Instant|120000|||||10|80|5499|4399|
+Instant Funding|Instant|Instant|80000|||||10|80|3699|2959|
+Instant Funding|Instant|Instant|40000|||||10|80|1849|1479|
+Instant Funding|Instant|Instant|300000||||4|6|80|1659|1327|
+Instant Funding|Instant|Instant|200000||||4|6|80|1199|959|
+X FUNDED|1 Step|1 Step|10000|10|||4|6|80|128|115|
+BEM Funding|2 Steps|2 Steps|10000|9|4.5||4.5|9|80|99||
+FunderPro|1 Step|1 Step|25000|10|||3|6|80|219|197|
+FunderPro|1 Step|1 Step|50000|10|||3|6|80|319|287|
+FunderPro|1 Step|1 Step|100000|10|||3|6|80|539|485|
+FunderPro|1 Step|1 Step|150000|10|||3|6|80|799|719|
+FunderPro|1 Step|1 Step|200000|10|||3|6|80|989|890|
+FunderPro|2 Steps Pro Daily Rewards|2 Steps|5000|10|8||5|10|60|75|68|
+FunderPro|2 Steps Pro Daily Rewards|2 Steps|10000|10|8||5|10|60|129|116|
+FunderPro|2 Steps Pro Daily Rewards|2 Steps|25000|10|8||5|10|60|239|215|
+FunderPro|2 Steps Pro Daily Rewards|2 Steps|50000|10|8||5|10|60|419|377|
+FunderPro|2 Steps Pro Daily Rewards|2 Steps|100000|10|8||5|10|60|659|593|
+FunderPro|2 Steps Pro Daily Rewards|2 Steps|150000|10|8||5|10|60|979|881|
+FunderPro|2 Steps Pro Daily Rewards|2 Steps|200000|10|8||5|10|60|1319|1187|
+FunderPro|2 Steps Pro Weekly Rewards|2 Steps|5000|10|8||5|10|90|75|68|
+FunderPro|2 Steps Pro Weekly Rewards|2 Steps|10000|10|8||5|10|90|129|116|
+FunderPro|2 Steps Pro Weekly Rewards|2 Steps|25000|10|8||5|10|90|239|215|
+FunderPro|2 Steps Pro Weekly Rewards|2 Steps|50000|10|8||5|10|90|419|377|
+FunderPro|2 Steps Pro Weekly Rewards|2 Steps|100000|10|8||5|10|90|659|593|
+FunderPro|2 Steps Pro Weekly Rewards|2 Steps|150000|10|8||5|10|90|979|881|
+FunderPro|2 Steps Pro Weekly Rewards|2 Steps|200000|10|8||5|10|90|1319|1187|
+FunderPro|2 Steps Classic|2 Steps|5000|10|5||5|10|80|69|62|
+FunderPro|2 Steps Classic|2 Steps|10000|10|5||5|10|80|109|98|
+FunderPro|2 Steps Classic|2 Steps|25000|10|5||5|10|80|219|197|
+FunderPro|2 Steps Classic|2 Steps|50000|10|5||5|10|80|319|287|
+FunderPro|2 Steps Classic|2 Steps|100000|10|5||5|10|80|539|485|
+FunderPro|2 Steps Classic|2 Steps|150000|10|5||5|10|80|799|719|
+FunderPro|2 Steps Classic|2 Steps|200000|10|5||5|10|80|989|890|
+Prop Trading Academy|One Step GO|1 Step|50000|3||||6|90|675|574|
+Prop Trading Academy|One Step GO|1 Step|100000|3||||6|90|1199|1019|
+Prop Trading Academy|Instant Funded Sprint|Instant|10000|||||5|90|169|144|
+Prop Trading Academy|Instant Funded Sprint|Instant|20000|||||5|90|299|254|
+Prop Trading Academy|Instant Funded Sprint|Instant|50000|||||5|90|599|509|
+Prop Trading Academy|Instant Funded Sprint|Instant|100000|||||5|90|1149|977|
+Prop Trading Academy|Instant Funded Sprint|Instant|200000|||||5|90|1999|1699|
+FundedHive|1 Step|1 Step|10000|10|||5|3|80|39|31|
+FundedHive|1 Step|1 Step|25000|10|||5|3|80|99|79|
+FundedHive|1 Step|1 Step|50000|10|||5|3|80|149|119|
+FundedHive|1 Step|1 Step|100000|10|||5|3|80|249|199|
+FundedHive|1 Step|1 Step|200000|10|||5|3|80|399|319|
+FundedHive|2 Steps|2 Steps|5000|8|6||5|3|80|9|7|
+FundedHive|2 Steps|2 Steps|10000|8|6||5|3|80|19|15|
+FundedHive|2 Steps|2 Steps|25000|8|6||5|3|80|49|39|
+FundedHive|2 Steps|2 Steps|50000|8|6||5|3|80|75|60|
+FundedHive|2 Steps|2 Steps|100000|8|6||5|3|80|99|79|
+FundedHive|2 Steps|2 Steps|200000|8|6||5|3|80|99|79|
+FTMO|2 Steps|2 Steps|10000|10|5||5|10|90|99|79|
+Alpha Capital|1 Step|1 Step|10000|10|||4|6|80|87|74|
+Alpha Capital|2 Steps|2 Steps|10000|6|6||3|6|80|55|47|
+FTMO|1 Step|1 Step|25000|10|||3|10|90|221|177|
+FTMO|1 Step|1 Step|50000|10|||3|10|90|355|284|
+FTMO|1 Step|1 Step|100000|10|||3|10|90|555|444|
+FTMO|1 Step|1 Step|200000|10|||3|10|90|1112|890|
+FTMO|2 Steps|2 Steps|25000|10|5||5|10|90|278|222|
+FTMO|2 Steps|2 Steps|50000|10|5||5|10|90|384|307|
+FTMO|2 Steps|2 Steps|100000|10|5||5|10|90|601|481|
+FTMO|2 Steps|2 Steps|200000|10|5||5|10|90|1202|962|
+X FUNDED|1 Step|1 Step|25000|10|||4|6|80|273|246|
+X FUNDED|1 Step|1 Step|50000|10|||4|6|80|444|400|
+X FUNDED|1 Step|1 Step|100000|10|||4|6|80|667|600|
+X FUNDED|1 Step|1 Step|200000|10|||4|6|80|1285|1157|
+X FUNDED|1 Step|1 Step|300000|10|||4|6|80|1946|1751|
+X FUNDED|2 Steps|2 Steps|25000|8|5||5|10|80|210|189|
+X FUNDED|2 Steps|2 Steps|50000|8|5||5|10|80|333|300|
+X FUNDED|2 Steps|2 Steps|100000|8|5||5|10|80|500|450|
+X FUNDED|2 Steps|2 Steps|200000|8|5||5|10|80|989|890|
+X FUNDED|2 Steps|2 Steps|300000|8|5||5|10|80|1501|1351|
+Propanium|ONE-STEP PRIME|1 Step|2500|9|||4|7|90|9.6|9|
+Propanium|ONE-STEP PRIME|1 Step|10000|9|||4|7|90|34|31|
+Propanium|ONE-STEP PRIME|1 Step|20000|9|||4|7|90|86|77|
+Propanium|ONE-STEP PRIME|1 Step|50000|9|||4|7|90|230|207|
+Propanium|ONE-STEP PRIME|1 Step|100000|9|||4|7|90|489|440|
+Propanium|TWO-STEP PRIME|2 Steps|2500|5|5||4|7|90|5.9|5|
+Propanium|TWO-STEP PRIME|2 Steps|5000|5|5||4|7|90|11.6|10|
+Propanium|TWO-STEP PRIME|2 Steps|10000|5|5||4|7|90|23.6|21|
+Propanium|TWO-STEP PRIME|2 Steps|20000|5|5||4|7|90|53.4|48|
+Propanium|TWO-STEP PRIME|2 Steps|50000|5|5||4|7|90|144|130|
+Propanium|TWO-STEP PRIME|2 Steps|100000|5|5||4|7|90|296|266|
+Propanium|INSTANT FUNDING PRIME|Instant|2500||||3|8|90|22.2|20|
+Propanium|INSTANT FUNDING PRIME|Instant|5000||||3|8|90|41|37|
+Propanium|INSTANT FUNDING PRIME|Instant|10000||||3|8|90|92.8|84|
+Propanium|INSTANT FUNDING PRIME|Instant|20000||||3|8|90|175.2|158|
+Propanium|INSTANT FUNDING PRIME|Instant|50000||||3|8|90|399|359|
+Propanium|INSTANT FUNDING PRIME|Instant|100000||||3|8|90|830|747|
+Propanium|BOOST PRIME|1 Step|2500|5|||3|10|90|13.1|12|
+Propanium|BOOST PRIME|1 Step|5000|5|||3|10|90|24.4|22|
+Propanium|BOOST PRIME|1 Step|10000|5|||3|10|90|51|46|
+Propanium|BOOST PRIME|1 Step|20000|5|||3|10|90|125.8|113|
+Propanium|BOOST PRIME|1 Step|50000|5|||3|10|90|278.4|251|
+Propanium|BOOST PRIME|1 Step|100000|5|||3|10|90|569.08|512|
+Propanium|FLASH|1 Step|2500|8|||6|6|90|7.2|6|
+Propanium|FLASH|1 Step|5000|8|||6|6|90|15.7|14|
+Propanium|FLASH|1 Step|10000|8|||6|6|90|31|28|
+Propanium|FLASH|1 Step|20000|8|||6|6|90|58.5|53|
+Propanium|FLASH|1 Step|50000|8|||6|6|90|147|132|
+Propanium|FLASH|1 Step|100000|8|||6|6|90|280.5|252|
+Propanium|STARTER $1 CHALLENGE|1 Step|1000|8|||3|6|100|1|1|
+WSF|Instant Standard|Instant|5000||||3|6|80|225|113|
+WSF|Instant Standard|Instant|10000||||3|6|80|440|220|
+WSF|Instant Standard|Instant|25000||||3|6|80|800|400|
+WSF|Instant Standard|Instant|50000||||3|6|80|1800|900|
+WSF|Instant Pro|Instant|2500||||3|5|80|49|25|
+WSF|Instant Pro|Instant|5000||||3|5|80|79|40|
+WSF|Instant Pro|Instant|10000||||3|5|80|102|51|
+WSF|Instant Pro|Instant|25000||||3|5|80|199|100|
+WSF|Instant Pro|Instant|50000||||3|5|80|299|150|
+WSF|Instant Pro|Instant|100000||||3|5|80|499|250|
+WSF|1 Step Rapid|1 Step|2500|10|||4|6|80|25|13|
+WSF|1 Step Rapid|1 Step|5000|10|||4|6|80|57|29|
+WSF|1 Step Rapid|1 Step|10000|10|||4|6|80|95|48|
+WSF|1 Step Rapid|1 Step|25000|10|||4|6|80|199|100|
+WSF|1 Step Rapid|1 Step|50000|10|||4|6|80|299|150|
+WSF|1 Step Rapid|1 Step|100000|10|||4|6|80|529|265|
+WSF|2 Step Classic|2 Steps|2500|8|5||5|8|80|27|14|
+WSF|2 Step Classic|2 Steps|5000|8|5||5|8|80|55|28|
+WSF|2 Step Classic|2 Steps|10000|8|5||5|8|80|87|44|
+WSF|2 Step Classic|2 Steps|25000|8|5||5|8|80|193|97|
+WSF|2 Step Classic|2 Steps|50000|8|5||5|8|80|319|160|
+WSF|2 Step Classic|2 Steps|100000|8|5||5|8|80|563|282|
+WSF|2 Step Ultra|2 Steps|2500|10|5||5|10|80|23|12|
+WSF|2 Step Ultra|2 Steps|5000|10|5||5|10|80|49|25|
+WSF|2 Step Ultra|2 Steps|10000|10|5||5|10|80|79|40|
+WSF|2 Step Ultra|2 Steps|25000|10|5||5|10|80|189|95|
+WSF|2 Step Ultra|2 Steps|50000|10|5||5|10|80|299|150|
+WSF|2 Step Ultra|2 Steps|100000|10|5||5|10|80|529|265|
+PipFarm|1-Stage Classic Static|1 Step|5000|12|||3|6|70|35|25|
+PipFarm|1-Stage Classic Static|1 Step|10000|12|||3|6|70|60|42|
+PipFarm|1-Stage Classic Static|1 Step|20000|12|||3|6|70|110|77|
+PipFarm|1-Stage Classic Static|1 Step|50000|12|||3|6|70|260|182|
+PipFarm|1-Stage Classic Static|1 Step|100000|12|||3|6|70|490|343|
+PipFarm|1-Stage Classic Static|1 Step|150000|12|||3|6|70|720|504|
+PipFarm|1-Stage Classic Trailing|1 Step|5000|12|||3|8|70|35|25|
+PipFarm|1-Stage Classic Trailing|1 Step|10000|12|||3|8|70|60|42|
+PipFarm|1-Stage Classic Trailing|1 Step|20000|12|||3|8|70|110|77|
+PipFarm|1-Stage Classic Trailing|1 Step|50000|12|||3|8|70|260|182|
+PipFarm|1-Stage Classic Trailing|1 Step|100000|12|||3|8|70|490|343|
+PipFarm|1-Stage Classic Trailing|1 Step|150000|12|||3|8|70|720|504|
+PipFarm|1-Stage Endurance Static|1 Step|5000|10|||3|6|70|30|21|
+PipFarm|1-Stage Endurance Static|1 Step|10000|10|||3|6|70|50|35|
+PipFarm|1-Stage Endurance Static|1 Step|20000|10|||3|6|70|90|63|
+PipFarm|1-Stage Endurance Static|1 Step|50000|10|||3|6|70|220|154|
+PipFarm|1-Stage Endurance Static|1 Step|100000|10|||3|6|70|420|294|
+PipFarm|1-Stage Endurance Static|1 Step|150000|10|||3|6|70|590|413|
+PipFarm|1-Stage Endurance Trailing|1 Step|5000|10|||3|8|70|30|21|
+PipFarm|1-Stage Endurance Trailing|1 Step|10000|10|||3|8|70|50|35|
+PipFarm|1-Stage Endurance Trailing|1 Step|20000|10|||3|8|70|90|63|
+PipFarm|1-Stage Endurance Trailing|1 Step|50000|10|||3|8|70|220|154|
+PipFarm|1-Stage Endurance Trailing|1 Step|100000|10|||3|8|70|420|294|
+PipFarm|1-Stage Endurance Trailing|1 Step|150000|10|||3|8|70|590|413|
+PipFarm|1-Stage Consistency Static|1 Step|5000|9|||3|6|70|25|18|
+PipFarm|1-Stage Consistency Static|1 Step|10000|9|||3|6|70|40|28|
+PipFarm|1-Stage Consistency Static|1 Step|20000|9|||3|6|70|70|49|
+PipFarm|1-Stage Consistency Static|1 Step|50000|9|||3|6|70|160|112|
+PipFarm|1-Stage Consistency Static|1 Step|100000|9|||3|6|70|280|196|
+PipFarm|1-Stage Consistency Static|1 Step|150000|9|||3|6|70|420|294|
+PipFarm|1-Stage Consistency Trailing|1 Step|5000|9|||3|8|70|25|18|
+PipFarm|1-Stage Consistency Trailing|1 Step|10000|9|||3|8|70|40|28|
+PipFarm|1-Stage Consistency Trailing|1 Step|20000|9|||3|8|70|70|49|
+PipFarm|1-Stage Consistency Trailing|1 Step|50000|9|||3|8|70|160|112|
+PipFarm|1-Stage Consistency Trailing|1 Step|100000|9|||3|8|70|280|196|
+PipFarm|1-Stage Consistency Trailing|1 Step|150000|9|||3|8|70|420|294|
+PipFarm|1-Stage Light|1 Step|5000|6||||4|70|29|20|
+PipFarm|1-Stage Light|1 Step|10000|6||||4|70|49|34|
+PipFarm|1-Stage Light|1 Step|20000|6||||4|70|89|62|
+PipFarm|1-Stage Light|1 Step|50000|6||||4|70|189|132|
+PipFarm|1-Stage Light|1 Step|100000|6||||3|70|289|202|
+PipFarm|1-Stage Light|1 Step|150000|6||||3|70|389|272|
+PipFarm|2-Stage Classic|2 Steps|5000|9|6||3|9|70|35|25|
+PipFarm|2-Stage Classic|2 Steps|10000|9|6||3|9|70|60|42|
+PipFarm|2-Stage Classic|2 Steps|20000|9|6||3|9|70|110|77|
+PipFarm|2-Stage Classic|2 Steps|50000|9|6||3|9|70|260|182|
+PipFarm|2-Stage Classic|2 Steps|100000|9|6||3|9|70|490|343|
+PipFarm|2-Stage Classic|2 Steps|150000|9|6||3|9|70|720|504|
+PipFarm|2-Stage Endurance|2 Steps|5000|8|5||3|8|70|30|21|
+PipFarm|2-Stage Endurance|2 Steps|10000|8|5||3|8|70|50|35|
+PipFarm|2-Stage Endurance|2 Steps|20000|8|5||3|8|70|90|63|
+PipFarm|2-Stage Endurance|2 Steps|50000|8|5||3|8|70|220|154|
+PipFarm|2-Stage Endurance|2 Steps|100000|8|5||3|8|70|420|294|
+PipFarm|2-Stage Endurance|2 Steps|150000|8|5||3|8|70|590|413|
+PipFarm|2-Stage Consistency|2 Steps|5000|6|6||3|8|70|25|18|
+PipFarm|2-Stage Consistency|2 Steps|10000|6|6||3|8|70|40|28|
+PipFarm|2-Stage Consistency|2 Steps|20000|6|6||3|8|70|70|49|
+PipFarm|2-Stage Consistency|2 Steps|50000|6|6||3|8|70|160|112|
+PipFarm|2-Stage Consistency|2 Steps|100000|6|6||3|8|70|280|196|
+PipFarm|2-Stage Consistency|2 Steps|150000|6|6||3|8|70|420|294|
+PipFarm|2-Stage Swing|2 Steps|5000|8|8|||8|70|50|35|
+PipFarm|2-Stage Swing|2 Steps|10000|8|8|||8|70|80|56|
+PipFarm|2-Stage Swing|2 Steps|20000|8|8|||8|70|150|105|
+PipFarm|2-Stage Swing|2 Steps|50000|8|8|||8|70|340|238|
+PipFarm|2-Stage Swing|2 Steps|100000|8|8|||8|70|650|455|
+PipFarm|2-Stage Swing|2 Steps|150000|8|8|||8|70|950|665|
+PipFarm|PwP 1-Stage Consistency|1 Step|5000|12|||5|10|70|11|8|
+PipFarm|PwP 1-Stage Consistency|1 Step|10000|12|||5|10|70|22|15|
+PipFarm|PwP 1-Stage Consistency|1 Step|20000|12|||5|10|70|41|29|
+PipFarm|PwP 1-Stage Consistency|1 Step|50000|12|||5|10|70|71|50|
+PipFarm|PwP 1-Stage Consistency|1 Step|100000|12|||5|10|70|119|83|
+PipFarm|PwP 1-Stage Consistency|1 Step|150000|12|||5|10|70|179|125|
+PipFarm|PwP 1-Stage Endurance|1 Step|5000|12|||5|10|70|14|10|
+PipFarm|PwP 1-Stage Endurance|1 Step|10000|12|||5|10|70|29|20|
+PipFarm|PwP 1-Stage Endurance|1 Step|20000|12|||5|10|70|51|36|
+PipFarm|PwP 1-Stage Endurance|1 Step|50000|12|||5|10|70|89|62|
+PipFarm|PwP 1-Stage Endurance|1 Step|100000|12|||5|10|70|149|104|
+PipFarm|PwP 1-Stage Endurance|1 Step|150000|12|||5|10|70|219|153|
+PipFarm|PwP 2-Stage Consistency|2 Steps|5000|6|6||5|10|70|7|5|
+PipFarm|PwP 2-Stage Consistency|2 Steps|10000|6|6||5|10|70|15|11|
+PipFarm|PwP 2-Stage Consistency|2 Steps|20000|6|6||5|10|70|27|19|
+PipFarm|PwP 2-Stage Consistency|2 Steps|50000|6|6||5|10|70|47|33|
+PipFarm|PwP 2-Stage Consistency|2 Steps|100000|6|6||5|10|70|79|55|
+PipFarm|PwP 2-Stage Consistency|2 Steps|150000|6|6||5|10|70|119|83|
+PipFarm|PwP 2-Stage Endurance|2 Steps|5000|8|5||5|10|70|9|6|
+PipFarm|PwP 2-Stage Endurance|2 Steps|10000|8|5||5|10|70|19|13|
+PipFarm|PwP 2-Stage Endurance|2 Steps|20000|8|5||5|10|70|34|24|
+PipFarm|PwP 2-Stage Endurance|2 Steps|50000|8|5||5|10|70|59|41|
+PipFarm|PwP 2-Stage Endurance|2 Steps|100000|8|5||5|10|70|99|69|
+PipFarm|PwP 2-Stage Endurance|2 Steps|150000|8|5||5|10|70|149|104|
+PipFarm|Instant EOD Trailing|Instant|5000|||||5|70|60|42|
+PipFarm|Instant EOD Trailing|Instant|10000|||||5|70|120|84|
+PipFarm|Instant EOD Trailing|Instant|20000|||||5|70|200|140|
+PipFarm|Instant EOD Trailing|Instant|50000|||||5|70|400|280|
+PipFarm|Instant EOD Trailing|Instant|100000|||||5|70|600|420|
+PipFarm|Instant EOD Trailing|Instant|150000|||||5|70|900|630|
+PipFarm|Instant Equity Trailing|Instant|2500|||||6|70|30|21|
+PipFarm|Instant Equity Trailing|Instant|5000|||||6|70|60|42|
+PipFarm|Instant Equity Trailing|Instant|10000|||||6|70|120|84|
+PipFarm|Instant Equity Trailing|Instant|20000|||||6|70|200|140|
+PipFarm|Instant Equity Trailing|Instant|50000|||||6|70|400|280|
+PipFarm|Instant Equity Trailing|Instant|100000|||||6|70|600|420|
+PipFarm|Instant Equity Trailing|Instant|150000|||||6|70|900|630|
+PipFarm|Instant Payout Trailing|Instant|2500|||||4|70|30|21|
+PipFarm|Instant Payout Trailing|Instant|5000|||||4|70|60|42|
+PipFarm|Instant Payout Trailing|Instant|10000|||||4|70|120|84|
+PipFarm|Instant Payout Trailing|Instant|20000|||||4|70|200|140|
+PipFarm|Instant Payout Trailing|Instant|50000|||||4|70|400|280|
+PipFarm|Instant Payout Trailing|Instant|100000|||||4|70|600|420|
+PipFarm|Instant Payout Trailing|Instant|150000|||||4|70|900|630|
+Upcomers|Phoenix Classic|2 Steps|25000|4|4||4|6|90|449|45|
+Upcomers|Phoenix Classic|2 Steps|50000|4|4||4|6|90|590|59|
+Upcomers|Phoenix Classic|2 Steps|100000|4|4||4|6|90|1190|119|
+Upcomers|Phoenix Classic|2 Steps|200000|4|4||4|6|90|1990|199|
+Upcomers|Phoenix Classic|2 Steps|300000|4|4||4|6|90|3557.14|356|
+Upcomers|Phoenix Classic|2 Steps|500000|4|4||4|6|90|4290|429|
+Upcomers|Phoenix Classic|2 Steps|1000000|4|4||4|6|90|7490|749|
+Upcomers|Phoenix Classic|2 Steps|1500000|4|4||4|6|90|12842.86|1284|
+Upcomers|Thunderbolt|1 Step|5000|5|||3|6|90|149|15|
+Upcomers|Thunderbolt|1 Step|10000|5|||3|6|90|229|23|
+Upcomers|Thunderbolt|1 Step|25000|5|||3|6|90|512.86|51|
+Upcomers|Thunderbolt|1 Step|50000|5|||3|6|90|539|54|
+Upcomers|Thunderbolt|1 Step|100000|5|||3|6|90|1090|109|
+Upcomers|Thunderbolt|1 Step|200000|5|||3|6|90|1890|189|
+Upcomers|Thunderbolt|1 Step|300000|5|||3|6|90|3128.57|313|
+Upcomers|Thunderbolt|1 Step|500000|5|||3|6|90|3990|399|
+Upcomers|Thunderbolt|1 Step|1000000|5|||3|6|90|6890|689|
+Upcomers|Thunderbolt|1 Step|1500000|5|||3|6|90|12557.14|1256|
+Upcomers|Phoenix Legacy|2 Steps|10000|5|5||5|10|90|455.71|46|
+Upcomers|Phoenix Legacy|2 Steps|25000|5|5||5|10|90|629|63|
+Upcomers|Phoenix Legacy|2 Steps|50000|5|5||5|10|90|890|89|
+Upcomers|Phoenix Legacy|2 Steps|100000|5|5||5|10|90|1790|179|
+Upcomers|Phoenix Legacy|2 Steps|200000|5|5||5|10|90|2990|299|
+Upcomers|Phoenix Legacy|2 Steps|300000|5|5||5|10|90|4985.71|499|
+Upcomers|Phoenix Legacy|2 Steps|500000|5|5||5|10|90|6490|649|
+Upcomers|Phoenix Legacy|2 Steps|1000000|5|5||5|10|90|10990|1099|
+Upcomers|Phoenix Legacy|2 Steps|1500000|5|5||5|10|90|19985.71|1999|
+Upcomers|Ash|1 Step|5000|2|||3|6|90|317.14|32|
+Upcomers|Ash|1 Step|10000|2|||3|6|90|390|39|
+Upcomers|Ash|1 Step|25000|2|||3|6|90|690|69|
+Upcomers|Ash|1 Step|50000|2|||3|6|90|890|89|
+Upcomers|Ash|1 Step|100000|2|||3|6|90|1790|179|
+Upcomers|Ash|1 Step|200000|2|||3|6|90|2990|299|
+Upcomers|Ash|1 Step|300000|2|||3|6|90|3990|399|
+Upcomers|Ash|1 Step|500000|2|||3|6|90|5990|599|
+Upcomers|Ash|1 Step|1000000|2|||3|6|90|12557.14|1256|
+Upcomers|Vanguard|Instant|2000||||4|8|90|229|23|
+Upcomers|Vanguard|Instant|5000||||4|8|90|390|39|
+Upcomers|Vanguard|Instant|10000||||4|8|90|770|77|
+Upcomers|Vanguard|Instant|25000||||4|8|90|990|99|
+Upcomers|Vanguard|Instant|50000||||4|8|90|1390|139|
+Upcomers|Vanguard|Instant|100000||||4|8|90|2790|279|
+Upcomers|Vanguard|Instant|200000||||4|8|90|4690|469|
+Upcomers|Vanguard|Instant|300000||||4|8|90|7842.86|784|
+Upcomers|Vanguard|Instant|500000||||4|8|90|9290|929|
+Upcomers|Vanguard|Instant|1000000||||4|8|90|15990|1599|
+Upcomers|Vanguard|Instant|1500000||||4|8|90|27128.57|2713|
+Upcomers|Oracle|Instant|5000||||4|5|90|259|26|
+Upcomers|Oracle|Instant|10000||||4|5|90|512.86|51|
+Upcomers|Oracle|Instant|25000||||4|5|90|690|69|
+Upcomers|Oracle|Instant|50000||||4|5|90|990|99|
+Upcomers|Oracle|Instant|100000||||4|5|90|1890|189|
+Upcomers|Oracle|Instant|200000||||4|5|90|3190|319|
+Upcomers|Oracle|Instant|300000||||4|5|90|5414.29|541|
+Upcomers|Oracle|Instant|500000||||4|5|90|6890|689|
+Upcomers|Oracle|Instant|1000000||||4|5|90|11990|1199|
+Upcomers|Oracle|Instant|1500000||||4|5|90|19271.43|1927|
+Upcomers|Supernova 24h|Instant|5000|3|||2|3|90|439|44|
+Upcomers|Supernova 24h|Instant|10000|3|||2|3|90|690|69|
+Upcomers|Supernova 24h|Instant|25000|3|||2|3|90|1190|119|
+Upcomers|Supernova 24h|Instant|50000|3|||2|3|90|1590|159|
+Upcomers|Supernova 24h|Instant|100000|3|||2|3|90|3190|319|
+Upcomers|Supernova 24h|Instant|200000|3|||2|3|90|5390|539|
+Upcomers|Hypernova 4h|Instant|5000|2|||2|3|90|439|44|
+Upcomers|Hypernova 4h|Instant|10000|2|||2|3|90|690|69|
+Upcomers|Hypernova 4h|Instant|25000|2|||2|3|90|1190|119|
+Upcomers|Hypernova 4h|Instant|50000|2|||2|3|90|1590|159|
+Upcomers|Hypernova 4h|Instant|100000|2|||2|3|90|3190|319|
+Upcomers|Hypernova 4h|Instant|200000|2|||2|3|90|5390|539|
+Upcomers|Ultranova 1h|Instant|5000|2||||2|90|439|44|
+Upcomers|Ultranova 1h|Instant|10000|2||||2|90|690|69|
+Upcomers|Ultranova 1h|Instant|25000|2||||2|90|1190|119|
+Upcomers|Ultranova 1h|Instant|50000|2||||2|90|1590|159|
+Upcomers|Ultranova 1h|Instant|100000|2||||2|90|3190|319|
+Upcomers|Ultranova 1h|Instant|200000|2||||2|90|5390|539|
+WeMasterTrade|2 Steps|2 Steps|25000|8|6||5|10|90|126||
+WeMasterTrade|2 Steps|2 Steps|50000|8|6||5|10|90|240||
+WeMasterTrade|2 Steps|2 Steps|100000|8|6||5|10|90|445||
+Eleonex|1 Step Forge Core|1 Step|25000|10|||3|6|80|229||
+Eleonex|Instant Funding|Instant|100000||||3|6|80|449||
+Eleonex|Instant Funding|Instant|5000||||3|6|80|99||
+Eleonex|Instant Funding|Instant|10000||||3|6|80|149||
+Eleonex|Instant Funding|Instant|25000||||3|6|80|229||
+Eleonex|Instant Funding|Instant|50000||||3|6|80|329||
+Eleonex|1 Step Pulse Core|1 Step|5000|10|||3|6|80|79||
+Eleonex|1 Step Pulse Core|1 Step|25000|10|||3|6|80|189||
+Eleonex|1 Step Pulse Core|1 Step|50000|10|||3|6|80|269||
+Eleonex|1 Step Pulse Core|1 Step|100000|10|||3|6|80|379||
+Eleonex|1 Step Pulse Flex|1 Step|5000|10|||3|6|80|89||
+Eleonex|1 Step Pulse Flex|1 Step|10000|10|||3|6|80|129||
+Eleonex|1 Step Pulse Flex|1 Step|25000|10|||3|6|80|209||
+Eleonex|1 Step Pulse Flex|1 Step|50000|10|||3|6|80|299||
+Eleonex|1 Step Pulse Flex|1 Step|100000|10|||3|6|80|409||
+Eleonex|1 Step Forge Core|1 Step|5000|10|||3|6|80|89||
+Eleonex|1 Step Forge Core|1 Step|10000|10|||3|6|80|139||
+Eleonex|1 Step Forge Core|1 Step|50000|10|||3|6|80|319||
+Eleonex|1 Step Forge Core|1 Step|100000|10|||3|6|80|429||
+Eleonex|1 Step Forge Flex|1 Step|5000|10|||3|6|80|99||
+Eleonex|1 Step Forge Flex|1 Step|10000|10|||3|6|80|149||
+Eleonex|1 Step Forge Flex|1 Step|25000|10|||3|6|80|249||
+Eleonex|1 Step Forge Flex|1 Step|50000|10|||3|6|80|349||
+Eleonex|1 Step Forge Flex|1 Step|100000|10|||3|6|80|449||
+Eleonex|2 Step Forge Core|2 Steps|5000|10|5||5|10|80|69||
+Eleonex|2 Step Forge Core|2 Steps|10000|10|5||5|10|80|129||
+Eleonex|2 Step Forge Core|2 Steps|25000|10|5||5|10|80|219||
+Eleonex|2 Step Forge Core|2 Steps|50000|10|5||5|10|80|299||
+Eleonex|2 Step Forge Core|2 Steps|100000|10|5||5|10|80|409||
+Eleonex|2 Step Forge Flex|2 Steps|5000|10|5||5|10|80|79||
+Eleonex|2 Step Forge Flex|2 Steps|10000|10|5||5|10|80|139||
+Eleonex|2 Step Forge Flex|2 Steps|25000|10|5||5|10|80|239||
+Eleonex|2 Step Forge Flex|2 Steps|50000|10|5||5|10|80|319||
+Eleonex|2 Step Forge Flex|2 Steps|100000|10|5||5|10|80|429||
+Eleonex|2 Step Forge Prime|2 Steps|5000|8|5||6|12|80|99||
+Eleonex|2 Step Forge Prime|2 Steps|10000|8|5||6|12|80|139||
+Eleonex|2 Step Forge Prime|2 Steps|25000|8|5||6|12|80|259||
+Eleonex|2 Step Forge Prime|2 Steps|50000|8|5||6|12|80|349||
+Eleonex|2 Step Forge Prime|2 Steps|75000|8|5||6|12|80|469||
+100X Club|1-Step|1 Step|10000|9|||4|8|80|109|55|
+100X Club|1-Step|1 Step|25000|9|||4|8|80|269|135|
+100X Club|1-Step|1 Step|50000|9|||4|8|80|509|255|
+100X Club|1-Step|1 Step|100000|9|||4|8|80|839|420|
+100X Club|1-Step|1 Step|250000|9|||4|8|80|1999|1000|
+100X Club|2-Step|2 Steps|5000|7|5||4|10|80|49|25|
+100X Club|2-Step|2 Steps|10000|7|5||4|10|80|99|50|
+100X Club|2-Step|2 Steps|25000|7|5||4|10|80|239|120|
+100X Club|2-Step|2 Steps|50000|7|5||4|10|80|459|230|
+100X Club|2-Step|2 Steps|100000|7|5||4|10|80|759|380|
+100X Club|2-Step|2 Steps|250000|7|5||4|10|80|1799|900|
+100X Club|Instant Funding|Instant|10000||||4|8|80|119|60|
+100X Club|Instant Funding|Instant|25000||||4|8|80|299|150|
+100X Club|Instant Funding|Instant|50000||||4|8|80|539|270|
+100X Club|Instant Funding|Instant|100000||||4|8|80|839|420|
+100X Club|Instant Funding|Instant|250000||||4|8|80|1999|1000|
+FUNDINGROCK|Instant Funding|Instant|10000||||4|8|80|120|84|
+FUNDINGROCK|Instant Funding|Instant|25000||||4|8|80|200|140|
+FUNDINGROCK|Instant Funding|Instant|50000||||4|8|80|350|245|
+FUNDINGROCK|Instant Funding|Instant|100000||||4|8|80|600|420|
+FUNDINGROCK|1 Step|1 Step|5000|10|||3|6|80|50|35|
+FUNDINGROCK|1 Step|1 Step|10000|10|||3|6|80|80|56|
+FUNDINGROCK|1 Step|1 Step|25000|10|||3|6|80|155|109|
+FUNDINGROCK|1 Step|1 Step|50000|10|||3|6|80|270|189|
+FUNDINGROCK|1 Step|1 Step|100000|10|||3|6|80|450|315|
+FUNDINGROCK|2 Step|2 Steps|5000|6|6||3|6|80|40|28|
+FUNDINGROCK|2 Step|2 Steps|10000|6|6||3|6|80|60|42|
+FUNDINGROCK|2 Step|2 Steps|25000|6|6||3|6|80|120|84|
+FUNDINGROCK|2 Step|2 Steps|50000|6|6||3|6|80|210|147|
+FUNDINGROCK|2 Step|2 Steps|100000|6|6||3|6|80|350|245|
+FUNDINGROCK|Pay After You Pass|1 Step|10000|3|||4|8|80|100|70|
+FUNDINGROCK|Pay After You Pass|1 Step|25000|3|||4|8|80|180|126|
+FUNDINGROCK|Pay After You Pass|1 Step|50000|3|||4|8|80|300|210|
+FUNDINGROCK|Pay After You Pass|1 Step|100000|3|||4|8|80|500|350|
+Leveraged Capital|3 Steps Executive|3 Steps|250000|6|8|10|3|6|80|749||
+Leveraged Capital|3 Steps Executive|3 Steps|500000|6|8|10|3|6|80|1499||
+Leveraged Capital|3 Steps Executive|3 Steps|1000000|6|8|10|3|6|80|2999||
+Leveraged Capital|1 Step Sprint|1 Step|10000|2|||1|1|80|49||
+Leveraged Capital|1 Step Sprint|1 Step|25000|2|||1|1|80|119||
+Leveraged Capital|1 Step Sprint|1 Step|50000|2|||1|1|80|239||
+Leveraged Capital|1 Step Sprint|1 Step|100000|2|||1|1|80|439||
+Leveraged Capital|1 Step Turbo|1 Step|10000|6|||3|6|80|85||
+Leveraged Capital|1 Step Turbo|1 Step|25000|6|||3|6|80|189||
+Leveraged Capital|1 Step Turbo|1 Step|50000|6|||3|6|80|349||
+Leveraged Capital|1 Step Turbo|1 Step|100000|6|||3|6|80|549||
+Leveraged Capital|1 Step Turbo|1 Step|150000|6|||3|6|80|825||
+Leveraged Capital|1 Step Turbo|1 Step|200000|6|||3|6|80|1098||
+Leveraged Capital|1 Step Leveraged ONE|1 Step|10000|6|||3|6|80|29||
+Leveraged Capital|1 Step Leveraged ONE|1 Step|25000|6|||3|6|80|49||
+Leveraged Capital|1 Step Leveraged ONE|1 Step|50000|6|||3|6|80|99||
+Leveraged Capital|1 Step Leveraged ONE|1 Step|100000|6|||3|6|80|188||
+IC Funded|2 Steps|2 Steps|10000|10|5||5|10|80|125||
+IC Funded|2 Steps|2 Steps|25000|10|5||5|10|80|249||
+IC Funded|2 Steps|2 Steps|50000|10|5||5|10|80|449||
+IC Funded|2 Steps|2 Steps|100000|10|5||5|10|80|689||
+IC Funded|2 Steps|2 Steps|200000|10|5||5|10|80|1275||
+IC Funded|2 Steps|2 Steps|500000|10|5||5|10|80|2999||
+IC Funded|1 Step|1 Step|10000|10|||3|6|80|154||
+IC Funded|1 Step|1 Step|25000|10|||3|6|80|309||
+IC Funded|1 Step|1 Step|50000|10|||3|6|80|469||
+IC Funded|1 Step|1 Step|100000|10|||3|6|80|809||
+IC Funded|Instant Funding|Instant|5000||||3|5|80|109||
+IC Funded|Instant Funding|Instant|10000||||3|5|80|164||
+IC Funded|Instant Funding|Instant|25000||||3|5|80|339||
+IC Funded|Instant Funding|Instant|50000||||3|5|80|519||
+IC Funded|Instant Funding|Instant|100000||||3|5|80|879||
+The5ers|3 Step Bootcamp|3 Steps|20000|6|6|6|3|5|100|22||
+The5ers|2 Step High Stakes Classic|2 Steps|10000|8|5||5|10|80|78||
+The5ers|1 Step Hyper Growth|1 Step|5000|10|||3|6|100|260||
+The5ers|1 Step Hyper Growth|1 Step|10000|10|||3|6|100|450||
+The5ers|1 Step Hyper Growth|1 Step|20000|10|||3|6|100|850||
+The5ers|2 Step High Stakes Classic|2 Steps|5000|8|5||5|10|80|39||
+The5ers|2 Step High Stakes New|2 Steps|2500|10|5||5|10|80|19||
+The5ers|2 Step High Stakes New|2 Steps|5000|10|5||5|10|80|35||
+The5ers|2 Step High Stakes New|2 Steps|10000|10|5||5|10|80|69||
+The5ers|2 Step High Stakes New|2 Steps|25000|10|5||5|10|80|176||
+The5ers|2 Step High Stakes New|2 Steps|50000|10|5||4|8|80|249||
+The5ers|2 Step High Stakes New|2 Steps|100000|10|5||4|8|80|405||
+The5ers|1 Step Pro Growth|1 Step|5000|10|||3|6|75|52||
+The5ers|1 Step Pro Growth|1 Step|10000|10|||3|6|75|98||
+The5ers|1 Step Pro Growth|1 Step|20000|10|||3|6|75|189||
+The5ers|1 Step Pro Growth|1 Step|50000|10|||3|6|75|329||
+XFX|1 Step Evaluation|1 Step|10000|8|||5|10||0||
+XFX|1 Step Evaluation|1 Step|25000|8|||5|10||0||
+QuantumFunding|1-Step Challenge|1 Step|10000|10|||3|6|80|99||
+QuantumFunding|1-Step Challenge|1 Step|25000|10|||3|6|80|199||
+QuantumFunding|1-Step Challenge|1 Step|50000|10|||3|6|80|299||
+QuantumFunding|1-Step Challenge|1 Step|100000|10|||3|6|80|499||
+QuantumFunding|1-Step Challenge|1 Step|200000|10|||3|6|80|999||
+QuantumFunding|1-Step Prime Challenge|1 Step|10000|10|||3|6|80|79||
+QuantumFunding|1-Step Prime Challenge|1 Step|25000|10|||3|6|80|149||
+QuantumFunding|1-Step Prime Challenge|1 Step|50000|10|||3|6|80|249||
+QuantumFunding|1-Step Prime Challenge|1 Step|100000|10|||3|6|80|429||
+QuantumFunding|1-Step Prime Challenge|1 Step|200000|10|||3|6|80|899||
+QuantumFunding|1-Step Prime Challenge|1 Step|400000|10|||3|6|80|1899||
+QuantumFunding|1-Step Prime Challenge|1 Step|500000|10|||3|6|80|2399||
+QuantumFunding|2-Step Challenge|2 Steps|10000|8|5||5|10|80|99||
+QuantumFunding|2-Step Challenge|2 Steps|25000|8|5||5|10|80|199||
+QuantumFunding|2-Step Challenge|2 Steps|50000|8|5||5|10|80|299||
+QuantumFunding|2-Step Challenge|2 Steps|100000|8|5||5|10|80|499||
+QuantumFunding|2-Step Challenge|2 Steps|200000|8|5||5|10|80|999||
+QuantumFunding|Instant Funding|Instant|5000||||3|6|80|249||
+QuantumFunding|Instant Funding|Instant|10000||||3|6|80|499||
+QuantumFunding|Instant Funding|Instant|25000||||3|6|80|999||
+QuantumFunding|Instant Funding|Instant|50000||||3|6|80|1899||
+TRONEXO|Instant Fastlane|Instant|5000||||3|6|80|99|89|
+TRONEXO|Instant Fastlane|Instant|10000||||3|6|80|199|179|
+TRONEXO|Instant Fastlane|Instant|25000||||3|6|80|449|404|
+TRONEXO|Instant Fastlane|Instant|50000||||3|6|80|799|719|
+TRONEXO|Instant Fastlane|Instant|100000||||3|6|80|1599|1439|
+TRONEXO|Instant Fastlane|Instant|250000||||3|6|80|5999|5399|
+TRONEXO|1 Step Checkpoint|1 Step|10000|10|||3|6|80|69|62|
+TRONEXO|1 Step Checkpoint|1 Step|25000|10|||3|6|80|149|134|
+TRONEXO|1 Step Checkpoint|1 Step|50000|10|||3|6|80|249|224|
+TRONEXO|1 Step Checkpoint|1 Step|100000|10|||3|6|80|439|395|
+TRONEXO|1 Step Checkpoint|1 Step|250000|10|||3|6|80|1149|1034|
+TRONEXO|1 Step Checkpoint|1 Step|500000|10|||3|6|80|2399|2159|
+TRONEXO|1 Step Checkpoint|1 Step|1000000|10|||3|6|80|5999|5399|
+TRONEXO|2 Steps Verified|2 Steps|5000|10|5||5|10|80|49|44|
+TRONEXO|2 Steps Verified|2 Steps|10000|10|5||5|10|80|99|89|
+TRONEXO|2 Steps Verified|2 Steps|25000|10|5||5|10|80|199|179|
+TRONEXO|2 Steps Verified|2 Steps|50000|10|5||5|10|80|339|305|
+TRONEXO|2 Steps Verified|2 Steps|100000|10|5||5|10|80|599|539|
+TRONEXO|2 Steps Verified|2 Steps|250000|10|5||5|10|80|1599|1439|
+TRONEXO|2 Steps Verified|2 Steps|500000|10|5||5|10|80|3299|2969|
+TRONEXO|2 Steps Verified|2 Steps|1000000|10|5||4|8|80|6999|6299|
+Olbios Markets|Evaluation|1 Step|25000|10|||3|6|80|39.95|20|
+Olbios Markets|Evaluation|1 Step|50000|10|||3|6|80|69.95|35|
+Olbios Markets|Evaluation|1 Step|100000|10|||3|6|80|99.95|50|
+Olbios Markets|Evaluation|1 Step|150000|10|||3|6|80|135.95|68|
+Olbios Markets|Evaluation|1 Step|250000|10|||3|6|80|225.95|113|
+Olbios Markets|Flex Trader|1 Step|10000|10|||3|6|80|159.95|80|
+Olbios Markets|Flex Trader|1 Step|25000|10|||3|6|80|259.95|130|
+Olbios Markets|Flex Trader|1 Step|50000|10|||3|6|80|359.95|180|
+Olbios Markets|Flex Trader|1 Step|100000|10|||3|6|80|459.95|230|
+Olbios Markets|Flex Trader|1 Step|250000|10|||3|6|80|1259.95|630|
+Olbios Markets|Direct Instant Funding|Instant|10000||||3|6|80|175.95|88|
+Olbios Markets|Direct Instant Funding|Instant|25000||||3|6|80|275.95|138|
+Olbios Markets|Direct Instant Funding|Instant|50000||||3|6|80|395.95|198|
+Olbios Markets|Direct Instant Funding|Instant|100000||||3|6|80|595.95|298|
+Olbios Markets|Direct Instant Funding|Instant|250000||||3|6|80|1395|698|

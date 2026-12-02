@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.contract_evaluator import (CUSTOM, STRATEGIES, TEMPLATES, Contract, Strategy,  # noqa: E402
                                     Trader, evaluate, instrument_data)
+from src.ctrader_challenges import load as load_ctrader, to_contract  # noqa: E402
 from src.custom_strategy import as_key, read_trades  # noqa: E402
 from src.more_strategies import CATALOGUE  # noqa: E402
 from src.phase11_instruments import INSTRUMENTS  # noqa: E402
@@ -37,6 +38,11 @@ def run(name, strategy, contract, trader):
     return evaluate(name, strategy, contract, trader)
 
 
+@st.cache_data(ttl=24 * 3600, show_spinner="Reading the cTrader list of prop firm challenges...")
+def ctrader_list():
+    return load_ctrader()
+
+
 def money(x):
     return f"-${abs(x):,.0f}" if x < 0 else f"${x:,.0f}"
 
@@ -44,32 +50,54 @@ def money(x):
 # ─── Sidebar: the contract ─────────────────────────────────
 
 st.sidebar.header("1. The challenge")
-template = st.sidebar.selectbox("Start from", list(TEMPLATES) + ["Custom"], index=0,
-                                help="Rule templates used in section 5.4 of the paper. Pick one and edit any field.")
-base = TEMPLATES.get(template, Contract())
-key = template  # widgets reset when the template changes
+source = st.sidebar.radio("Rules from", ["Templates", "cTrader prop firms"], horizontal=True,
+                          help="Templates: the four designs of the paper. cTrader prop firms: the challenges "
+                               "listed on ctrader.com/prop-challenges.")
+note = None
+if source == "cTrader prop firms":
+    ctr, when = ctrader_list()
+    firm = st.sidebar.selectbox("Prop firm", sorted(ctr["firm"].unique()),
+                                index=sorted(ctr["firm"].unique()).index("FTMO") if "FTMO" in set(ctr["firm"]) else 0)
+    sub = ctr[ctr["firm"] == firm]
+    program = st.sidebar.selectbox("Program", sorted(sub["program"].unique()))
+    sub = sub[sub["program"] == program]
+    sizes = sorted(sub["account"].unique())
+    size = st.sidebar.selectbox("Account size", sizes, index=len(sizes) // 2, format_func=lambda x: f"${x:,.0f}")
+    row = sub[sub["account"] == size].iloc[0]
+    base = to_contract(row)
+    key = f"ct{firm}{program}{size}"
+    price = f"${row['price']:,.0f}" + (f" (promo ${row['promo_price']:,.0f})"
+                                         if pd.notna(row["promo_price"]) and row["promo_price"] > 0 else "")
+    note = (f"cTrader list ({'live' if when == 'live' else 'saved on ' + when}): {row['steps']}, price {price}. "
+            "Trailing loss, best-day rule and fee refund are not in the list: check them on the firm's site "
+            "and set them below.")
+    st.sidebar.caption(note)
+else:
+    template = st.sidebar.selectbox("Start from", list(TEMPLATES) + ["Custom"], index=0,
+                                    help="Rule templates used in section 5.4 of the paper. Pick one and edit any field.")
+    base = TEMPLATES.get(template, Contract())
+    key = template  # widgets reset when the template changes
 
-account = st.sidebar.number_input("Account size ($)", 5_000, 500_000, int(base.account), 5_000, key=f"acc{key}")
-phases = st.sidebar.radio("Phases", [0, 1, 2], index=len(base.targets), horizontal=True, key=f"ph{key}",
+account = st.sidebar.number_input("Account size ($)", 500, 2_000_000, int(base.account), 500, key=f"acc{key}")
+phases = st.sidebar.radio("Phases", [0, 1, 2, 3], index=min(len(base.targets), 3), horizontal=True, key=f"ph{key}",
                           help="0 = instant funding: the funded account starts right after paying the fee.")
-t1 = t2 = None
-if phases >= 1:
-    t1 = st.sidebar.number_input("Profit target, phase 1 (%)", 1.0, 30.0, base.targets[0] * 100, 0.5, key=f"t1{key}")
-if phases == 2:
-    t2 = st.sidebar.number_input("Profit target, phase 2 (%)", 1.0, 30.0,
-                                 (base.targets[1] if len(base.targets) > 1 else 0.05) * 100, 0.5, key=f"t2{key}")
-daily = st.sidebar.number_input("Maximum daily loss (%)", 1.0, 20.0, base.daily_loss * 100, 0.5, key=f"dl{key}")
-maxl = st.sidebar.number_input("Maximum loss (%)", 1.0, 30.0, base.max_loss * 100, 0.5, key=f"ml{key}")
+targets = []
+for k in range(phases):
+    default = base.targets[k] if k < len(base.targets) else 0.05
+    targets.append(st.sidebar.number_input(f"Profit target, phase {k + 1} (%)", 0.5, 30.0, default * 100, 0.5,
+                                           key=f"t{k}{key}") / 100)
+daily = st.sidebar.number_input("Maximum daily loss (%)", 0.0, 20.0, base.daily_loss * 100, 0.5, key=f"dl{key}",
+                                help="0 = no daily loss limit.")
+maxl = st.sidebar.number_input("Maximum loss (%)", 0.5, 30.0, base.max_loss * 100, 0.5, key=f"ml{key}")
 trailing = st.sidebar.checkbox("Trailing maximum loss (end of day)", base.trailing, key=f"tr{key}",
                                help="The loss limit rises with the highest end-of-day balance and never falls.")
 consistency = st.sidebar.checkbox("Best-day rule (best day ≤ 50% of profit)", base.consistency, key=f"co{key}",
                                   help="To pass, the best single day must not exceed half of the total profit.")
-fee = st.sidebar.number_input("Fee ($)", 0, 10_000, int(base.fee), 10, key=f"fee{key}")
+fee = st.sidebar.number_input("Fee ($)", 0, 30_000, int(round(base.fee)), 10, key=f"fee{key}")
 refund = st.sidebar.checkbox("Fee refunded with the first payout", base.refund, key=f"rf{key}")
-split = st.sidebar.slider("Profit split to the trader (%)", 50, 100, int(base.split * 100), 5, key=f"sp{key}")
+split = st.sidebar.slider("Profit split to the trader (%)", 50, 100, int(round(base.split * 100)), 5, key=f"sp{key}")
 
-targets = tuple(t / 100 for t in (t1, t2) if t is not None)
-contract = Contract(account=float(account), targets=targets,
+contract = Contract(account=float(account), targets=tuple(targets),
                     daily_loss=daily / 100, max_loss=maxl / 100, trailing=trailing,
                     consistency=consistency, fee=float(fee), refund=refund, split=split / 100)
 

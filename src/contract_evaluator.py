@@ -209,7 +209,9 @@ def first_event(eq: np.ndarray, c: Contract, target: float | None, prev0=None, h
         limit = np.maximum(np.maximum.accumulate(np.r_[max(prev0, high0), eq[:-1]]), a) - c.max_loss * a
     else:
         limit = a * (1 - c.max_loss)
-    breach = (eq <= limit) | (eq - prev <= -c.daily_loss * a)
+    breach = eq <= limit
+    if c.daily_loss > 0:                 # 0 = no daily loss limit
+        breach |= eq - prev <= -c.daily_loss * a
     nb = int(np.argmax(breach)) if breach.any() else len(eq)
     if target is None:
         return ("failed", nb) if nb < len(eq) else ("open", len(eq))
