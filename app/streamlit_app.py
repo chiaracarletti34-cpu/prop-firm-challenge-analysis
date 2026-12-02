@@ -15,8 +15,9 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.contract_evaluator import (STRATEGIES, TEMPLATES, Contract, Strategy, Trader,  # noqa: E402
-                                    evaluate, instrument_data)
+from src.contract_evaluator import (CUSTOM, STRATEGIES, TEMPLATES, Contract, Strategy,  # noqa: E402
+                                    Trader, evaluate, instrument_data)
+from src.custom_strategy import as_key, read_trades  # noqa: E402
 from src.more_strategies import CATALOGUE  # noqa: E402
 from src.phase11_instruments import INSTRUMENTS  # noqa: E402
 
@@ -84,10 +85,39 @@ st.markdown(
 c1, c2 = st.columns(2)
 instrument = c1.selectbox("2. Market", list(INSTRUMENTS), index=0)
 strategy = c2.selectbox("3. Strategy", STRATEGIES, index=2,
-                        help="The thesis strategies, some well-known classics and Buy & Hold.")
+                        help="The thesis strategies, some well-known classics, Buy & Hold, or your own "
+                             "strategy built on TradingView (Custom).")
 
-params, stop, rr, long_only, swap, risk_pct = (), 0.01, 3.0, False, 0.0, 1.0
-if strategy == "Buy & Hold":
+params, stop, rr, long_only, swap, risk_pct, trades = (), 0.01, 3.0, False, 0.0, 1.0, ()
+if strategy == CUSTOM:
+    with st.container(border=True):
+        st.markdown(
+            "**Test your own strategy.** Build it on [TradingView](https://www.tradingview.com/pine-editor/) "
+            "(Pine Editor, or any strategy from the public library), on a **daily chart of the same market** "
+            "chosen here, with as much history as possible. Then open **Strategy Tester → List of trades → "
+            "Export** and upload the CSV file below.")
+        up = st.file_uploader("TradingView trade list (CSV)", type=["csv"])
+        u1, u2 = st.columns(2)
+        stop = u1.number_input("Stop loss used by the strategy (% of price)", 0.1, 20.0, 1.0, 0.1,
+                               help="Each trade is sized so that a move equal to this stop costs the risk "
+                                    "per trade. Use the stop loss of your strategy.") / 100
+        risk_pct = u2.number_input("Risk per trade (% of account)", 0.1, 5.0, 1.0, 0.25)
+        st.caption("The app uses the entry and exit of each trade from your file and the daily closes of the "
+                   "market chosen here for the days in between, so results are close to, not identical to, "
+                   "a full backtest. Only the period covered by your trades is simulated.")
+        if up is None:
+            st.info("Upload a trade list to see the results.")
+            st.stop()
+        try:
+            table = read_trades(up.getvalue())
+        except Exception as e:  # noqa: BLE001
+            st.error(f"Could not read the file: {e}")
+            st.stop()
+        trades = as_key(table)
+        st.success(f"{len(table)} closed trades read, from {table['entry_date'].min():%d %b %Y} "
+                   f"to {table['exit_date'].max():%d %b %Y} "
+                   f"({(table['direction'] > 0).sum()} long, {(table['direction'] < 0).sum()} short).")
+elif strategy == "Buy & Hold":
     swap = st.slider("Financing cost of the position (% a year)", 0.0, 8.0, 3.0, 0.5,
                      help="Holding a leveraged CFD position has a daily cost (swap).")
 else:
@@ -123,11 +153,13 @@ with st.expander("Time horizon and trader assumptions"):
 trader = Trader(risk=account * risk_pct / 100, max_attempts=int(attempts), attempt_months=int(months),
                 challenge_months=int(challenge_m), funded_months=int(funded_m), swap=swap / 100,
                 first_year=years[0], last_year=years[1])
-strat = Strategy(strategy, params, stop, rr, long_only)
+strat = Strategy(strategy, params, stop, rr, long_only, trades)
 
 res = run(instrument, strat, contract, trader)
 if res is None:
-    st.warning("No trader fits in these years with this horizon: start earlier or shorten the months.")
+    st.warning("No trader fits in these years with this horizon: start earlier or shorten the months"
+               + (" (with Custom, only the period covered by your trades counts: export more history)."
+                  if strategy == CUSTOM else "."))
     st.stop()
 df = res["paths"]
 
@@ -151,7 +183,7 @@ st.markdown(
     if np.isfinite(res["fees_per_funded"]) else "- No challenge reached the funded account in time.")
 st.markdown(f"- Traders who reach the funded account, with up to {attempts} attempts: **{res['funded_any']:.0%}**")
 st.markdown(f"- The prop firm beats the personal account in **{res['prop_better']:.0%}** of cases.")
-if res["trades"] is not None:
+if res["trades"] is not None and strategy != CUSTOM:
     st.markdown(f"- The strategy makes about **{res['trades'] / ((load(instrument)[0].index[-1] - load(instrument)[0].index[0]).days / 365.25):.0f} trades a year** on this market.")
 
 left, right = st.columns(2)

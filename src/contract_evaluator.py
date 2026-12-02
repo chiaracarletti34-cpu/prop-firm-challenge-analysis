@@ -30,9 +30,11 @@ import pandas as pd
 
 from src.backtest import ftmo_config, run_backtest
 from src.phase11_instruments import INSTRUMENTS, analysis_start, load_instrument
+from src.custom_strategy import CustomCurves
 from src.more_strategies import CATALOGUE
 
-STRATEGIES = list(CATALOGUE) + ["Buy & Hold"]
+CUSTOM = "Custom (your TradingView strategy)"
+STRATEGIES = list(CATALOGUE) + ["Buy & Hold", CUSTOM]
 
 
 @dataclass(frozen=True)
@@ -103,6 +105,12 @@ def strategy_curve(name: str, strategy: str, params: tuple, stop: float, rr: flo
     return df, cfg, curve, _flat(prices.index, trades), len(trades)
 
 
+@lru_cache(maxsize=16)
+def custom_curves(name: str, trades: tuple, stop: float) -> CustomCurves:
+    prices, _ = instrument_data(name)
+    return CustomCurves(prices.index, prices["open"].values, prices["close"].values, trades, stop, INSTRUMENTS[name][1])
+
+
 @dataclass(frozen=True)
 class Strategy:
     name: str = "Buy the Dip (thesis)"
@@ -110,9 +118,10 @@ class Strategy:
     stop: float = 0.01                # stop loss, fraction of the entry price
     rr: float = 3.0                   # take profit = rr x stop loss
     long_only: bool = False
+    trades: tuple = ()                # Custom only: the trades read from the TradingView file
 
     def resolved(self):
-        if self.name == "Buy & Hold":
+        if self.name in ("Buy & Hold", CUSTOM):
             return self
         defaults = dict(CATALOGUE[self.name][1])
         defaults.update(dict(self.params))
@@ -131,7 +140,12 @@ class Path:
         self.index = prices.index
         self.contract, self.trader = contract, trader
         self.trades = None
-        if st.name == "Buy & Hold":
+        self.custom = None
+        if st.name == CUSTOM:
+            self.custom = custom_curves(name, st.trades, st.stop)
+            self.trades = len(self.custom.parts)
+            self.curve = True                 # not Buy & Hold: equity comes from _fresh_curve
+        elif st.name == "Buy & Hold":
             self.close = prices["close"].values
             self.open = prices["open"].values
             self.curve = None
@@ -154,6 +168,8 @@ class Path:
         A short backtest is run from day i until the day on which both it and the
         whole-history run are flat; from then on the two runs make the same trades, so
         the whole-history curve is reused."""
+        if self.custom is not None:
+            return self.custom.fresh(i) * self.trader.risk
         if i in self._fresh:
             return self._fresh[i]
         idx, n = self.index, len(self.index)
@@ -294,6 +310,8 @@ def personal_net(p: Path, i: int, deposit: float) -> float:
     j = p.day(p.index[i] + pd.DateOffset(months=t.attempt_months + t.funded_months))
     if p.curve is None:
         return deposit * (p.close[j - 1] / p.open[i] - 1)
+    if p.custom is not None:
+        return 0.01 * deposit * p.custom.fresh(i)[j - 1]
     return 0.01 * deposit * p._fresh_curve(i)[j - 1] / t.risk
 
 
@@ -302,8 +320,12 @@ def month_starts(p: Path):
     path (attempts + funded months) fits before the end of the data."""
     t = p.trader
     first = max(p.first, pd.Timestamp(f"{t.first_year}-01-01"))
+    end = p.index[-1]
+    if p.custom is not None:          # only the period covered by the uploaded trades
+        first = max(first, p.index[min(p.custom.first_day, len(p.index) - 1)])
+        end = p.index[p.custom.last_day]
     last = min(pd.Timestamp(f"{t.last_year}-12-31"),
-               p.index[-1] - pd.DateOffset(months=t.attempt_months + t.funded_months))
+               end - pd.DateOffset(months=t.attempt_months + t.funded_months))
     if last < first:
         return []
     months = pd.period_range(first.to_period("M"), last.to_period("M"), freq="M")
