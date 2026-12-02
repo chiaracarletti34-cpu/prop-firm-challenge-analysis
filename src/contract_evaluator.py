@@ -143,7 +143,7 @@ def custom_curves(name: str, trades: tuple, stop: float) -> CustomCurves:
 
 @dataclass(frozen=True)
 class Strategy:
-    name: str = "Buy the Dip (thesis)"
+    name: str = "Buy the Dip"
     params: tuple = ()                # ((parameter, value), ...); empty = defaults
     stop: float = 0.01                # stop loss, fraction of the entry price
     rr: float = 3.0                   # take profit = rr x stop loss
@@ -453,9 +453,9 @@ def validate():
     ref = pd.read_csv("results/phase16_rules_economics.csv")
     names = dict(zip(["FTMO 2-Step", "FTMO 1-Step", "2-Step 8%/5% (The5ers, FundingPips)",
                       "Tight 1-Step 10%, max loss 6%"], TEMPLATES))
-    strat = {"SMA long/short": Strategy("SMA crossover 14/28 (thesis)"),
-             "SMA long only": Strategy("SMA crossover 14/28 (thesis)", long_only=True),
-             "Buy the Dip": Strategy("Buy the Dip (thesis)")}
+    strat = {"SMA long/short": Strategy("SMA crossover"),
+             "SMA long only": Strategy("SMA crossover", long_only=True),
+             "Buy the Dip": Strategy("Buy the Dip")}
     out = []
     for _, r in ref.iterrows():
         res = evaluate(r["Instrument"], strat[r["Strategy"]],

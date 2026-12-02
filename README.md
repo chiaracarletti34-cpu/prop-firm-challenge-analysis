@@ -22,9 +22,9 @@ These results confirm and strengthen the conclusion of the thesis: strategies th
 
 | Document | Language | |
 |---|---|---|
-| Bachelor's thesis, with an addendum on the Python analysis | Italian (original) | [PDF](docs/Tesi_Prop_Firms_Carletti_2026_IT.pdf) |
-| Paper: *Do prop firm challenges pay off for retail traders? An empirical test on 21 years of data and seven instruments* | English (translation of the Italian original) | [PDF](docs/Paper_Prop_firm_challenges_empirical_test_EN.pdf) |
-| Paper: *Le challenge delle prop firm convengono al trader retail?* | Italian (original) | [PDF](docs/Paper_Prop_firm_challenge_verifica_empirica_IT.pdf) |
+| Bachelor's thesis, with an addendum on the Python analysis | Italian (original) | [PDF](docs/Tesi%20di%20laurea%20-%20Chiara%20Carletti.pdf) |
+| Paper: *Do prop firm challenges pay off for retail traders? An empirical test on 21 years of data and seven instruments* | English (translation of the Italian original) | [PDF](docs/Paper%20-%20Chiara%20Carletti%20%28English%29.pdf) |
+| Paper: *Le challenge delle prop firm convengono al trader retail?* | Italian (original) | [PDF](docs/Paper%20-%20Chiara%20Carletti%20%28italiano%29.pdf) |
 | Original Pine Script strategies of the thesis (XAU/USD, SMA 14/28, long/short and long only) | Pine Script v6 | [pine/](pine/) |
 
 The paper contains the full analysis of this repository, with all tables and charts. The thesis is reproduced as defended; only the addendum at the end was added afterwards.

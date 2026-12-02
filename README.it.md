@@ -24,9 +24,9 @@ Questi risultati confermano e rafforzano la conclusione della tesi: strategie ch
 
 | Documento | Lingua | |
 |---|---|---|
-| Tesi di laurea triennale, con addendum sull'analisi in Python | Italiano (originale) | [PDF](docs/Tesi_Prop_Firms_Carletti_2026_IT.pdf) |
-| Paper: *Le challenge delle prop firm convengono al trader retail? Una verifica empirica su 21 anni di dati e sette strumenti* | Italiano (originale) | [PDF](docs/Paper_Prop_firm_challenge_verifica_empirica_IT.pdf) |
-| Paper: *Do prop firm challenges pay off for retail traders?* | Inglese (traduzione) | [PDF](docs/Paper_Prop_firm_challenges_empirical_test_EN.pdf) |
+| Tesi di laurea triennale, con addendum sull'analisi in Python | Italiano (originale) | [PDF](docs/Tesi%20di%20laurea%20-%20Chiara%20Carletti.pdf) |
+| Paper: *Le challenge delle prop firm convengono al trader retail? Una verifica empirica su 21 anni di dati e sette strumenti* | Italiano (originale) | [PDF](docs/Paper%20-%20Chiara%20Carletti%20%28italiano%29.pdf) |
+| Paper: *Do prop firm challenges pay off for retail traders?* | Inglese (traduzione) | [PDF](docs/Paper%20-%20Chiara%20Carletti%20%28English%29.pdf) |
 | Script Pine Script originali della tesi (XAU/USD, SMA 14/28, long/short e long only) | Pine Script v6 | [pine/](pine/) |
 
 Il paper contiene l'analisi completa di questo repository, con tutte le tabelle e i grafici. La tesi è riprodotta così come è stata discussa; è stato aggiunto solo l'addendum finale.

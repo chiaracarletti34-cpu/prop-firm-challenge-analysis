@@ -69,9 +69,9 @@ def buy_the_dip(prices, dip=3.0, lookback=20, trend=200, long_only=True):
 
 # name -> (function, {parameter: default}, can trade short?)
 CATALOGUE = {
-    "SMA crossover 14/28 (thesis)": (sma_cross, {"fast": 14, "slow": 28}, True),
-    "Golden cross 50/200": (sma_cross, {"fast": 50, "slow": 200}, True),
-    "Buy the Dip (thesis)": (buy_the_dip, {"dip": 3.0, "lookback": 20, "trend": 200}, False),
+    "SMA crossover": (sma_cross, {"fast": 14, "slow": 28}, True),
+    "Golden cross": (sma_cross, {"fast": 50, "slow": 200}, True),
+    "Buy the Dip": (buy_the_dip, {"dip": 3.0, "lookback": 20, "trend": 200}, False),
     "RSI mean reversion": (rsi, {"period": 14, "low": 30, "high": 70}, True),
     "Bollinger bands": (bollinger, {"period": 20, "width": 2.0}, True),
     "Donchian breakout (Turtle)": (donchian, {"period": 20}, True),

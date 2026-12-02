@@ -71,70 +71,7 @@ def money(x):
     return f"-${abs(x):,.0f}" if x < 0 else f"${x:,.0f}"
 
 
-# ─── Sidebar: the contract ─────────────────────────────────
-
-st.sidebar.header("1. The challenge")
-source = st.sidebar.radio("Rules from", ["Templates", "cTrader prop firms"], horizontal=True,
-                          help="Templates: the four designs of the paper. cTrader prop firms: the challenges "
-                               "listed on ctrader.com/prop-challenges.")
-note = None
-if source == "cTrader prop firms":
-    ctr, when = ctrader_list()
-    firm = st.sidebar.selectbox("Prop firm", sorted(ctr["firm"].unique()),
-                                index=sorted(ctr["firm"].unique()).index("FTMO") if "FTMO" in set(ctr["firm"]) else 0)
-    sub = ctr[ctr["firm"] == firm]
-    program = st.sidebar.selectbox("Program", sorted(sub["program"].unique()))
-    sub = sub[sub["program"] == program]
-    sizes = sorted(sub["account"].unique())
-    size = st.sidebar.selectbox("Account size", sizes, index=len(sizes) // 2, format_func=lambda x: f"${x:,.0f}")
-    row = sub[sub["account"] == size].iloc[0]
-    base = to_contract(row)
-    key = f"ct{firm}{program}{size}"
-    price = f"${row['price']:,.0f}" + (f" (promo ${row['promo_price']:,.0f})"
-                                         if pd.notna(row["promo_price"]) and row["promo_price"] > 0 else "")
-    note = (f"cTrader list ({'live' if when == 'live' else 'saved on ' + when}): {row['steps']}, price {price}. "
-            "Trailing loss, best-day rule and fee refund are not in the list: check them on the firm's site "
-            "and set them below.")
-    st.sidebar.caption(note)
-else:
-    template = st.sidebar.selectbox("Start from", list(TEMPLATES) + ["Custom"], index=0,
-                                    help="Rule templates used in section 5.4 of the paper. Pick one and edit any field.")
-    base = TEMPLATES.get(template, Contract())
-    key = template  # widgets reset when the template changes
-
-account = st.sidebar.number_input("Account size ($)", 500, 2_000_000, int(base.account), 500, key=f"acc{key}")
-phases = st.sidebar.radio("Phases", [0, 1, 2, 3], index=min(len(base.targets), 3), horizontal=True, key=f"ph{key}",
-                          help="0 = instant funding: the funded account starts right after paying the fee.")
-targets = []
-for k in range(phases):
-    default = base.targets[k] if k < len(base.targets) else 0.05
-    targets.append(st.sidebar.number_input(f"Profit target, phase {k + 1} (%)", 0.5, 30.0, default * 100, 0.5,
-                                           key=f"t{k}{key}") / 100)
-daily = st.sidebar.number_input("Maximum daily loss (%)", 0.0, 20.0, base.daily_loss * 100, 0.5, key=f"dl{key}",
-                                help="0 = no daily loss limit.")
-maxl = st.sidebar.number_input("Maximum loss (%)", 0.5, 30.0, base.max_loss * 100, 0.5, key=f"ml{key}")
-trailing = st.sidebar.checkbox("Trailing maximum loss (end of day)", base.trailing, key=f"tr{key}",
-                               help="The loss limit rises with the highest end-of-day balance and never falls.")
-consistency = st.sidebar.checkbox("Best-day rule (best day ≤ 50% of profit)", base.consistency, key=f"co{key}",
-                                  help="To pass, the best single day must not exceed half of the total profit.")
-fee = st.sidebar.number_input("Fee ($)", 0, 30_000, int(round(base.fee)), 10, key=f"fee{key}")
-min_days = st.sidebar.number_input("Minimum trading days per phase", 0, 60, int(base.min_days), 1, key=f"md{key}",
-                                   help="A phase cannot be passed before this many trading days, even if the "
-                                        "target is reached (0 = no minimum).")
-refund = st.sidebar.checkbox("Fee refunded with the first payout", base.refund, key=f"rf{key}")
-intraday = st.sidebar.checkbox("Check the loss limits during the day", True, key=f"in{key}",
-                               help="Prop firms check the loss limits in real time. With this on, every open "
-                                    "position is also marked at the worst price of the day (daily low for a long, "
-                                    "high for a short, never beyond its stop loss). With it off, only the "
-                                    "end-of-day balance is checked, as in the paper: results are more optimistic.")
-split = st.sidebar.slider("Profit split to the trader (%)", 50, 100, int(round(base.split * 100)), 5, key=f"sp{key}")
-
-contract = Contract(account=float(account), targets=tuple(targets),
-                    daily_loss=daily / 100, max_loss=maxl / 100, trailing=trailing,
-                    consistency=consistency, fee=float(fee), refund=refund, split=split / 100,
-                    intraday=intraday, min_days=int(min_days))
-
-# ─── Main area ─────────────────────────────────────────────
+# ─── One page: the contract, then market and strategy ─────────
 
 st.title("Evaluate your prop firm contract :gray-badge[Demo]")
 st.markdown(
@@ -143,10 +80,82 @@ st.markdown(
     "and follows the trader through repeated attempts, fees, the funded account and the payouts. It then compares the "
     "result with investing the same money in a personal account.")
 
+st.subheader("The challenge")
+with st.container(border=True):
+    r1, r2 = st.columns([1, 2])
+    source = r1.radio("Rules from", ["Templates", "cTrader prop firms"],
+                      help="Templates: the four designs of the paper. cTrader prop firms: the challenges "
+                           "listed on ctrader.com/prop-challenges.")
+    note = None
+    if source == "cTrader prop firms":
+        ctr, when = ctrader_list()
+        f1, f2, f3 = r2.columns(3)
+        firms = sorted(ctr["firm"].unique())
+        firm = f1.selectbox("Prop firm", firms, index=firms.index("FTMO") if "FTMO" in firms else 0)
+        sub = ctr[ctr["firm"] == firm]
+        program = f2.selectbox("Program", sorted(sub["program"].unique()))
+        sub = sub[sub["program"] == program]
+        sizes = sorted(sub["account"].unique())
+        size = f3.selectbox("Account size", sizes, index=len(sizes) // 2, format_func=lambda x: f"${x:,.0f}")
+        row = sub[sub["account"] == size].iloc[0]
+        base = to_contract(row)
+        key = f"ct{firm}{program}{size}"
+        price = f"${row['price']:,.0f}" + (f" (promo ${row['promo_price']:,.0f})"
+                                             if pd.notna(row["promo_price"]) and row["promo_price"] > 0 else "")
+        r2.caption(f"cTrader list ({'live' if when == 'live' else 'saved on ' + when}): {row['steps']}, price {price}. "
+                   "Trailing loss, best-day rule and fee refund are not in the list: check them on the firm's "
+                   "site and set them in Other rules.")
+    else:
+        template = r2.selectbox("Start from", list(TEMPLATES) + ["Custom"], index=0,
+                                help="Rule templates used in the paper. Pick one and edit any field.")
+        base = TEMPLATES.get(template, Contract())
+        key = template  # fields reset when the template changes
+
+    a1, a2, a3, a4 = st.columns(4)
+    account = a1.number_input("Account size ($)", 500, 2_000_000, int(base.account), 500, key=f"acc{key}")
+    phases = a2.selectbox("Phases", [0, 1, 2, 3], index=min(len(base.targets), 3), key=f"ph{key}",
+                          help="0 = instant funding: the funded account starts right after paying the fee.")
+    fee = a3.number_input("Fee ($)", 0, 30_000, int(round(base.fee)), 10, key=f"fee{key}")
+    split = a4.number_input("Profit split to the trader (%)", 50, 100, int(round(base.split * 100)), 5, key=f"sp{key}")
+
+    cols = st.columns(max(phases, 1) + 2)
+    targets = []
+    for k in range(phases):
+        default = base.targets[k] if k < len(base.targets) else 0.05
+        targets.append(cols[k].number_input(f"Target, phase {k + 1} (%)", 0.5, 30.0, default * 100, 0.5,
+                                            key=f"t{k}{key}") / 100)
+    if phases == 0:
+        cols[0].markdown("**Instant funding**  \nno target to reach")
+    daily = cols[-2].number_input("Max daily loss (%)", 0.0, 20.0, base.daily_loss * 100, 0.5, key=f"dl{key}",
+                                  help="0 = no daily loss limit.")
+    maxl = cols[-1].number_input("Max loss (%)", 0.5, 30.0, base.max_loss * 100, 0.5, key=f"ml{key}")
+
+    with st.expander("Other rules"):
+        o1, o2 = st.columns(2)
+        trailing = o1.checkbox("Trailing maximum loss (end of day)", base.trailing, key=f"tr{key}",
+                               help="The loss limit rises with the highest end-of-day balance and never falls.")
+        consistency = o1.checkbox("Best-day rule (best day ≤ 50% of profit)", base.consistency, key=f"co{key}",
+                                  help="To pass, the best single day must not exceed half of the total profit.")
+        refund = o1.checkbox("Fee refunded with the first payout", base.refund, key=f"rf{key}")
+        intraday = o2.checkbox("Check the loss limits during the day", True, key=f"in{key}",
+                               help="Prop firms check the loss limits in real time. With this on, every open "
+                                    "position is also marked at the worst price of the day (daily low for a long, "
+                                    "high for a short, never beyond its stop loss). With it off, only the "
+                                    "end-of-day balance is checked, as in the paper: results are more optimistic.")
+        min_days = o2.number_input("Minimum trading days per phase", 0, 60, int(base.min_days), 1, key=f"md{key}",
+                                   help="A phase cannot be passed before this many trading days, even if the "
+                                        "target is reached (0 = no minimum).")
+
+contract = Contract(account=float(account), targets=tuple(targets),
+                    daily_loss=daily / 100, max_loss=maxl / 100, trailing=trailing,
+                    consistency=consistency, fee=float(fee), refund=refund, split=split / 100,
+                    intraday=intraday, min_days=int(min_days))
+
+st.subheader("Market and strategy")
 c1, c2 = st.columns(2)
-instrument = c1.selectbox("2. Market", list(INSTRUMENTS), index=0)
-strategy = c2.selectbox("3. Strategy", STRATEGIES, index=2,
-                        help="The thesis strategies, some well-known classics, Buy & Hold, or your own "
+instrument = c1.selectbox("Market", list(INSTRUMENTS), index=0)
+strategy = c2.selectbox("Strategy", STRATEGIES, index=STRATEGIES.index("Buy the Dip"),
+                        help="Well-known strategies (their settings can be changed below), Buy & Hold, or your own "
                              "strategy or real trades from TradingView, MetaTrader or cTrader (Custom).")
 
 params, stop, rr, long_only, swap, risk_pct, trades = (), 0.01, 3.0, False, 0.0, 1.0, ()
