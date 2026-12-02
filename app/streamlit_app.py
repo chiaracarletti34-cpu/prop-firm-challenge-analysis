@@ -244,6 +244,9 @@ st.caption(f"{len(df)} traders, one starting every month from {df['start'].iloc[
            "Hover on ? for how each number is computed.")
 
 won = df[df["challenge"] == "funded"]
+roi = df["net"] / df["fees"].where(df["fees"] > 0)
+yearly = df.assign(year=df["start"].dt.year).groupby("year")["net"].mean()
+blocks = res["blocks"]
 total_months = months + funded_m
 max_loss = contract.fee * trader.max_attempts
 
@@ -271,7 +274,7 @@ with q3:
               help="One trader in ten earns this much or more.")
 with q4:
     st.markdown("**Is it worth it?**")
-    st.metric("My own money instead", money(res["median_personal"]),
+    st.metric(f"Own account ({money(res['deposit'])})", f"{'+' if res['median_personal'] > 0 else ''}{money(res['median_personal'])}",
               help=f"Typical (median) result of trading the same strategy with your own {money(res['deposit'])} "
                    "(the most spent on fees; risk 1% per trade; Buy & Hold without leverage), "
                    f"over the same {total_months} months. Average: {money(res['mean_personal'])}.")
@@ -321,14 +324,64 @@ st.caption(f"Hover on the right chart: result of the trader who started that mon
            "(the market risk at that moment).")
 
 with st.expander("More details"):
-    st.metric("Fees for one funded account", money(res["fees_per_funded"]) if np.isfinite(res["fees_per_funded"]) else "never",
-              help="Fees paid on average for each funded account obtained.")
-    d1, d2, d3, d4 = st.columns(4)
-    d1.metric("Challenges failed", f"{res['failed_first']:.0%}", help="The loss limit was hit.")
-    d2.metric("Out of time", f"{res['open_first']:.0%}", help=f"Neither target nor loss limit within {challenge_m} months.")
-    d3.metric("Deepest drawdown, typical", f"{df['drawdown'].median():.1%}",
-              help="Lowest point of the account during the challenge, from its starting value (median trader).")
-    d4.metric("Attempts used, average", f"{df['attempts'].mean():.1f}")
+    tm = lambda x: f"{x / 21:.0f} months" if pd.notna(x) else "–"
+    lost_first = df[df["challenge"] == "failed"]
+
+    st.markdown("##### 1 · The challenge")
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Passed", f"{res['funded_first']:.0%}", help=f"Single challenge, all phases within {challenge_m} months.")
+    c2.metric("Failed", f"{res['failed_first']:.0%}", help="A loss limit (daily or total) was hit.")
+    c3.metric("Out of time", f"{res['open_first']:.0%}",
+              help=f"Neither the target nor a loss limit within {challenge_m} months: the fee is lost anyway.")
+    c4.metric("Attempts used, average", f"{df['attempts'].mean():.1f}", help=f"Up to {attempts} per trader.")
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Time to pass, typical", tm(won["days"].median()), help="Median of the challenges that pass.")
+    c2.metric("Fastest 25% pass within", tm(won["days"].quantile(0.25)) if len(won) else "–")
+    c3.metric("Time to fail, typical", tm(lost_first["days"].median()), help="Median of the challenges that fail.")
+    c4.metric("Funded, with all attempts", f"{res['funded_any']:.0%}")
+
+    st.markdown("##### 2 · Risk during the challenge")
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Deepest drawdown, typical", f"{df['drawdown'].median():.1%}",
+              help="Lowest point of the account during the first challenge, from its starting value (median trader).")
+    c2.metric("Deepest drawdown, worst case", f"{df['drawdown'].min():.1%}",
+              help="Can go beyond the loss limit when the price jumps past it on the day it is hit.")
+    c3.metric("Loss limit", f"−{contract.max_loss:.0%}" + (f" · daily −{contract.daily_loss:.0%}" if contract.daily_loss else ""))
+    ddh = pd.DataFrame({"dd": df["drawdown"] * 100})
+    st.altair_chart(alt.Chart(ddh).mark_bar(color="#E5484D", opacity=0.8).encode(
+        x=alt.X("dd:Q", bin=alt.Bin(step=1), title="Deepest drawdown during the challenge (% of the account)"),
+        y=alt.Y("count():Q", title="Traders")).properties(height=200), width="stretch")
+
+    st.markdown("##### 3 · Money")
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Fees paid, average", money(df["fees"].mean()))
+    c2.metric("Payouts received, average", money(df["received"].mean()),
+              help="Profit share withdrawn from the funded account, over all traders (zero for those never funded).")
+    c3.metric("Fees for one funded account", money(res["fees_per_funded"]) if np.isfinite(res["fees_per_funded"]) else "never")
+    c4.metric("Average result", money(res["mean_net"]), help="Higher than the typical result when a few traders earn a lot.")
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Worst 10% of traders", money(df["net"].quantile(0.1)))
+    c2.metric("Typical result", money(res["median_net"]))
+    c3.metric("Best 10% of traders", money(df["net"].quantile(0.9)))
+    c4.metric("Return on fees, typical", f"{roi.median():+.0%}" if roi.notna().any() else "–",
+              help="Net result divided by the fees paid, the only money the trader puts in.")
+    step = max(500, round((df["net"].max() - df["net"].min()) / 30 / 500) * 500)
+    nh = df.assign(side=np.where(df["net"] < 0, "lose money", "make money"))
+    st.altair_chart(alt.Chart(nh).mark_bar().encode(
+        x=alt.X("net:Q", bin=alt.Bin(step=step), title=f"Net result after {total_months} months ($)"),
+        y=alt.Y("count():Q", title="Traders"),
+        color=alt.Color("side:N", scale=alt.Scale(domain=["lose money", "make money"], range=["#E5484D", "#30A46C"]),
+                        legend=alt.Legend(orient="top", title=None))).properties(height=220), width="stretch")
+
+    st.markdown("##### 4 · Timing")
+    c1, c2, c3 = st.columns(3)
+    if len(yearly) >= 2:
+        c1.metric("Best year to start", f"{yearly.idxmax()}", help=f"Average result {money(yearly.max())}.")
+        c2.metric("Worst year to start", f"{yearly.idxmin()}", help=f"Average result {money(yearly.min())}.")
+    if len(blocks) >= 2:
+        c3.metric("Losing traders, by 5-year period",
+                  f"{blocks['losing'].min():.0%} – {blocks['losing'].max():.0%}",
+                  help="Lowest and highest share across periods of five start years.")
     by_year = df.assign(year=df["start"].dt.year.astype(str)).groupby("year")["net"].apply(lambda x: (x < 0).mean())
     st.markdown("**Traders who lose money, by start year**")
     st.bar_chart(by_year.rename("losing"), color="#E5484D", height=220, y_label="share")
