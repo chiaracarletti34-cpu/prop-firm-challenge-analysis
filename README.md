@@ -45,6 +45,12 @@ The empirical analyses of chapters 1 and 3 are extended in this repository and i
 
 ---
 
+## Try it: evaluate your prop firm contract
+
+A web app (`app/streamlit_app.py`) applies the method of this project to any contract: choose or edit the rules of a challenge (0, 1 or 2 phases, targets, daily and maximum loss, trailing, best-day rule, fee, refund, split), a market and a strategy (the thesis strategies, well-known classics such as golden cross, RSI, Bollinger, Donchian and MACD with editable settings, Buy & Hold, or your own TradingView strategy uploaded as a trade list). The app replays a challenge started every month on real daily prices and shows how often traders reach the funded account, how many end up losing money and how the result compares with a personal account. Run it locally with `streamlit run app/streamlit_app.py`.
+
+It is a historical simulation, not a forecast, and not financial advice.
+
 ## Contents
 
 | | |
