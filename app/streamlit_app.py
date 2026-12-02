@@ -219,29 +219,15 @@ df = res["paths"]
 st.subheader(f"{strategy} on {instrument}: {len(df)} traders, one starting every month "
              f"from {df['start'].iloc[0]:%b %Y} to {df['start'].iloc[-1]:%b %Y}")
 
-# The finding in plain words, before the numbers
+# The finding in one or two plain sentences; the numbers go in the boxes below
 yearly = df.assign(year=df["start"].dt.year).groupby("year")["net"].mean()
-lines = [f"**{res['losing']:.0%} of traders lose money** with this contract"
-         + (", mostly the fees of challenges they never passed." if res["funded_any"] < 0.5 and res["losing"] >= 0.5
-            else ".")]
+blocks = res["blocks"]
+headline = f"**{res['losing']:.0%} of traders lose money with this contract.**"
 if res["mean_net"] > 0 > res["median_net"]:
-    lines.append(f"The average result is positive ({money(res['mean_net'])}) only because a few traders win big: "
-                 f"the typical trader (median) ends at {money(res['median_net'])}.")
-else:
-    lines.append(f"Average result {money(res['mean_net'])}, typical trader (median) {money(res['median_net'])}.")
-if len(yearly) >= 3 and yearly.max() - yearly.min() > 500:
-    lines.append(f"Timing decides a lot: traders who started in {yearly.idxmax()} averaged {money(yearly.max())}, "
-                 f"those who started in {yearly.idxmin()} {money(yearly.min())}.")
-lines.append(f"Trading the same strategy on a personal account with the money spent on fees would have done "
-             f"better in {1 - res['prop_better']:.0%} of cases.")
-b = res["blocks"]
-if len(b) >= 2 and b["losing"].max() - b["losing"].min() >= 0.05:
-    lo, hi = b["losing"].idxmin(), b["losing"].idxmax()
-    lines.insert(1, f"How uncertain this is: depending on the period, between {b.loc[lo, 'losing']:.0%} "
-                    f"(traders starting {b.loc[lo, 'first']:%Y}–{b.loc[lo, 'last']:%Y}) and {b.loc[hi, 'losing']:.0%} "
-                    f"({b.loc[hi, 'first']:%Y}–{b.loc[hi, 'last']:%Y}) lose money. Challenges started in "
-                    "nearby months overlap, so the traders are not independent cases.")
-(st.error if res["losing"] >= 0.5 else st.warning if res["losing"] >= 0.25 else st.success)("  \n".join(lines))
+    headline += " A few big winners pull the average up: most traders end below it."
+elif len(blocks) >= 2 and blocks["losing"].max() - blocks["losing"].min() >= 0.15:
+    headline += " The result depends a lot on when you start."
+(st.error if res["losing"] >= 0.5 else st.warning if res["losing"] >= 0.25 else st.success)(headline)
 
 m1, m2, m3, m4 = st.columns(4)
 m1.metric(f"One challenge: funded in {challenge_m} months", f"{res['funded_first']:.0%}",
@@ -257,6 +243,17 @@ st.markdown(
     f"- Expected fees to obtain one funded account: **{money(res['fees_per_funded'])}**"
     if np.isfinite(res["fees_per_funded"]) else "- No challenge reached the funded account in time.")
 st.markdown(f"- Traders who reach the funded account, with up to {attempts} attempts: **{res['funded_any']:.0%}**")
+st.markdown(f"- Typical trader (median): **{money(res['median_net'])}**")
+if len(blocks) >= 2:
+    lo, hi = blocks["losing"].idxmin(), blocks["losing"].idxmax()
+    st.markdown(f"- Traders losing money, by period: from **{blocks.loc[lo, 'losing']:.0%}** "
+                f"({blocks.loc[lo, 'first']:%Y}–{blocks.loc[lo, 'last']:%Y}) to **{blocks.loc[hi, 'losing']:.0%}** "
+                f"({blocks.loc[hi, 'first']:%Y}–{blocks.loc[hi, 'last']:%Y}). Challenges started in nearby months "
+                "overlap, so the traders are not independent cases.")
+if len(yearly) >= 3 and yearly.max() - yearly.min() > 500:
+    st.markdown(f"- Best start year: **{yearly.idxmax()}** ({money(yearly.max())} on average); "
+                f"worst: **{yearly.idxmin()}** ({money(yearly.min())}).")
+st.markdown(f"- The prop firm beats the personal account in **{res['prop_better']:.0%}** of cases.")
 if res["trades"] is not None and strategy != CUSTOM:
     st.markdown(f"- The strategy makes about **{res['trades'] / ((load(instrument)[0].index[-1] - load(instrument)[0].index[0]).days / 365.25):.0f} trades a year** on this market.")
 
