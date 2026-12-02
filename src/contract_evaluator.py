@@ -33,7 +33,7 @@ from src.phase11_instruments import INSTRUMENTS, analysis_start, load_instrument
 from src.custom_strategy import CustomCurves
 from src.more_strategies import CATALOGUE
 
-CUSTOM = "Custom (your TradingView strategy)"
+CUSTOM = "Custom (your own strategy or trades)"
 STRATEGIES = list(CATALOGUE) + ["Buy & Hold", CUSTOM]
 
 

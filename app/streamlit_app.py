@@ -86,17 +86,27 @@ c1, c2 = st.columns(2)
 instrument = c1.selectbox("2. Market", list(INSTRUMENTS), index=0)
 strategy = c2.selectbox("3. Strategy", STRATEGIES, index=2,
                         help="The thesis strategies, some well-known classics, Buy & Hold, or your own "
-                             "strategy built on TradingView (Custom).")
+                             "strategy or real trades from TradingView, MetaTrader or cTrader (Custom).")
 
 params, stop, rr, long_only, swap, risk_pct, trades = (), 0.01, 3.0, False, 0.0, 1.0, ()
 if strategy == CUSTOM:
     with st.container(border=True):
-        st.markdown(
-            "**Test your own strategy.** Build it on [TradingView](https://www.tradingview.com/pine-editor/) "
-            "(Pine Editor, or any strategy from the public library), on a **daily chart of the same market** "
-            "chosen here, with as much history as possible. Then open **Strategy Tester → List of trades → "
-            "Export** and upload the CSV file below.")
-        up = st.file_uploader("TradingView trade list (CSV)", type=["csv"])
+        st.markdown("**Test your own strategy or your real trades.** Export the list of closed trades from "
+                    "your platform, on the **same market chosen here**, and upload it. The format is "
+                    "recognised automatically.")
+        tv, mt4, mt5, ct = st.tabs(["TradingView", "MetaTrader 4", "MetaTrader 5", "cTrader"])
+        tv.markdown("Build or open a strategy in the [Pine Editor](https://www.tradingview.com/pine-editor/) "
+                    "on a **daily chart** with as much history as possible. Then **Strategy Tester → "
+                    "List of trades → Export** (CSV).")
+        mt4.markdown("Real or demo account: **Terminal → Account History** → right click → "
+                     "**Save as Detailed Report** (HTML).  \nStrategy Tester (expert advisor): **Report** "
+                     "tab → right click → **Save as Report** (HTML).")
+        mt5.markdown("Real or demo account: **Toolbox → History** → right click → **Report** → HTML or "
+                     "Open XML (Excel).  \nStrategy Tester: **Backtest** tab → right click → "
+                     "**Report** → HTML or Open XML.")
+        ct.markdown("Account: **History** tab → export (CSV or Excel).  \ncBot backtest in "
+                    "[cTrader Algo](https://ctrader.com/algo/): **History** tab of the backtest → export.")
+        up = st.file_uploader("Trade list", type=["csv", "txt", "xlsx", "xls", "htm", "html"])
         u1, u2 = st.columns(2)
         stop = u1.number_input("Stop loss used by the strategy (% of price)", 0.1, 20.0, 1.0, 0.1,
                                help="Each trade is sized so that a move equal to this stop costs the risk "
@@ -109,13 +119,13 @@ if strategy == CUSTOM:
             st.info("Upload a trade list to see the results.")
             st.stop()
         try:
-            table = read_trades(up.getvalue())
+            table = read_trades(up.getvalue(), up.name)
         except Exception as e:  # noqa: BLE001
             st.error(f"Could not read the file: {e}")
             st.stop()
         trades = as_key(table)
-        st.success(f"{len(table)} closed trades read, from {table['entry_date'].min():%d %b %Y} "
-                   f"to {table['exit_date'].max():%d %b %Y} "
+        st.success(f"{table.attrs['source'][0].upper() + table.attrs['source'][1:]}: {len(table)} closed trades, from "
+                   f"{table['entry_date'].min():%d %b %Y} to {table['exit_date'].max():%d %b %Y} "
                    f"({(table['direction'] > 0).sum()} long, {(table['direction'] < 0).sum()} short).")
 elif strategy == "Buy & Hold":
     swap = st.slider("Financing cost of the position (% a year)", 0.0, 8.0, 3.0, 0.5,

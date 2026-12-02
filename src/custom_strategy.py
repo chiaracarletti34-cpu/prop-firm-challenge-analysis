@@ -1,9 +1,12 @@
 """
 custom_strategy.py — a strategy built by the user on TradingView, read from its trade list.
 
-On TradingView: open the strategy on a daily chart, then Strategy Tester ->
-List of trades -> Export (CSV). The app reads that file and replays the trades
-under the rules of the chosen prop firm contract.
+Accepted files (CSV, Excel or HTML), recognised automatically:
+- TradingView: Strategy Tester -> List of trades -> Export;
+- MetaTrader 4: account history (Detailed statement) or Strategy Tester report;
+- MetaTrader 5: account history report (Positions) or Strategy Tester report (Deals);
+- cTrader: History tab or backtest history, exported.
+The app replays the trades under the rules of the chosen prop firm contract.
 
 How the trades are turned into an equity curve:
 - each trade risks the same amount: the position is sized so that a move equal to
@@ -15,8 +18,7 @@ How the trades are turned into an equity curve:
   the daily and maximum loss limits are checked day by day as for the other strategies. On the exit day the
   trade closes exactly at its exit price.
 
-Also accepted: a simple CSV with the columns side, entry_date, entry_price,
-exit_date, exit_price (side = long/short), like data/tradingview/.
+A simple CSV with side, entry_date, entry_price, exit_date, exit_price also works.
 """
 
 import io
@@ -25,62 +27,200 @@ import numpy as np
 import pandas as pd
 
 
-def _col(df, *starts):
-    for c in df.columns:
-        if any(str(c).strip().lower().startswith(s) for s in starts):
-            return c
+# ─── Reading the file ─────────────────────────────────────────
+
+def _norm(c) -> str:
+    return " ".join(str(c).replace("\xa0", " ").replace("/", " ").replace("_", " ").split()).lower()
+
+
+def _num(x: pd.Series) -> pd.Series:
+    """Numbers as written by trading platforms: '1 234.56', '1,234.56', '1234,56'."""
+    t = x.astype(str).str.replace("\xa0", "").str.replace(" ", "").str.strip()
+    both = t.str.contains(",") & t.str.contains(r"\.")
+    t = t.where(~both, t.str.replace(",", ""))
+    t = t.where(both | ~t.str.contains(","), t.str.replace(",", "."))
+    return pd.to_numeric(t, errors="coerce")
+
+
+def _dates(x: pd.Series) -> pd.Series:
+    t = x.astype(str).str.strip().str.replace(r"^(\d{4})\.(\d{1,2})\.(\d{1,2})", r"\1-\2-\3", regex=True)
+    dayfirst = t.str.contains(r"^\d{1,2}[/.]\d{1,2}[/.]\d{4}").mean() > 0.5
+    t = t.str.replace(r"^(\d{1,2})\.(\d{1,2})\.(\d{4})", r"\1/\2/\3", regex=True)
+    d = pd.to_datetime(t, errors="coerce", dayfirst=dayfirst, format="mixed")
+    if getattr(d.dt, "tz", None) is not None:
+        d = d.dt.tz_localize(None)
+    return d
+
+
+def _tables(data: bytes, filename: str) -> list:
+    """Every table in the file, with no header assumed (row 0 = first row of the table)."""
+    name = (filename or "").lower()
+    if name.endswith((".xlsx", ".xls")):
+        return list(pd.read_excel(io.BytesIO(data), sheet_name=None, header=None, dtype=str).values())
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        text = data.decode("utf-16")
+    else:
+        text = data.decode("utf-8-sig", errors="replace")
+    if name.endswith((".htm", ".html")) or "<table" in text[:200000].lower():
+        return pd.read_html(io.StringIO(text), header=None, flavor="lxml")
+    first = text.splitlines()[0] if text else ""
+    sep = max([",", ";", "\t"], key=first.count)
+    return [pd.read_csv(io.StringIO(text), sep=sep, header=None, dtype=str, engine="python")]
+
+
+def _blocks(table: pd.DataFrame):
+    """Split a table into (header, rows) blocks: a header is a row whose cells look like
+    column names (a report can hold several sections, e.g. Orders, Deals, Positions)."""
+    t = table.astype(str).replace({"nan": "", "None": ""})
+    keys = ("time", "date", "price", "type", "direction", "side", "trade", "ticket",
+            "position", "deal", "order", "symbol", "profit", "volume", "size")
+    heads = [i for i in range(len(t))
+             if sum(any(k in _norm(v) for k in keys) for v in t.iloc[i] if v) >= 3]
+    for n, h in enumerate(heads):
+        end = heads[n + 1] if n + 1 < len(heads) else len(t)
+        body = t.iloc[h + 1:end]
+        body = body[(body != "").sum(axis=1) >= 3]          # drop section titles and totals
+        cols, seen = [], {}
+        for v in t.iloc[h]:
+            k = _norm(v)
+            seen[k] = seen.get(k, 0) + 1
+            cols.append(k if seen[k] == 1 else f"{k} {seen[k]}")
+        if len(body):
+            yield pd.DataFrame(body.values, columns=cols)
+
+
+def _find(cols, *names):
+    for name in names:
+        for c in cols:
+            if c == name or c.startswith(name):
+                return c
     return None
 
 
-def read_trades(data) -> pd.DataFrame:
-    """TradingView 'List of trades' export (or the simple format) -> one row per closed trade:
-    direction (+1 long, -1 short), entry_date, entry_price, exit_date, exit_price."""
-    if isinstance(data, (bytes, bytearray)):
-        data = io.BytesIO(data)
-    raw = pd.read_csv(data, sep=None, engine="python", encoding="utf-8-sig")
-    raw.columns = [str(c).strip() for c in raw.columns]
+def _side(x: pd.Series) -> pd.Series:
+    t = x.astype(str).str.lower()
+    return pd.Series(np.select([t.str.contains("buy|long"), t.str.contains("sell|short")], [1, -1], 0),
+                     index=x.index)
 
-    if {"side", "entry_date", "entry_price", "exit_date", "exit_price"} <= set(raw.columns):
-        out = pd.DataFrame({
-            "direction": np.where(raw["side"].str.lower().str.startswith("s"), -1, 1),
-            "entry_date": pd.to_datetime(raw["entry_date"]),
-            "entry_price": raw["entry_price"].astype(float),
-            "exit_date": pd.to_datetime(raw["exit_date"]),
-            "exit_price": raw["exit_price"].astype(float),
-        })
-    else:
-        n, typ, date, price = (_col(raw, "trade"), _col(raw, "type"),
-                               _col(raw, "date"), _col(raw, "price"))
-        sig = _col(raw, "signal")
-        if None in (n, typ, date, price):
-            raise ValueError("This does not look like a TradingView 'List of trades' export: "
-                             "the columns Trade #, Type, Date/Time and Price are needed.")
-        df = raw[[n, typ, date, price] + ([sig] if sig else [])].copy()
-        df.columns = ["n", "type", "date", "price"] + (["signal"] if sig else [])
-        df["type"] = df["type"].astype(str).str.lower()
-        df["date"] = pd.to_datetime(df["date"])
-        df["price"] = pd.to_numeric(df["price"].astype(str).str.replace(",", ""), errors="coerce")
-        rows = []
-        for _, g in df.groupby("n", sort=False):
-            entry = g[g["type"].str.startswith("entry")]
-            exit_ = g[g["type"].str.startswith("exit")]
-            if entry.empty or exit_.empty:
-                continue
-            if "signal" in g and str(exit_["signal"].iloc[0]).strip().lower() == "open":
-                continue                                  # trade still open at the end of the data
-            rows.append({
-                "direction": -1 if "short" in entry["type"].iloc[0] else 1,
-                "entry_date": entry["date"].iloc[0], "entry_price": entry["price"].iloc[0],
-                "exit_date": exit_["date"].iloc[0], "exit_price": exit_["price"].iloc[0],
-            })
-        out = pd.DataFrame(rows)
 
-    if out.empty:
-        raise ValueError("No closed trades found in the file.")
+def _from_positions(df: pd.DataFrame):
+    """One row per trade: open time and price, close time and price, direction.
+    MetaTrader 4 account statements, MetaTrader 5 'Positions', cTrader history, simple CSV."""
+    c = list(df.columns)
+    ot = _find(c, "open time", "opening time", "entry time", "entry date", "open date", "time", "date")
+    ct = _find(c, "close time", "closing time", "exit time", "exit date", "close date", "time 2", "date 2")
+    op = _find(c, "open price", "opening price", "entry price", "price")
+    cp = _find(c, "close price", "closing price", "exit price", "price 2")
+    side = _find(c, "opening direction", "direction", "side", "type", "trade type")
+    if None in (ot, ct, op, cp, side) or ot == ct or op == cp:
+        return None
+    d = _side(df[side])
+    out = pd.DataFrame({"direction": d, "entry_date": _dates(df[ot]), "entry_price": _num(df[op]),
+                        "exit_date": _dates(df[ct]), "exit_price": _num(df[cp])})
+    return out[d != 0]
+
+
+def _from_tradingview(df: pd.DataFrame):
+    c = list(df.columns)
+    n, typ, date, price = _find(c, "trade #", "trade"), _find(c, "type"), _find(c, "date time", "date"), _find(c, "price")
+    sig = _find(c, "signal")
+    if None in (n, typ, date, price):
+        return None
+    t = df[typ].astype(str).str.lower()
+    if not t.str.startswith(("entry", "exit")).any():
+        return None
+    rows = []
+    for _, g in df.assign(_t=t, _d=_dates(df[date]), _p=_num(df[price])).groupby(n, sort=False):
+        e, x = g[g["_t"].str.startswith("entry")], g[g["_t"].str.startswith("exit")]
+        if e.empty or x.empty or (sig and str(x[sig].iloc[0]).strip().lower() == "open"):
+            continue                                      # trade still open at the end of the data
+        rows.append({"direction": -1 if "short" in e["_t"].iloc[0] else 1,
+                     "entry_date": e["_d"].iloc[0], "entry_price": e["_p"].iloc[0],
+                     "exit_date": x["_d"].iloc[0], "exit_price": x["_p"].iloc[0]})
+    return pd.DataFrame(rows)
+
+
+def _from_mt5_deals(df: pd.DataFrame):
+    """MetaTrader 5 Strategy Tester report, 'Deals' table: one row per deal, 'in' opens
+    a position and 'out' closes it (positions matched in order, per symbol)."""
+    c = list(df.columns)
+    time, typ, dirn, price = _find(c, "time"), _find(c, "type"), _find(c, "direction"), _find(c, "price")
+    sym = _find(c, "symbol")
+    if None in (time, typ, dirn, price):
+        return None
+    dd = df[dirn].astype(str).str.lower().str.strip()
+    if not dd.isin(["in", "out", "in/out", "out by"]).any():
+        return None
+    syms = df[sym].astype(str) if sym else pd.Series("", index=df.index)
+    open_, rows = {}, []
+    for d, p, s, dr, sy in zip(_dates(df[time]), _num(df[price]), _side(df[typ]), dd, syms):
+        if s == 0:
+            continue                                      # balance, deposit, credit rows
+        q = open_.setdefault(sy, [])
+        if dr in ("out", "out by", "in/out") and q:
+            e = q.pop(0)
+            rows.append({"direction": e[0], "entry_date": e[1], "entry_price": e[2],
+                         "exit_date": d, "exit_price": p})
+        if dr in ("in", "in/out"):
+            q.append((s, d, p))
+    return pd.DataFrame(rows)
+
+
+def _from_mt4_tester(df: pd.DataFrame):
+    """MetaTrader 4 Strategy Tester 'Results': rows buy/sell open an order, rows
+    s/l, t/p, close or close at stop close the same order number."""
+    c = list(df.columns)
+    time, typ, order, price = _find(c, "time"), _find(c, "type"), _find(c, "order"), _find(c, "price")
+    if None in (time, typ, order, price):
+        return None
+    t = df[typ].astype(str).str.lower().str.strip()
+    if not t.isin(["s/l", "t/p", "close", "close at stop"]).any():
+        return None
+    df = df.assign(_t=t, _d=_dates(df[time]), _p=_num(df[price]))
+    rows = []
+    for _, g in df.groupby(order, sort=False):
+        e = g[g["_t"].isin(["buy", "sell"])]
+        x = g[g["_t"].isin(["s/l", "t/p", "close", "close at stop"])]
+        if len(e) and len(x):
+            rows.append({"direction": 1 if e["_t"].iloc[0] == "buy" else -1,
+                         "entry_date": e["_d"].iloc[0], "entry_price": e["_p"].iloc[0],
+                         "exit_date": x["_d"].iloc[0], "exit_price": x["_p"].iloc[0]})
+    return pd.DataFrame(rows)
+
+
+PARSERS = [("TradingView trade list", _from_tradingview),
+           ("MetaTrader 5 report (deals)", _from_mt5_deals),
+           ("MetaTrader 4 Strategy Tester report", _from_mt4_tester),
+           ("trade history (MetaTrader, cTrader or other platform)", _from_positions)]
+
+
+def read_trades(data, filename: str = "trades.csv") -> pd.DataFrame:
+    """Trade list from TradingView, MetaTrader 4/5 or cTrader (CSV, Excel or HTML report)
+    -> one row per closed trade: direction (+1 long, -1 short), entry_date, entry_price,
+    exit_date, exit_price. The attribute .attrs['source'] says which format was found."""
+    if hasattr(data, "read"):
+        data = data.read()
+    best, source = None, None
+    for table in _tables(bytes(data), filename):
+        for block in _blocks(table):
+            for name, parse in PARSERS:
+                try:
+                    out = parse(block)
+                except Exception:  # noqa: BLE001 - a block in another format
+                    out = None
+                if out is not None and len(out) and (best is None or len(out) > len(best)):
+                    best, source = out, name
+                    break
+    if best is None or best.empty:
+        raise ValueError("No closed trades found. Upload the trade list exported from TradingView "
+                         "(List of trades), MetaTrader 4/5 (account history or Strategy Tester report) "
+                         "or cTrader (History).")
+    out = best.dropna().copy()
     for c in ("entry_date", "exit_date"):
-        out[c] = out[c].dt.tz_localize(None) if out[c].dt.tz is not None else out[c]
         out[c] = out[c].dt.normalize()
-    out = out.dropna().sort_values("entry_date").reset_index(drop=True)
+    out = out[(out["entry_price"] > 0) & (out["exit_price"] > 0) & (out["exit_date"] >= out["entry_date"])]
+    out = out.sort_values("entry_date").reset_index(drop=True)
+    out.attrs["source"] = source
     return out
 
 
