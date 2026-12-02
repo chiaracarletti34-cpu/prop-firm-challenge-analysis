@@ -212,46 +212,45 @@ df = res["paths"]
 
 # ─── Results ───────────────────────────────────────────────
 
-st.subheader(f"{strategy} on {instrument}: {len(df)} traders, one starting every month "
-             f"from {df['start'].iloc[0]:%b %Y} to {df['start'].iloc[-1]:%b %Y}")
+st.subheader(f"{strategy} on {instrument}")
+st.caption(f"{len(df)} traders, one starting every month from {df['start'].iloc[0]:%b %Y} to "
+           f"{df['start'].iloc[-1]:%b %Y}. Hover on ? for details.")
 
 yearly = df.assign(year=df["start"].dt.year).groupby("year")["net"].mean()
 blocks = res["blocks"]
 
-m1, m2, m3, m4 = st.columns(4)
-m1.metric(f"One challenge: funded in {challenge_m} months", f"{res['funded_first']:.0%}",
-          help="Share of challenges started in a given month that pass every phase in time.")
-m2.metric("Traders who lose money", f"{res['losing']:.0%}",
-          help=f"After all attempts, fees, payouts and the fee refund, over {months + funded_m} months.")
-m3.metric("Average net result", money(res["mean_net"]), help=f"Median: {money(res['median_net'])}")
-m4.metric(f"Personal account (${res['deposit']:,.0f})", money(res["mean_personal"]),
-          help="Same strategy and period on a personal account funded with the maximum spent on fees "
-               "(risk 1% per trade; Buy & Hold: the money is invested without leverage).")
-
-st.markdown(
-    f"- Expected fees to obtain one funded account: **{money(res['fees_per_funded'])}**"
-    if np.isfinite(res["fees_per_funded"]) else "- No challenge reached the funded account in time.")
-st.markdown(f"- Traders who reach the funded account, with up to {attempts} attempts: **{res['funded_any']:.0%}**")
-st.markdown(f"- Typical trader (median): **{money(res['median_net'])}**")
 roi = df["net"] / df["fees"].where(df["fees"] > 0)
-if roi.notna().any():
-    st.markdown(f"- Return on the money spent on fees: **{roi.median():+.0%}** for the typical trader, "
-                f"**{roi.mean():+.0%}** on average.")
 worst10 = df["net"].quantile(0.10)
-st.markdown(f"- Risk: the most a trader can lose is the fees paid, at most **{money(contract.fee * trader.max_attempts)}** "
-            f"({trader.max_attempts} attempts); the worst 10% of traders ended at **{money(worst10)}** or below.")
+period = ""
 if len(blocks) >= 2:
     lo, hi = blocks["losing"].idxmin(), blocks["losing"].idxmax()
-    st.markdown(f"- Traders losing money, by period: from **{blocks.loc[lo, 'losing']:.0%}** "
-                f"({blocks.loc[lo, 'first']:%Y}–{blocks.loc[lo, 'last']:%Y}) to **{blocks.loc[hi, 'losing']:.0%}** "
-                f"({blocks.loc[hi, 'first']:%Y}–{blocks.loc[hi, 'last']:%Y}). Challenges started in nearby months "
-                "overlap, so the traders are not independent cases.")
-if len(yearly) >= 3 and yearly.max() - yearly.min() > 500:
-    st.markdown(f"- Best start year: **{yearly.idxmax()}** ({money(yearly.max())} on average); "
-                f"worst: **{yearly.idxmin()}** ({money(yearly.min())}).")
-st.markdown(f"- The prop firm beats the personal account in **{res['prop_better']:.0%}** of cases.")
-if res["trades"] is not None and strategy != CUSTOM:
-    st.markdown(f"- The strategy makes about **{res['trades'] / ((load(instrument)[0].index[-1] - load(instrument)[0].index[0]).days / 365.25):.0f} trades a year** on this market.")
+    period = (f" By period: from {blocks.loc[lo, 'losing']:.0%} ({blocks.loc[lo, 'first']:%Y}–{blocks.loc[lo, 'last']:%Y}) "
+              f"to {blocks.loc[hi, 'losing']:.0%} ({blocks.loc[hi, 'first']:%Y}–{blocks.loc[hi, 'last']:%Y}).")
+best = (f" Best start year {yearly.idxmax()} ({money(yearly.max())} on average), worst {yearly.idxmin()} "
+        f"({money(yearly.min())}).") if len(yearly) >= 3 else ""
+
+m1, m2, m3, m4 = st.columns(4, border=True)
+m1.metric("Pass the challenge", f"{res['funded_first']:.0%}",
+          help=f"Share of single challenges that pass every phase within {challenge_m} months. "
+               f"With up to {attempts} attempts, {res['funded_any']:.0%} of traders get a funded account.")
+m2.metric("Traders who lose money", f"{res['losing']:.0%}",
+          help=f"After all attempts, fees, payouts and the fee refund, over {months + funded_m} months." + period)
+m3.metric("Typical result", money(res["median_net"]),
+          help=f"Median trader after {months + funded_m} months. Average: {money(res['mean_net'])}." + best)
+m4.metric("Worst 10% of traders", money(worst10),
+          help=f"One trader in ten ends at this result or below. The most a trader can lose is the fees: "
+               f"up to {money(contract.fee * trader.max_attempts)} with {trader.max_attempts} attempts.")
+
+n1, n2, n3 = st.columns(3, border=True)
+n1.metric("Cost to get funded", money(res["fees_per_funded"]) if np.isfinite(res["fees_per_funded"]) else "never",
+          help="Fees paid on average for each funded account obtained.")
+n2.metric("Return on fees", f"{roi.median():+.0%}" if roi.notna().any() else "–",
+          help=f"Typical trader: net result divided by the fees paid (the only money the trader puts in). "
+               f"Average: {roi.mean():+.0%}." if roi.notna().any() else None)
+n3.metric("Better than a personal account", f"{res['prop_better']:.0%}",
+          help=f"Share of traders for whom the prop firm beat trading the same strategy on a personal account "
+               f"of {money(res['deposit'])} (the most spent on fees; risk 1% per trade; Buy & Hold without "
+               f"leverage). Personal account, average: {money(res['mean_personal'])}.")
 
 left, right = st.columns(2)
 with left:
