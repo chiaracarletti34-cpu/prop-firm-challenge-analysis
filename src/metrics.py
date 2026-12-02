@@ -58,9 +58,13 @@ def compute_metrics(trades: pd.DataFrame, equity: pd.Series, prices: pd.DataFram
     eq = equity.loc[cfg.start:]
     dd_usd, dd_pct = max_drawdown(eq)
 
-    # Challenge outcome: what happens first, the target or the maximum loss?
+    # Challenge outcome: what happens first, the target or a loss limit? With
+    # daily_loss_ends (FTMO) a day closing beyond the daily limit also fails the challenge.
     above = eq[eq >= cap + cfg.profit_target]
-    below = eq[eq <= cap - cfg.max_loss]
+    breach = eq <= cap - cfg.max_loss
+    if getattr(cfg, "daily_loss_ends", False):
+        breach |= eq - eq.shift(1).fillna(cap) <= -cfg.daily_loss_limit
+    below = eq[breach]
     if len(above) and (not len(below) or above.index[0] < below.index[0]):
         outcome, outcome_date = "Passed", str(above.index[0].date())
     elif len(below):

@@ -9,7 +9,8 @@ the REAL price sequence is used. Each challenge sees the market exactly as it un
 from that month on, with its good and bad periods.
 
 RULES (FTMO 2-Step, $200,000 account, thesis Table 7):
-- Phase 1 (Challenge): target +10%, maximum loss -10%, daily loss -5%
+- Phase 1 (Challenge): target +10%, maximum loss -10%, daily loss -5% (a day closing
+  $10,000 or more below the previous close fails the challenge)
 - Phase 2 (Verification): starts the day after phase 1 is passed, on a new account,
   with a +5% target
 - "Funded" = both phases passed
@@ -43,10 +44,16 @@ COST = 0.0002
 FEE = 1_080.0
 
 
-def outcome(equity: pd.Series, cap: float, target: float, max_loss: float):
-    """What happens first: target or maximum loss? Returns (outcome, date)."""
+def outcome(equity: pd.Series, cap: float, target: float, max_loss: float,
+            daily_loss: float = 10_000.0):
+    """What happens first: target, maximum loss or daily loss? Returns (outcome, date).
+
+    The daily loss is a breach of the rules, as at FTMO: a day that closes `daily_loss`
+    or more below the previous close ends the challenge (the backtest engine only stops
+    trading for the rest of that day)."""
     above = equity[equity >= cap + target]
-    below = equity[equity <= cap - max_loss]
+    prev = equity.shift(1).fillna(cap)
+    below = equity[(equity <= cap - max_loss) | (equity - prev <= -daily_loss)]
     if len(above) and (not len(below) or above.index[0] < below.index[0]):
         return "passed", above.index[0]
     if len(below):
@@ -64,7 +71,8 @@ def one_challenge(signals: pd.DataFrame, start: pd.Timestamp, cost: float = COST
     window = signals.loc[day_before: deadline + pd.Timedelta(days=10)]
     _, eq1 = run_backtest(window, cfg1)
     eq1 = eq1.loc[start:deadline]
-    o1, d1 = outcome(eq1, cfg1.initial_capital, cfg1.profit_target, cfg1.max_loss)
+    o1, d1 = outcome(eq1, cfg1.initial_capital, cfg1.profit_target, cfg1.max_loss,
+                     cfg1.daily_loss_limit)
 
     row = {"start": start.date(), "phase 1": o1, "phase 1 date": d1.date() if d1 is not None else None,
            "phase 2": "-", "phase 2 date": None, "outcome": o1 if o1 != "passed" else None, "months": np.nan}
@@ -81,7 +89,8 @@ def one_challenge(signals: pd.DataFrame, start: pd.Timestamp, cost: float = COST
         window2 = signals.loc[d1: deadline + pd.Timedelta(days=10)]
         _, eq2 = run_backtest(window2, cfg2)
         eq2 = eq2.loc[start2:deadline]
-        o2, d2 = outcome(eq2, cfg2.initial_capital, cfg2.profit_target, cfg2.max_loss)
+        o2, d2 = outcome(eq2, cfg2.initial_capital, cfg2.profit_target, cfg2.max_loss,
+                         cfg2.daily_loss_limit)
         row.update({"phase 2": o2, "phase 2 date": d2.date() if d2 is not None else None})
         if o2 == "passed":
             row.update({"outcome": "funded", "months": round((d2 - start).days / 30.44, 1)})

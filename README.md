@@ -12,7 +12,7 @@ This repository extends the empirical part of my bachelor's thesis in Business E
 2. **The SMA crossover strategies have no robust edge.** On gold only 1 of 22 moving-average pairs shows a significant edge, about what chance would produce, and the same holds on the other markets. Optimising parameters does not help out of sample. [§4, §6]
 3. **Passing a challenge depends mostly on the market trend after the start date, not on the strategy.** With a challenge started every month since 2005, simply buying and holding the S&P 500, the DAX or gold gets funded in about half of the months, more than any active strategy on those markets. [§5, §8]
 4. **For most traders the prop firm is a cost.** Including retries, fees, a 90% profit split and the fee refund, in 18 of 21 instrument–strategy combinations at least 80% of traders lose money; with the thesis strategy on gold, 91% do. The prop firm pays off only with an edge on a strongly rising asset (gold, Bitcoin), through leverage. [§9]
-5. **Simulations and optimised backtests overstate the chances.** A Monte Carlo that draws trades at random gave one strategy an 86% chance of passing; the real price sequence gives 52%. An optimised backtest overstates what a trader gets on unseen data by 17–45%. [§5, §6]
+5. **A simulation is only as good as the period it is built on, and optimised backtests overstate the chances.** A Monte Carlo built on the 2022–2026 trades, with no time limit, gives one strategy an 86% chance of passing; challenges started every month since 2005 on the real price sequence, closed within 24 months, give 52%. The two numbers are not comparable: with the same trades and the same 24-month limit the Monte Carlo gives 39%, so the gap comes from the period (2022–2026 was a strong gold bull market) and the time limit, not from drawing trades at random. An optimised backtest overstates what a trader gets on unseen data by 17–45%. [§2, §5, §6]
 6. **The price of a challenge depends on the account size and on the firm.** The thesis pricing regression is replicated exactly (R² 0.78); in logs the model explains 93% of prices, with a 1% larger account costing about 0.75% more. For identical contract terms, FTMO charges more than twice the average firm and FundingPips about 40% less; with only 7 firms, the profit-split effect becomes borderline. [§10]
 7. **The results hold beyond FTMO 2-Step.** The same analyses (a challenge started every month and the trader's full economics) were repeated under three other challenge designs used by FTMO, The5ers and FundingPips: a one-phase challenge with an end-of-day trailing drawdown, a two-phase challenge with an 8% first target, and a one-phase challenge with a 6% maximum loss. Under every design, in at least 15 of 21 instrument–strategy combinations four traders in five or more lose money. [§11]
 
@@ -140,11 +140,11 @@ A web app (`app/streamlit_app.py`) applies the method of this project to any con
 The heatmap shows the probability of passing phase 1 for each combination of win rate and risk/reward. The dashed line is the break-even win rate. The thesis assumption (X) sits deep in the green area; the real SMA strategies sit below or on the break-even line.
 
 - With the **assumed** win rate the challenge looks almost certain. With the **real** trades of the long/short strategy, a trader needs on average 8.6 attempts and about $9,300 in fees to get a funded account. Repeated attempts erode the gain, as argued in thesis §3.1.
-- **Position sizing changes the picture.** With 1 ounce per trade (the thesis setup), the risk per trade is about $15–100, roughly 0.1–0.5% of the $20,000 capital, so the +10% target is out of reach for every active strategy. With $2,000 per trade, as assumed in Strategy X, Buy the Dip passes in 86% of simulations. The 1-ounce backtest therefore answers *"is the strategy profitable?"*, while the Monte Carlo answers *"would it pass the challenge with the sizing of Strategy X?"*.
+- **Position sizing changes the picture.** With 1 ounce per trade (the thesis setup), the risk per trade is about $15–100, roughly 0.1–0.5% of the $20,000 capital, so the +10% target is out of reach for every active strategy. With $2,000 per trade, as assumed in Strategy X, Buy the Dip passes in 86% of simulations (trades of 2022–2026 only, no time limit: section 5 compares this number with the real price sequence). The 1-ounce backtest therefore answers *"is the strategy profitable?"*, while the Monte Carlo answers *"would it pass the challenge with the sizing of Strategy X?"*.
 
 ### 3. With the real FTMO rules — only Buy the Dip passes, after two years
 
-The thesis backtest used 1 ounce on $20,000, so each trade risked only $15–100. Here every strategy runs on the actual $200,000 FTMO account, risking **$2,000 per trade** (the Strategy X sizing), with the real limits ($10,000 daily loss, $20,000 maximum loss, $20,000 target). Strategy Y (stop loss 1%, take profit 1%), which the thesis only simulated in Excel, is tested on real data for the first time. Every case is run with and without estimated transaction costs (0.02% per round trip).
+The thesis backtest used 1 ounce on $20,000, so each trade risked only $15–100. Here every strategy runs on the actual $200,000 FTMO account, risking **$2,000 per trade** (the Strategy X sizing), with the real limits ($10,000 daily loss, $20,000 maximum loss, $20,000 target). As at FTMO, a day closing $10,000 or more below the previous close ends the challenge. Strategy Y (stop loss 1%, take profit 1%), which the thesis only simulated in Excel, is tested on real data for the first time. Every case is run with and without estimated transaction costs (0.02% per round trip).
 
 | | Rule | Win rate | Break-even | Net P&L (with costs) | Outcome |
 |---|---|---|---|---|---|
@@ -192,13 +192,13 @@ The thesis tested 4 years and 39 trades, too few for statistical tests, all in a
 
 ### 5. A challenge started every month since 2005 — timing decides more than skill
 
-A new FTMO challenge is started on the first trading day of every month from January 2005 to May 2024 (233 challenges per strategy), on the **actual price sequence** from that month onwards. Each challenge follows the full FTMO 2-Step rules: phase 1 (+10% target, −10% maximum loss), then phase 2 on a fresh account (+5% target). A trader is **funded** after passing both. If neither the target nor the maximum loss is hit within 24 months, the challenge is counted as *not concluded*. Strategy X rules, $2,000 risk per trade, costs included.
+A new FTMO challenge is started on the first trading day of every month from January 2005 to May 2024 (233 challenges per strategy), on the **actual price sequence** from that month onwards. Each challenge follows the full FTMO 2-Step rules: phase 1 (+10% target, −10% maximum loss, −5% daily loss), then phase 2 on a fresh account (+5% target). A trader is **funded** after passing both. If neither the target nor a loss limit is hit within 24 months, the challenge is counted as *not concluded*. Strategy X rules, $2,000 risk per trade, costs included.
 
 | | Long/Short | Long Only | Buy the Dip |
 |---|---|---|---|
-| Funded within 24 months | 9.4% | 5.6% | **51.9%** |
-| Funded within 12 months | 0.0% | 0.0% | 18.9% |
-| Failed (maximum loss hit) | 8.6% | 0.0% | 14.6% |
+| Funded within 24 months | 9.4% | 5.6% | **51.9%** (121 of 233) |
+| Funded within 12 months | 0.0% | 0.0% | 18.9% (44 of 233) |
+| Failed (maximum or daily loss hit) | 8.6% | 0.0% | 14.6% |
 | Not concluded after 24 months | 82.0% | 94.4% | 33.5% |
 | Median months to funded | 21.2 | 19.6 | 13.8 |
 | Expected attempts / fees for one funded account | 10.6 / $11,438 | 17.9 / $19,357 | 1.9 / $2,080 |
@@ -214,7 +214,16 @@ A new FTMO challenge is started on the first trading day of every month from Jan
 - With the SMA strategies, **nine challenges out of ten go nowhere** in two years: the account neither reaches the target nor hits the maximum loss. A trader would need on average 10–18 attempts, and $11,000–19,000 in fees, for one funded account.
 - Even the best strategy, Buy the Dip, gets funded in **about half** of the starting months, and in fewer than one in five within a year.
 - **The start date matters as much as the strategy.** Buy the Dip started in 2005 or in 2012 fails; started in 2007–2010 or 2016 it is funded. With the same rules and the same strategy, the outcome depends on what the market does next, which the trader cannot know in advance.
-- **The Monte Carlo overestimated the chances.** Section 2 gave Buy the Dip an 86% probability; the real price sequence gives 52%. Drawing trades at random breaks up the long bad periods (2012–2015) that sink a challenge. For this reason the trader economics in section 9 use the real price sequence, not random draws.
+- **The 86% of section 2 and the 52% here answer different questions.** The Monte Carlo draws the 136 trades of 2022–2026 (a strong gold bull market) with no time limit; here challenges start every month since 2005 and must end within 24 months. Changing one assumption at a time (`phase9b_mc_vs_real.py`):
+
+  | Buy the Dip | Funded | Failed | Not concluded |
+  |---|---|---|---|
+  | Monte Carlo, trades 2022–2026, no time limit (section 2) | 86.5% | – | – |
+  | Monte Carlo, all trades 2005–2026, no time limit | 67.9% | – | – |
+  | Monte Carlo, all trades 2005–2026, 24 months (about 46 trades), daily loss | 39.4% | 29.6% | 31.1% |
+  | Real price sequence, 24 months, daily loss (this section) | 51.9% | 14.6% | 33.5% |
+
+  On like-for-like terms the Monte Carlo does not overstate the chances: most of the gap comes from the period and the time limit. Random draws do change the shape of the result, with more failures and fewer funded accounts, because they scatter the large losses that in reality cluster in a few periods. The trader economics in section 9 use the real price sequence.
 - Challenges starting in neighbouring months share most of their price history, so these are not 233 independent experiments: the figures describe how often a challenge would have succeeded across history, not precise probabilities.
 
 ### 6. Parameters and walk-forward — the SMA strategies have no robust edge, and optimising does not create one
@@ -316,10 +325,10 @@ The alternative is a **personal account**: the same trader deposits $5,400 (the 
 | Selected results | Funded | Net (mean / median) | Traders losing money | If the firm fails to pay in 10% of cases | Personal account, mean |
 |---|---|---|---|---|---|
 | Gold — Long/Short SMA (thesis) | 8.6% | −$1,064 / −$2,160 | 91% | −$1,172 | +$322 |
-| Gold — Buy the Dip | 86.6% | +$12,259 / +$9,971 | 24% | +$10,868 | +$969 |
+| Gold — Buy the Dip | 86.6% | +$12,364 / +$9,971 | 24% | +$10,960 | +$969 |
 | Bitcoin — Buy the Dip | 100% | +$24,405 / +$16,707 | 12% | +$21,809 | +$2,099 |
 | DAX — Buy the Dip | 36.4% | +$591 / −$2,160 | 80% | +$320 | +$587 |
-| Brent — Buy the Dip | 47.3% | −$1,523 / −$2,160 | 90% | −$1,631 | −$761 |
+| Brent — Buy the Dip | 46.7% | −$1,541 / −$2,160 | 90% | −$1,648 | −$761 |
 | S&P 500 — Buy the Dip | 4.8% | −$1,756 / −$2,160 | 95% | −$1,794 | +$490 |
 
 ![Prop firm vs personal account](results/phase12_economics.png)
@@ -424,7 +433,7 @@ The trailing limit rises with the highest end-of-day balance and never falls. Fe
 - **Continuous futures**: `GC=F` and `BZ=F` roll from one contract to the next, which can create small artificial price jumps on roll dates. Yahoo forex series (`EURUSD=X`, `GBPUSD=X`) contain some inconsistent candles, corrected or removed in section 7.
 - **Transaction costs per instrument** (section 7) are rough estimates of typical CFD spreads.
 - **The bootstrap assumes independent trades** drawn from this single period. It shows what *would* happen if the future looked like this sample, which is exactly the assumption the thesis warns against.
-- The Monte Carlo has no time limit (FTMO has none) and does not simulate the daily loss limit, which cannot be hit with one trade a day at 1% risk.
+- The Monte Carlo of section 2 has no time limit (FTMO has none) and does not simulate the daily loss limit. With one trade at a time and 1% risk the limit is rarely hit, but a price gap through the stop loss can do it: in 2006 two Buy the Dip trades on gold lost $11,000 and $12,800 in a day. The real-sequence simulations (sections 5, 9, 11) and the comparison in section 5 include the daily limit.
 - Other prop firms (§11) are modelled as rule designs, not exact copies of every program: limits are checked on daily closing equity, and fees and refund terms for the non-FTMO designs are approximations of published prices.
 - Parameters (SMA 14/28, 3% dip, 20-day high) are taken from the thesis and are not optimised; section 6 shows how results change with other parameters.
 
@@ -468,6 +477,7 @@ src/
   phase7_sizing.py           FTMO rules with $2,000 risk per trade, strategies X and Y, costs
   phase8_history.py          gold 2005-2026, market regimes, statistical tests
   phase9_rolling.py          a full FTMO challenge started every month since 2005
+  phase9b_mc_vs_real.py      why the Monte Carlo and the real price sequence give different numbers
   phase10_parameters.py      parameter sensitivity and walk-forward validation
   phase11_instruments.py     the same tests on seven instruments, fixed and ATR stops
   phase11b_full_analysis.py  the full analysis for each instrument, with a report each

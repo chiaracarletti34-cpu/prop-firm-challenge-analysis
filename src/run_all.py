@@ -11,6 +11,7 @@ run_all.py — Regenerates ALL the project's results with one command:
 6. phase 7: FTMO challenge with risk-based sizing, costs, Strategy Y
 7. phase 8: gold since 2005, market regimes and statistical tests
 8. phase 9: an FTMO challenge started every month since 2005
+   phase 9b: why the Monte Carlo and the real sequence give different numbers
 9. phase 10: parameter sensitivity and walk-forward
 10. phase 11: the same analyses on 7 instruments
 11. phase 11b: full analysis for each instrument, with a report
@@ -38,6 +39,7 @@ from src.montecarlo import (Challenge, bernoulli_outcomes, bootstrap_outcomes, f
 from src.phase7_sizing import main as phase7
 from src.phase8_history import main as phase8
 from src.phase9_rolling import main as phase9
+from src.phase9b_mc_vs_real import main as phase9b
 from src.phase10_parameters import main as phase10
 from src.phase11_instruments import main as phase11
 from src.phase11b_full_analysis import main as phase11b
@@ -111,7 +113,7 @@ def main():
     plot_heatmap(grid, points, path=RESULTS / "montecarlo_heatmap.png")
 
     # ── Phases 7-15 ──────────────────────────────────────────
-    for phase in (phase7, phase8, phase9, phase10, phase11, phase11b, phase12, phase12b, phase15, phase16):
+    for phase in (phase7, phase8, phase9, phase9b, phase10, phase11, phase11b, phase12, phase12b, phase15, phase16):
         print()
         phase()
 

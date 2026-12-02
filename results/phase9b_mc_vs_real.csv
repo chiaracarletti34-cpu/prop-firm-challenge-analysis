@@ -1,0 +1,5 @@
+,Funded %,Failed %,Not concluded %
+"Monte Carlo, thesis trades 2022-26, no time limit (section 2)",86.46,,
+"Monte Carlo, all trades 2005-26, no time limit",67.86,,
+"Monte Carlo, all trades 2005-26, 24 months (~46 trades), daily loss",39.4,29.6,31.1
+"Real price sequence, 24 months, daily loss (phase 9)",51.9,14.6,33.5

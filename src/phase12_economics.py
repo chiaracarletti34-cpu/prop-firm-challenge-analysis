@@ -63,10 +63,12 @@ def funded_account(signals, since: pd.Timestamp, cost: float) -> tuple[float, in
     pnl = eq.loc[since:end] - cfg.initial_capital      # cumulative profit since funding
 
     # Monthly withdrawals: the account resets to $200,000 after each one
-    received, withdrawals, base = 0.0, 0, 0.0
+    received, withdrawals, base, prev_close = 0.0, 0, 0.0, 0.0
     for month, days in pnl.groupby(pnl.index.to_period("M")):
         account = days - base                          # profit since the last withdrawal
-        if (account <= -20_000).any():                 # maximum loss: account lost
+        daily = days.diff().fillna(days.iloc[0] - prev_close)
+        prev_close = days.iloc[-1]
+        if (account <= -20_000).any() or (daily <= -10_000).any():   # maximum or daily loss: account lost
             return received, withdrawals, True
         if account.iloc[-1] > 0:
             received += SPLIT * account.iloc[-1]

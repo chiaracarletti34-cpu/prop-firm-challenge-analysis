@@ -7,7 +7,8 @@ Replicates the logic of the Pine Script used in the thesis on TradingView:
 - stop loss -1% and take profit +3%, computed on the close of the signal day
 - one open position at a time
 - fixed quantity of 1 ounce (as in the thesis)
-- trading blocked after the daily loss limit, positions closed at the profit target
+- trading blocked after the daily loss limit (with ftmo_config the daily loss ends the
+  challenge, as at FTMO), positions closed at the profit target
 
 HOW IT WORKS, DAY BY DAY (like TradingView's "broker emulator"):
 1. At the open, orders decided the day before are filled (new entry or forced exit).
@@ -45,6 +46,10 @@ class Config:
     # Phase 7 — round-trip transaction costs (spread + commissions)
     # as a % of position value (e.g. 0.0003 = 0.03%)
     cost_pct: float = 0.0
+    # FTMO rule: a daily loss at or beyond the limit ends the challenge (no more trades).
+    # False keeps TradingView's behaviour used in the thesis replication: trading is only
+    # blocked for the rest of that day.
+    daily_loss_ends: bool = False
 
 
 def ftmo_config(**overrides) -> Config:
@@ -55,7 +60,8 @@ def ftmo_config(**overrides) -> Config:
     so the +10% target could not be reached.
     """
     base = dict(initial_capital=200_000.0, daily_loss_limit=10_000.0,
-                max_loss=20_000.0, profit_target=20_000.0, risk_per_trade=2_000.0)
+                max_loss=20_000.0, profit_target=20_000.0, risk_per_trade=2_000.0,
+                daily_loss_ends=True)
     base.update(overrides)
     return Config(**base)
 
@@ -160,6 +166,8 @@ def run_backtest(df: pd.DataFrame, cfg: Config = Config()):
 
         if eq - equity_yesterday <= -cfg.daily_loss_limit:
             blocked_today = True
+            if cfg.daily_loss_ends:
+                account_lost = True
         if eq <= cfg.initial_capital - cfg.max_loss:
             account_lost = True
         if eq >= cfg.initial_capital + cfg.profit_target:
@@ -167,7 +175,7 @@ def run_backtest(df: pd.DataFrame, cfg: Config = Config()):
         equity_yesterday = eq
 
         if position and (target_hit or account_lost):
-            forced_exit = "TARGET" if target_hit else "MAX LOSS"
+            forced_exit = "TARGET" if target_hit else "LOSS LIMIT"
         if position and day > end:
             forced_exit = "END OF PERIOD"
 
