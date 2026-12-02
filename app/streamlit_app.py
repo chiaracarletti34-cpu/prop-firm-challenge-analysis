@@ -233,6 +233,13 @@ st.markdown(
     if np.isfinite(res["fees_per_funded"]) else "- No challenge reached the funded account in time.")
 st.markdown(f"- Traders who reach the funded account, with up to {attempts} attempts: **{res['funded_any']:.0%}**")
 st.markdown(f"- Typical trader (median): **{money(res['median_net'])}**")
+roi = df["net"] / df["fees"].where(df["fees"] > 0)
+if roi.notna().any():
+    st.markdown(f"- Return on the money spent on fees: **{roi.median():+.0%}** for the typical trader, "
+                f"**{roi.mean():+.0%}** on average.")
+worst10 = df["net"].quantile(0.10)
+st.markdown(f"- Risk: the most a trader can lose is the fees paid, at most **{money(contract.fee * trader.max_attempts)}** "
+            f"({trader.max_attempts} attempts); the worst 10% of traders ended at **{money(worst10)}** or below.")
 if len(blocks) >= 2:
     lo, hi = blocks["losing"].idxmin(), blocks["losing"].idxmax()
     st.markdown(f"- Traders losing money, by period: from **{blocks.loc[lo, 'losing']:.0%}** "
