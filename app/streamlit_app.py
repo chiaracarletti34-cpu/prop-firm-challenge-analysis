@@ -15,12 +15,36 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+# Streamlit reloads this page when it changes, but not the engine in src/. Reload the engine
+# modules whose file changed since they were loaded, so an update never needs a restart.
+import importlib  # noqa: E402
+
+_ENGINE = ["src.custom_strategy", "src.more_strategies", "src.contract_evaluator", "src.ctrader_challenges"]
+_changed = False
+for _name in _ENGINE:                      # in dependency order: reload what depends on a reloaded module too
+    _mod = sys.modules.get(_name)
+    if _mod is None:
+        continue
+    _mt = Path(_mod.__file__).stat().st_mtime
+    if _changed or getattr(_mod, "_loaded_mtime", None) != _mt:
+        _mod = importlib.reload(_mod)
+        _changed = True
+    _mod._loaded_mtime = _mt
+if _changed:
+    st.cache_data.clear()
+    st.cache_resource.clear()
+
 from src.contract_evaluator import (CUSTOM, STRATEGIES, TEMPLATES, Contract, Strategy,  # noqa: E402
                                     Trader, evaluate, instrument_data)
 from src.ctrader_challenges import load as load_ctrader, to_contract  # noqa: E402
 from src.custom_strategy import as_key, read_trades  # noqa: E402
 from src.more_strategies import CATALOGUE  # noqa: E402
 from src.phase11_instruments import INSTRUMENTS  # noqa: E402
+
+for _name in _ENGINE:                      # remember the version just imported
+    _m = sys.modules[_name]
+    if not hasattr(_m, "_loaded_mtime"):
+        _m._loaded_mtime = Path(_m.__file__).stat().st_mtime
 
 st.set_page_config(page_title="Evaluate your prop firm contract (demo)", page_icon="📊", layout="wide")
 
