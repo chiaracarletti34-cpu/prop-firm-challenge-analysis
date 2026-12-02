@@ -22,7 +22,7 @@ from src.custom_strategy import as_key, read_trades  # noqa: E402
 from src.more_strategies import CATALOGUE  # noqa: E402
 from src.phase11_instruments import INSTRUMENTS  # noqa: E402
 
-st.set_page_config(page_title="Evaluate your prop firm contract", page_icon="📊", layout="wide")
+st.set_page_config(page_title="Evaluate your prop firm contract (demo)", page_icon="📊", layout="wide")
 
 REPO = "https://github.com/chiaracarletti34-cpu/prop-firm-challenge-analysis"
 
@@ -94,6 +94,9 @@ trailing = st.sidebar.checkbox("Trailing maximum loss (end of day)", base.traili
 consistency = st.sidebar.checkbox("Best-day rule (best day ≤ 50% of profit)", base.consistency, key=f"co{key}",
                                   help="To pass, the best single day must not exceed half of the total profit.")
 fee = st.sidebar.number_input("Fee ($)", 0, 30_000, int(round(base.fee)), 10, key=f"fee{key}")
+min_days = st.sidebar.number_input("Minimum trading days per phase", 0, 60, int(base.min_days), 1, key=f"md{key}",
+                                   help="A phase cannot be passed before this many trading days, even if the "
+                                        "target is reached (0 = no minimum).")
 refund = st.sidebar.checkbox("Fee refunded with the first payout", base.refund, key=f"rf{key}")
 intraday = st.sidebar.checkbox("Check the loss limits during the day", True, key=f"in{key}",
                                help="Prop firms check the loss limits in real time. With this on, every open "
@@ -105,11 +108,15 @@ split = st.sidebar.slider("Profit split to the trader (%)", 50, 100, int(round(b
 contract = Contract(account=float(account), targets=tuple(targets),
                     daily_loss=daily / 100, max_loss=maxl / 100, trailing=trailing,
                     consistency=consistency, fee=float(fee), refund=refund, split=split / 100,
-                    intraday=intraday)
+                    intraday=intraday, min_days=int(min_days))
 
 # ─── Main area ─────────────────────────────────────────────
 
 st.title("Evaluate your prop firm contract")
+st.info("**Demo.** A research tool built on the author's bachelor's thesis and its follow-up analysis "
+        f"([project and paper]({REPO})). It replays history with simplified rules and daily prices: results are "
+        "a historical simulation, not a forecast, and not financial advice. Rules of real prop firms change "
+        "often and include conditions not modelled here.", icon="🧪")
 st.markdown(
     "Choose the rules of a challenge, a market and a strategy. The app replays **a challenge started "
     "on the first trading day of every month** (from 2005, or the years you choose) on real daily prices, "
@@ -227,6 +234,13 @@ if len(yearly) >= 3 and yearly.max() - yearly.min() > 500:
                  f"those who started in {yearly.idxmin()} {money(yearly.min())}.")
 lines.append(f"Trading the same strategy on a personal account with the money spent on fees would have done "
              f"better in {1 - res['prop_better']:.0%} of cases.")
+b = res["blocks"]
+if len(b) >= 2 and b["losing"].max() - b["losing"].min() >= 0.05:
+    lo, hi = b["losing"].idxmin(), b["losing"].idxmax()
+    lines.insert(1, f"How uncertain this is: depending on the period, between {b.loc[lo, 'losing']:.0%} "
+                    f"(traders starting {b.loc[lo, 'first']:%Y}–{b.loc[lo, 'last']:%Y}) and {b.loc[hi, 'losing']:.0%} "
+                    f"({b.loc[hi, 'first']:%Y}–{b.loc[hi, 'last']:%Y}) lose money. Challenges started in "
+                    "nearby months overlap, so the traders are not independent cases.")
 (st.error if res["losing"] >= 0.5 else st.warning if res["losing"] >= 0.25 else st.success)("  \n".join(lines))
 
 m1, m2, m3, m4 = st.columns(4)

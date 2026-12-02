@@ -91,4 +91,5 @@ def to_contract(row) -> Contract:
         fee=float(fee) if pd.notna(fee) else 0.0,
         refund=False,
         split=float(row["split"]) / 100 if pd.notna(row["split"]) else 0.80,
+        min_days=int(row["min_days"]) if pd.notna(row["min_days"]) else 0,
     )

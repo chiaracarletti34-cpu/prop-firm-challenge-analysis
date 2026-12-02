@@ -31,11 +31,11 @@ Questi risultati confermano e rafforzano la conclusione della tesi: strategie ch
 
 Il paper contiene l'analisi completa di questo repository, con tutte le tabelle e i grafici. La tesi è riprodotta così come è stata discussa; è stato aggiunto solo l'addendum finale.
 
-## Prova: valuta il tuo contratto
+## Prova: valuta il tuo contratto (demo)
 
 Una web app (`app/streamlit_app.py`) applica il metodo del progetto a qualsiasi contratto: scegli le regole della challenge, da modelli pronti o tra le circa 700 challenge di oltre 30 prop firm elencate su cTrader, e le modifichi (da 0 a 3 fasi, obiettivi, perdita giornaliera e massima, trailing, regola della giornata migliore, fee, rimborso, split), il mercato e la strategia (quelle della tesi, classiche come golden cross, RSI, Bollinger, Donchian e MACD con parametri modificabili, Buy & Hold, oppure una tua strategia o le tue operazioni reali caricate come elenco di trade da TradingView, MetaTrader 4/5 o cTrader). L'app ripete una challenge iniziata ogni mese su prezzi giornalieri reali e mostra quanto spesso si arriva al conto finanziato, quanti trader finiscono in perdita e il confronto con un conto personale. In locale: `streamlit run app/streamlit_app.py`.
 
-È una simulazione storica, non una previsione, e non è consulenza finanziaria.
+**È una demo**, costruita per mostrare il metodo della ricerca, non un prodotto finito: usa prezzi giornalieri e regole semplificate, e le regole reali delle prop firm cambiano spesso. È una simulazione storica, non una previsione, e non è consulenza finanziaria.
 
 ## Cosa contiene il progetto
 

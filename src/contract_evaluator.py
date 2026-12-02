@@ -51,6 +51,7 @@ class Contract:
     refund: bool = True
     split: float = 0.90
     intraday: bool = True             # loss limits also checked on the worst point of each day
+    min_days: int = 0                 # minimum trading days before a phase can be passed
 
 
 @dataclass(frozen=True)
@@ -266,6 +267,8 @@ def first_event(eq: np.ndarray, c: Contract, target: float | None, prev0=None, h
     if target is None:
         return ("failed", nb) if nb < len(eq) else ("open", len(eq))
     reached = eq >= a * (1 + target)
+    if c.min_days > 1:
+        reached &= np.arange(len(eq)) >= c.min_days - 1
     if c.consistency:
         best = np.maximum.accumulate(np.maximum(eq - prev, 0))
         reached &= best <= 0.5 * (eq - a)
@@ -400,6 +403,11 @@ def evaluate(name: str, strategy, contract: Contract, trader: Trader = Trader())
         rows.append({"start": p.index[i], "challenge": ch, **r, "personal": personal_net(p, i, deposit)})
     df = pd.DataFrame(rows)
     funded_share = (df["challenge"] == "funded").mean()
+    # how much the result depends on the period: share of losing traders by 5-year block of start dates
+    block = (df["start"].dt.year - df["start"].dt.year.min()) // 5
+    by_block = df.groupby(block).agg(first=("start", "min"), last=("start", "max"), n=("net", "size"),
+                                     losing=("net", lambda x: (x < 0).mean()))
+    by_block = by_block[by_block["n"] >= 12]
     return {
         "paths": df,
         "deposit": deposit,
@@ -414,6 +422,7 @@ def evaluate(name: str, strategy, contract: Contract, trader: Trader = Trader())
         "mean_personal": df["personal"].mean(),
         "prop_better": (df["net"] > df["personal"]).mean(),
         "trades": p.trades,
+        "blocks": by_block,
     }
 
 
