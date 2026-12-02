@@ -288,9 +288,9 @@ plot = pd.DataFrame({"start": df["start"], "With the prop firm": df["net"], "Wit
                      "market_return": mret, "market_dd": mdd})
 long = plot.melt(id_vars=["start", "market_return", "market_dd"], var_name="Trader", value_name="result")
 hover = alt.selection_point(fields=["start"], nearest=True, on="pointerover", empty=False)
-base = alt.Chart(long).encode(x=alt.X("start:T", title="Month in which the trader starts"))
+base = alt.Chart(long).encode(x=alt.X("start:T", title="Start month"))
 lines = base.mark_line(strokeWidth=2.5).encode(
-    y=alt.Y("result:Q", title=f"Net result after {total_months} months ($)"),
+    y=alt.Y("result:Q", title="$"),
     color=alt.Color("Trader:N", scale=alt.Scale(domain=["With the prop firm", "With my own money"],
                                                  range=["#E8B64C", "#60A5FA"]),
                     legend=alt.Legend(orient="top", title=None)))
@@ -305,9 +305,18 @@ rule = alt.Chart(wide).mark_rule(color="#aaa").encode(
              alt.Tooltip("market_dd:Q", title=f"{instrument} below its peak", format=".0%")]).add_params(hover)
 dots = base.mark_circle(size=70).encode(y="result:Q", color="Trader:N",
                                         opacity=alt.condition(hover, alt.value(1), alt.value(0)))
-st.markdown("**What each trader got, by start month**")
-st.altair_chart(alt.layer(zero, lines, dots, rule).properties(height=360), width="stretch")
-st.caption(f"Hover on the chart: result of the trader who started that month, with and without the prop firm, "
+left, right = st.columns(2)
+with left:
+    st.markdown("**Outcome of the first challenge, by start year**")
+    out = df.assign(year=df["start"].dt.year.astype(str)).pivot_table(
+        index="year", columns="challenge", values="net", aggfunc="count", fill_value=0)
+    out = out.reindex(columns=["funded", "failed", "not concluded"], fill_value=0).rename(
+        columns={"funded": "passed", "not concluded": "out of time"})
+    st.bar_chart(out, color=["#30A46C", "#E5484D", "#9aa0a6"], height=360)
+with right:
+    st.markdown(f"**Net result of each trader after {total_months} months**")
+    st.altair_chart(alt.layer(zero, lines, dots, rule).properties(height=360), width="stretch")
+st.caption(f"Hover on the right chart: result of the trader who started that month, with and without the prop firm, "
            f"and where {instrument} was: return since {first_day:%Y} and distance from its previous peak "
            "(the market risk at that moment).")
 
@@ -320,12 +329,6 @@ with st.expander("More details"):
     d3.metric("Deepest drawdown, typical", f"{df['drawdown'].median():.1%}",
               help="Lowest point of the account during the challenge, from its starting value (median trader).")
     d4.metric("Attempts used, average", f"{df['attempts'].mean():.1f}")
-    st.markdown("**Outcome of the first challenge, by start year**")
-    out = df.assign(year=df["start"].dt.year.astype(str)).pivot_table(
-        index="year", columns="challenge", values="net", aggfunc="count", fill_value=0)
-    out = out.reindex(columns=["funded", "failed", "not concluded"], fill_value=0).rename(
-        columns={"funded": "passed", "not concluded": "out of time"})
-    st.bar_chart(out, color=["#30A46C", "#E5484D", "#9aa0a6"], height=240)
     by_year = df.assign(year=df["start"].dt.year.astype(str)).groupby("year")["net"].apply(lambda x: (x < 0).mean())
     st.markdown("**Traders who lose money, by start year**")
     st.bar_chart(by_year.rename("losing"), color="#E5484D", height=220, y_label="share")
