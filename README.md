@@ -478,9 +478,18 @@ src/
   phase15_pricing.py         regression on the price of 89 challenge contracts (thesis ch. 1)
   phase16_rules.py           the same analyses under other challenge rules and prop firms
   run_all.py                 reproduces every result with one command
+  contract_evaluator.py      engine of the web app: any contract, market and strategy
+  more_strategies.py         the strategies of the app (thesis strategies and classics)
+  custom_strategy.py         reads trade lists from TradingView, MetaTrader 4/5 and cTrader
+  ctrader_challenges.py      the prop firm challenges listed on cTrader (live or saved copy)
+app/streamlit_app.py         the web app (online at prop-firm-contract.streamlit.app)
 results/                     tables (.csv) and charts (.png)
 results/instruments/         one folder and REPORT.md per instrument
+data/                        daily prices of the seven instruments (Yahoo Finance)
 data/pricing/                the 89 challenge contracts collected for the thesis
+data/ctrader/                the cTrader list of prop firm challenges (2 December 2026)
+docs/                        the thesis and the paper (PDF, Italian and English)
+pine/                        the TradingView Pine Script strategies of the thesis
 ```
 
 ---
