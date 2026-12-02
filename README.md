@@ -4,7 +4,7 @@
 
 **Is a retail prop firm challenge worth it for the trader? Can a systematic strategy with sound risk management pass it?**
 
-This repository extends the empirical part of my bachelor's thesis in Business Economics at the University of Perugia (2026), *"Prop Firms e Trading Retail: modelli di business, regolamentazione e profili di rischio per l'investitore"* (supervisor: Prof. Alberto Burchi). The thesis ran its backtests in Pine Script on TradingView and its Monte Carlo simulation in Excel, on one instrument over four years. Here the analysis is rebuilt from scratch in Python, reproducible with one command, and extended to address the limitations stated in the thesis itself: 21 years of data, seven instruments, statistical tests, parameter sensitivity, walk-forward validation, and the full economics of the trader.
+This repository extends the empirical part of my bachelor's thesis in Business Economics at the University of Perugia (2026), *"Prop Firms e Trading Retail: modelli di business, regolamentazione e profili di rischio per l'investitore"* (supervisor: Prof. Alberto Burchi). The thesis ran its backtests in Pine Script on TradingView and its Monte Carlo simulation in Excel, on one instrument over four years. Here the analysis is rebuilt in Python, reproducible with one command, and extended to address the limitations stated in the thesis itself: 21 years of data, seven instruments, statistical tests, parameter sensitivity, walk-forward validation, and the full economics of the trader.
 
 ## Key findings
 
@@ -442,8 +442,6 @@ The trailing limit rises with the highest end-of-day balance and never falls. Fe
 ## Notes
 
 AI tools were used to assist with writing the code and translating the documents. The research design, the choice of analyses, the interpretation of the results and the conclusions are the author's.
-
-**Corrections (1 December 2026).** The Buy & Hold simulations (§8, §9) now apply the FTMO daily loss limit (5% in a day), which had been left out; and on the funded account of §11 the daily and trailing loss limits are now carried from one month to the next instead of restarting each month. The main conclusions do not change; the affected numbers are updated here, in the paper and in the addendum.
 
 ## Run it
 

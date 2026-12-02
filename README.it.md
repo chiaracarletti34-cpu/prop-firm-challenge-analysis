@@ -6,7 +6,7 @@
 
 Questo repository estende la parte empirica della mia tesi triennale in Economia Aziendale all'Università degli Studi di Perugia (2026), *"Prop Firms e Trading Retail: modelli di business, regolamentazione e profili di rischio per l'investitore"* (relatore: Prof. Alberto Burchi).
 
-Nella tesi i backtest erano stati fatti in Pine Script su TradingView e la simulazione Monte Carlo in Excel, su un solo strumento e su quattro anni. Qui l'analisi è stata rifatta da capo in Python, si può riprodurre con un solo comando ed è stata estesa per superare i limiti indicati nella tesi stessa (par. 3.2.3): 21 anni di dati, sette strumenti, test statistici, sensibilità ai parametri, validazione walk-forward e il conto economico completo del trader.
+Nella tesi i backtest erano stati fatti in Pine Script su TradingView e la simulazione Monte Carlo in Excel, su un solo strumento e su quattro anni. Qui l'analisi è stata rifatta in Python, si può riprodurre con un solo comando ed è stata estesa per superare i limiti indicati nella tesi stessa (par. 3.2.3): 21 anni di dati, sette strumenti, test statistici, sensibilità ai parametri, validazione walk-forward e il conto economico completo del trader.
 
 ## Risultati principali
 
@@ -71,5 +71,3 @@ Su Windows, `setup.bat` crea l'ambiente e installa le librerie.
 ## Note
 
 Per scrivere il codice e tradurre i documenti sono stati usati strumenti di intelligenza artificiale. L'impostazione della ricerca, la scelta delle analisi, l'interpretazione dei risultati e le conclusioni sono dell'autrice.
-
-**Correzioni (1 dicembre 2026).** Le simulazioni del Buy & Hold applicano ora anche il limite di perdita giornaliera di FTMO (5% in un giorno), che era stato omesso; nel conto funded del confronto tra regole (§11) i limiti di perdita giornaliera e trailing ora proseguono da un mese all'altro. Le conclusioni principali non cambiano; i numeri interessati sono aggiornati nel README, nel paper e nell'addendum.
