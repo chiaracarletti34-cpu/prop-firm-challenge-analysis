@@ -112,11 +112,7 @@ contract = Contract(account=float(account), targets=tuple(targets),
 
 # ─── Main area ─────────────────────────────────────────────
 
-st.title("Evaluate your prop firm contract")
-st.info("**Demo.** A research tool built on the author's bachelor's thesis and its follow-up analysis "
-        f"([project and paper]({REPO})). It replays history with simplified rules and daily prices: results are "
-        "a historical simulation, not a forecast, and not financial advice. Rules of real prop firms change "
-        "often and include conditions not modelled here.", icon="🧪")
+st.title("Evaluate your prop firm contract :gray-badge[Demo]")
 st.markdown(
     "Choose the rules of a challenge, a market and a strategy. The app replays **a challenge started "
     "on the first trading day of every month** (from 2005, or the years you choose) on real daily prices, "
