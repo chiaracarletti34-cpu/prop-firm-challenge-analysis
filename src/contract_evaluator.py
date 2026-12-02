@@ -293,6 +293,26 @@ def challenge(p: Path, i: int):
     return "funded", i - 1
 
 
+def challenge_stats(p: Path, i: int):
+    """Same as challenge(), plus the trading days it took and the deepest drawdown
+    (worst equity of the day, as a share of the account) over all phases."""
+    deadline = p.day(p.index[i] + pd.DateOffset(months=p.trader.challenge_months))
+    a, start, worst = p.contract.account, i, 0.0
+    for target in p.contract.targets:
+        eq, lo = p.equity(i, deadline), p.low(i, deadline)
+        out, k = first_event(eq, p.contract, target, low=lo)
+        seen = lo[:(k + 1) if k is not None else len(lo)]
+        if len(seen):
+            worst = min(worst, (seen.min() if p.contract.intraday else eq[:len(seen)].min()) / a - 1)
+        if out != "passed":
+            end = i + k if out == "failed" else deadline
+            return ("failed" if out == "failed" else "not concluded"), end - start + 1, worst
+        i = i + k + 1
+        if i >= deadline:
+            return "not concluded", deadline - start, worst
+    return "funded", i - start, worst
+
+
 def funded(p: Path, i: int):
     """Funded account from day i with monthly withdrawals. Returns (profit received, withdrawals)."""
     c = p.contract
@@ -398,9 +418,10 @@ def evaluate(name: str, strategy, contract: Contract, trader: Trader = Trader())
     deposit = trader.max_attempts * contract.fee
     rows = []
     for i in starts:
-        ch, _ = challenge(p, i)
+        ch, days, dd = challenge_stats(p, i)
         r = trader_net(p, i)
-        rows.append({"start": p.index[i], "challenge": ch, **r, "personal": personal_net(p, i, deposit)})
+        rows.append({"start": p.index[i], "challenge": ch, "days": days, "drawdown": dd, **r,
+                     "personal": personal_net(p, i, deposit)})
     df = pd.DataFrame(rows)
     funded_share = (df["challenge"] == "funded").mean()
     # how much the result depends on the period: share of losing traders by 5-year block of start dates

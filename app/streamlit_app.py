@@ -252,6 +252,39 @@ n3.metric("Better than a personal account", f"{res['prop_better']:.0%}",
                f"of {money(res['deposit'])} (the most spent on fees; risk 1% per trade; Buy & Hold without "
                f"leverage). Personal account, average: {money(res['mean_personal'])}.")
 
+with st.expander("More statistics"):
+    tdays = lambda x: f"{x:.0f} trading days (about {x / 21:.0f} months)" if pd.notna(x) else "–"
+    won, lost = df[df["challenge"] == "funded"], df[df["challenge"] == "failed"]
+    rows = [
+        ("Single challenge", "Passed", f"{res['funded_first']:.0%}"),
+        ("", "Failed (loss limit hit)", f"{res['failed_first']:.0%}"),
+        ("", f"Not concluded in {challenge_m} months", f"{res['open_first']:.0%}"),
+        ("", "Time to pass (median)", tdays(won["days"].median())),
+        ("", "Fastest 25% of passes: within", tdays(won["days"].quantile(0.25)) if len(won) else "–"),
+        ("", "Time to fail (median)", tdays(lost["days"].median())),
+        ("", "Deepest drawdown (median)", f"{df['drawdown'].median():.1%} of the account"),
+        ("", "Deepest drawdown (worst case)", f"{df['drawdown'].min():.1%} of the account"),
+        ("Trader, all attempts", f"Gets a funded account (up to {attempts} attempts)", f"{res['funded_any']:.0%}"),
+        ("", "Attempts used (average)", f"{df['attempts'].mean():.1f}"),
+        ("", "Fees paid (average)", money(df["fees"].mean())),
+        ("", "Average result", money(res["mean_net"])),
+        ("", "Best 10% of traders", f"{money(df['net'].quantile(0.9))} or more"),
+        ("", "Most a trader can lose", f"{money(contract.fee * trader.max_attempts)} (fees of {trader.max_attempts} attempts)"),
+        ("", "Personal account (average)", money(res["mean_personal"])),
+    ]
+    if len(blocks) >= 2:
+        for n, (_, r) in enumerate(blocks.iterrows()):
+            rows.append(("By period" if n == 0 else "", f"Traders losing money, start {r['first']:%Y}–{r['last']:%Y}", f"{r['losing']:.0%}"))
+    if len(yearly) >= 3:
+        rows.append(("", "Best start year", f"{yearly.idxmax()} ({money(yearly.max())} on average)"))
+        rows.append(("", "Worst start year", f"{yearly.idxmin()} ({money(yearly.min())} on average)"))
+    if res["trades"] is not None and strategy != CUSTOM:
+        span = (load(instrument)[0].index[-1] - load(instrument)[0].index[0]).days / 365.25
+        rows.append(("Strategy", "Trades per year on this market", f"{res['trades'] / span:.0f}"))
+    st.dataframe(pd.DataFrame(rows, columns=["", "Statistic", "Value"]), hide_index=True, width="stretch")
+    st.caption("Drawdown: the lowest point of the account during the challenge, from its starting value. "
+               "Challenges started in nearby months overlap, so the traders are not independent cases.")
+
 left, right = st.columns(2)
 with left:
     st.markdown("**Outcome of the challenge, by start month**")
