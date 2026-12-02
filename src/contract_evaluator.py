@@ -441,6 +441,7 @@ def evaluate(name: str, strategy, contract: Contract, trader: Trader = Trader())
         "median_net": df["net"].median(),
         "losing": (df["net"] < 0).mean(),
         "mean_personal": df["personal"].mean(),
+        "median_personal": df["personal"].median(),
         "prop_better": (df["net"] > df["personal"]).mean(),
         "trades": p.trades,
         "blocks": by_block,

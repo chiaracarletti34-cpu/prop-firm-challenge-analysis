@@ -271,75 +271,61 @@ with q3:
               help="One trader in ten earns this much or more.")
 with q4:
     st.markdown("**Is it worth it?**")
-    st.metric("Better than my own account", f"{res['prop_better']:.0%}",
-              help=f"Share of traders for whom the prop firm beat trading the same strategy with their own "
-                   f"{money(res['deposit'])} (the most spent on fees; risk 1% per trade; Buy & Hold without "
-                   f"leverage). Own account, average result: {money(res['mean_personal'])}.")
-    st.metric("Fees for one funded account", money(res["fees_per_funded"]) if np.isfinite(res["fees_per_funded"]) else "never",
-              help="Fees paid on average for each funded account obtained.")
+    st.metric("My own money instead", money(res["median_personal"]),
+              help=f"Typical (median) result of trading the same strategy with your own {money(res['deposit'])} "
+                   "(the most spent on fees; risk 1% per trade; Buy & Hold without leverage), "
+                   f"over the same {total_months} months. Average: {money(res['mean_personal'])}.")
+    st.metric("Prop firm does better", f"{res['prop_better']:.0%}",
+              help="Share of traders who end with more money using the prop firm than using their own account.")
 
-# ─── The market: return and risk, hover to read them ─────────
+# ─── One chart: each trader's result, with the market on the same dates ─────
 prices = load(instrument)[0]["close"]
 first_day = df["start"].iloc[0]
-mkt = prices.loc[first_day:].resample("W").last().dropna().to_frame("price")
-mkt["return"] = mkt["price"] / mkt["price"].iloc[0] - 1
-mkt["drawdown"] = mkt["price"] / mkt["price"].cummax() - 1
-mkt = mkt.reset_index().rename(columns={mkt.index.name or "index": "date"})
-worst = mkt.loc[mkt["drawdown"].idxmin()]
-peak_date = mkt.loc[:mkt["drawdown"].idxmin()].loc[lambda x: x["price"].idxmax(), "date"]
-
-st.markdown(f"**The market: {instrument} since {first_day:%Y}**")
-k1, k2, k3 = st.columns(3)
-k1.metric(f"Return since {first_day:%Y}", f"{mkt['return'].iloc[-1]:+.0%}")
-k2.metric("Worst fall from a peak", f"{worst['drawdown']:.0%}",
-          help=f"Drawdown: from the peak of {peak_date:%b %Y} to the low of {worst['date']:%b %Y}.")
-k3.metric("Weeks below the previous peak", f"{(mkt['drawdown'] < -0.05).mean():.0%}",
-          help="Share of weeks in which the market was more than 5% below its previous high.")
-
-hover = alt.selection_point(fields=["date"], nearest=True, on="pointerover", empty=False)
-base = alt.Chart(mkt).encode(x=alt.X("date:T", title=None))
-tip = [alt.Tooltip("date:T", title="Date", format="%b %Y"),
-       alt.Tooltip("price:Q", title="Price", format=",.4~f"),
-       alt.Tooltip("return:Q", title=f"Return since {first_day:%Y}", format="+.1%"),
-       alt.Tooltip("drawdown:Q", title="Below previous peak", format=".1%")]
-rule = base.mark_rule(color="#888").encode(opacity=alt.condition(hover, alt.value(0.8), alt.value(0)),
-                                           tooltip=tip).add_params(hover)
-price_chart = alt.layer(
-    base.mark_line(color="#E8B64C", strokeWidth=2).encode(y=alt.Y("price:Q", title="Price", scale=alt.Scale(zero=False))),
-    base.mark_point(color="#E8B64C", size=60, filled=True).encode(
-        y="price:Q", opacity=alt.condition(hover, alt.value(1), alt.value(0))),
-    rule).properties(height=260)
-st.altair_chart(price_chart, width="stretch")
-st.altair_chart(alt.layer(
-    base.mark_area(color="#E5484D", opacity=0.45).encode(
-        y=alt.Y("drawdown:Q", title="Below peak", axis=alt.Axis(format="%"))),
-    base.mark_rule(color="#888").encode(opacity=alt.condition(hover, alt.value(0.8), alt.value(0)), tooltip=tip)
-    .add_params(hover)).properties(height=130), width="stretch")
-st.caption("Hover on the chart: return since the start and distance from the previous peak (drawdown) on each date. "
-           "The red area is the market risk: how far and how long the price stayed below its high.")
-
-# ─── Results by start date ───────────────────────────────────
-left, right = st.columns(2)
-with left:
-    st.markdown("**Outcome of the first challenge, by start year**")
-    out = df.assign(year=df["start"].dt.year.astype(str)).pivot_table(
-        index="year", columns="challenge", values="net", aggfunc="count", fill_value=0)
-    out = out.reindex(columns=["funded", "failed", "not concluded"], fill_value=0).rename(
-        columns={"funded": "passed", "failed": "failed", "not concluded": "out of time"})
-    st.bar_chart(out, color=["#30A46C", "#E5484D", "#9aa0a6"], height=300)
-with right:
-    st.markdown(f"**Net result of each trader after {total_months} months**")
-    chart = df.set_index("start")[["net", "personal"]].rename(
-        columns={"net": "With the prop firm", "personal": "With my own money"})
-    st.line_chart(chart, color=["#E8B64C", "#60A5FA"], height=300, y_label="$")
+px = prices.loc[first_day:]
+mret = (px / px.iloc[0] - 1).reindex(df["start"], method="ffill").values
+mdd = (px / px.cummax() - 1).reindex(df["start"], method="ffill").values
+plot = pd.DataFrame({"start": df["start"], "With the prop firm": df["net"], "With my own money": df["personal"],
+                     "market_return": mret, "market_dd": mdd})
+long = plot.melt(id_vars=["start", "market_return", "market_dd"], var_name="Trader", value_name="result")
+hover = alt.selection_point(fields=["start"], nearest=True, on="pointerover", empty=False)
+base = alt.Chart(long).encode(x=alt.X("start:T", title="Month in which the trader starts"))
+lines = base.mark_line(strokeWidth=2.5).encode(
+    y=alt.Y("result:Q", title=f"Net result after {total_months} months ($)"),
+    color=alt.Color("Trader:N", scale=alt.Scale(domain=["With the prop firm", "With my own money"],
+                                                 range=["#E8B64C", "#60A5FA"]),
+                    legend=alt.Legend(orient="top", title=None)))
+zero = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(color="#888", strokeDash=[4, 4]).encode(y="y:Q")
+wide = plot.rename(columns={"With the prop firm": "prop", "With my own money": "own"})
+rule = alt.Chart(wide).mark_rule(color="#aaa").encode(
+    x="start:T", opacity=alt.condition(hover, alt.value(0.7), alt.value(0)),
+    tooltip=[alt.Tooltip("start:T", title="Trader starting in", format="%b %Y"),
+             alt.Tooltip("prop:Q", title="Prop firm, net result", format="$,.0f"),
+             alt.Tooltip("own:Q", title="Own money, net result", format="$,.0f"),
+             alt.Tooltip("market_return:Q", title=f"{instrument} since {first_day:%Y}", format="+.0%"),
+             alt.Tooltip("market_dd:Q", title=f"{instrument} below its peak", format=".0%")]).add_params(hover)
+dots = base.mark_circle(size=70).encode(y="result:Q", color="Trader:N",
+                                        opacity=alt.condition(hover, alt.value(1), alt.value(0)))
+st.markdown("**What each trader got, by start month**")
+st.altair_chart(alt.layer(zero, lines, dots, rule).properties(height=360), width="stretch")
+st.caption(f"Hover on the chart: result of the trader who started that month, with and without the prop firm, "
+           f"and where {instrument} was: return since {first_day:%Y} and distance from its previous peak "
+           "(the market risk at that moment).")
 
 with st.expander("More details"):
+    st.metric("Fees for one funded account", money(res["fees_per_funded"]) if np.isfinite(res["fees_per_funded"]) else "never",
+              help="Fees paid on average for each funded account obtained.")
     d1, d2, d3, d4 = st.columns(4)
     d1.metric("Challenges failed", f"{res['failed_first']:.0%}", help="The loss limit was hit.")
     d2.metric("Out of time", f"{res['open_first']:.0%}", help=f"Neither target nor loss limit within {challenge_m} months.")
     d3.metric("Deepest drawdown, typical", f"{df['drawdown'].median():.1%}",
               help="Lowest point of the account during the challenge, from its starting value (median trader).")
     d4.metric("Attempts used, average", f"{df['attempts'].mean():.1f}")
+    st.markdown("**Outcome of the first challenge, by start year**")
+    out = df.assign(year=df["start"].dt.year.astype(str)).pivot_table(
+        index="year", columns="challenge", values="net", aggfunc="count", fill_value=0)
+    out = out.reindex(columns=["funded", "failed", "not concluded"], fill_value=0).rename(
+        columns={"funded": "passed", "not concluded": "out of time"})
+    st.bar_chart(out, color=["#30A46C", "#E5484D", "#9aa0a6"], height=240)
     by_year = df.assign(year=df["start"].dt.year.astype(str)).groupby("year")["net"].apply(lambda x: (x < 0).mean())
     st.markdown("**Traders who lose money, by start year**")
     st.bar_chart(by_year.rename("losing"), color="#E5484D", height=220, y_label="share")
